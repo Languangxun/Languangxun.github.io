@@ -1,6 +1,6 @@
 title: 獨白
-tagline: 擇善固執，初心不渝
-description: 獨白的个人主页：量化研究、系统实验与项目文档
+tagline: Quantitative Researcher
+description: 个人文档：量化研究、开源项目文档与技术笔记
 author: 獨白
 lang: zh
 url: https://languangxun.github.io
@@ -14,3 +14,7 @@ exclude:
   - README.md
   - Gemfile
   - Gemfile.lock
+social:
+  twitter: "https://x.com"
+  wechat: "https://wechat.com"
+  medium: "https://medium.com"

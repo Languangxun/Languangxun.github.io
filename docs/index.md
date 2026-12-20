@@ -4,7 +4,11 @@ title: "项目文档"
 permalink: /docs/
 ---
 
-这里汇总各项目的说明文档，内容同步自本地项目目录（已剔除密钥、密码、内网地址等敏感信息）。最近一次同步：2026-11-06。
+<div class="hero-small">
+  <p style="font-family: 'Noto Serif SC', serif; font-size: 16px; line-height: 27px; color: #141413; max-width: 600px; margin: 2rem auto;">
+    收录除 OneOS 之外的开源项目文档，个人定位为量化研究员，专注于 A 股量化策略研究与系统实验。
+  </p>
+</div>
 
 ## 量化研究
 
@@ -14,7 +18,6 @@ permalink: /docs/
 | market-sniper · 超短线研究与实时交易 | [项目说明](/docs/market-sniper/) |
 | sm701 · A 股 T+1 上涨概率预测 | [技术文档](/docs/sm701/) |
 | sm702 · 个股顶部识别与止损模型 | [技术文档](/docs/sm702/) |
-| chaodi 策略选股 · 通达信语义 | [项目说明](/docs/chaodi-strategies/) |
 | stock-analyzer · A 股形态分析 | [使用说明](/docs/stock-analyzer/) · [架构设计](/docs/stock-analyzer-architecture/) · [插件 API](/docs/stock-analyzer-plugin-api/) · [变更日志](/docs/stock-analyzer-changelog/) · [单股回测报告](/docs/stock-analyzer-backtest/) |
 | stock-analyzer · 审查与研究 | [代码审查](/docs/stock-analyzer-code-review/) · [回测复核](/docs/stock-analyzer-backtest-review/) · [过拟合自检](/docs/stock-analyzer-overfit-check/) · [数据异常报告](/docs/stock-analyzer-data-report/) · [复权体检](/docs/stock-analyzer-adjust-check/) · [v6.1.5 回测](/docs/stock-analyzer-v61-report/)（[val](/docs/stock-analyzer-v61-report-val/) / [bull](/docs/stock-analyzer-v61-report-bull/)） |
 | stock-pi-mobile 触摸屏终端 | [终端说明](/docs/stock-pi-mobile/) |
@@ -24,4 +27,4 @@ permalink: /docs/
 
 | 项目 | 文档 |
 |---|---|
-| OneOS 模拟操作系统 | [项目说明](/docs/oneos/) · [架构设计](/docs/oneos-architecture/) · [路线图](/docs/oneos-roadmap/) · [开机动画](/docs/oneos-boot-animation/) |
+| stock-pi-mobile 触摸屏终端 | [终端说明](/docs/stock-pi-mobile/) |
