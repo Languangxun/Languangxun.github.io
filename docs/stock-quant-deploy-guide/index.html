@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-quant · 部署安装指导 · 獨白文档终端</title>
+<meta name="description" content="本文说明从零部署 stock-quant 的步骤，包括：">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-quant-deploy-guide/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-quant · 部署安装指导">
+<meta property="og:description" content="本文说明从零部署 stock-quant 的步骤，包括：">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-quant-deploy-guide/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SQU · 策略工具</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-11-14</span> · <span class="mono">16 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">52</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-部署方式选择" data-toc="1-部署方式选择"><span class="toc-n mono">01</span><span class="toc-t">1. 部署方式选择</span></a></li><li class="toc-l2"><a href="#2-环境要求" data-toc="2-环境要求"><span class="toc-n mono">02</span><span class="toc-t">2. 环境要求</span></a></li><li class="toc-l3"><a href="#21-操作系统" data-toc="21-操作系统"><span class="toc-n mono">·</span><span class="toc-t">2.1 操作系统</span></a></li><li class="toc-l3"><a href="#22-python源码部署" data-toc="22-python源码部署"><span class="toc-n mono">·</span><span class="toc-t">2.2 Python（源码部署）</span></a></li><li class="toc-l3"><a href="#23-mysql" data-toc="23-mysql"><span class="toc-n mono">·</span><span class="toc-t">2.3 MySQL</span></a></li><li class="toc-l3"><a href="#24-网络" data-toc="24-网络"><span class="toc-n mono">·</span><span class="toc-t">2.4 网络</span></a></li><li class="toc-l3"><a href="#25-中文字体" data-toc="25-中文字体"><span class="toc-n mono">·</span><span class="toc-t">2.5 中文字体</span></a></li><li class="toc-l3"><a href="#26-时区" data-toc="26-时区"><span class="toc-n mono">·</span><span class="toc-t">2.6 时区</span></a></li><li class="toc-l2"><a href="#3-目录规划" data-toc="3-目录规划"><span class="toc-n mono">03</span><span class="toc-t">3. 目录规划</span></a></li><li class="toc-l2"><a href="#4-数据库部署" data-toc="4-数据库部署"><span class="toc-n mono">04</span><span class="toc-t">4. 数据库部署</span></a></li><li class="toc-l3"><a href="#41-创建数据库和用户" data-toc="41-创建数据库和用户"><span class="toc-n mono">·</span><span class="toc-t">4.1 创建数据库和用户</span></a></li><li class="toc-l3"><a href="#42-新库导入完整-ddl" data-toc="42-新库导入完整-ddl"><span class="toc-n mono">·</span><span class="toc-t">4.2 新库：导入完整 DDL</span></a></li><li class="toc-l3"><a href="#43-存量库按顺序执行迁移" data-toc="43-存量库按顺序执行迁移"><span class="toc-n mono">·</span><span class="toc-t">4.3 存量库：按顺序执行迁移</span></a></li><li class="toc-l3"><a href="#44-开启事件调度器" data-toc="44-开启事件调度器"><span class="toc-n mono">·</span><span class="toc-t">4.4 开启事件调度器</span></a></li><li class="toc-l3"><a href="#45-数据库健康检查" data-toc="45-数据库健康检查"><span class="toc-n mono">·</span><span class="toc-t">4.5 数据库健康检查</span></a></li><li class="toc-l3"><a href="#46-安装后的数据维护" data-toc="46-安装后的数据维护"><span class="toc-n mono">·</span><span class="toc-t">4.6 安装后的数据维护</span></a></li><li class="toc-l2"><a href="#5-配置-squanttoml" data-toc="5-配置-squanttoml"><span class="toc-n mono">05</span><span class="toc-t">5. 配置 squant.toml</span></a></li><li class="toc-l3"><a href="#51-配置安全" data-toc="51-配置安全"><span class="toc-n mono">·</span><span class="toc-t">5.1 配置安全</span></a></li><li class="toc-l3"><a href="#52-配置路径规则" data-toc="52-配置路径规则"><span class="toc-n mono">·</span><span class="toc-t">5.2 配置路径规则</span></a></li><li class="toc-l2"><a href="#6-预编译可执行文件部署" data-toc="6-预编译可执行文件部署"><span class="toc-n mono">06</span><span class="toc-t">6. 预编译可执行文件部署</span></a></li><li class="toc-l3"><a href="#61-复制文件" data-toc="61-复制文件"><span class="toc-n mono">·</span><span class="toc-t">6.1 复制文件</span></a></li><li class="toc-l3"><a href="#62-创建命令包装脚本" data-toc="62-创建命令包装脚本"><span class="toc-n mono">·</span><span class="toc-t">6.2 创建命令包装脚本</span></a></li><li class="toc-l3"><a href="#63-验证" data-toc="63-验证"><span class="toc-n mono">·</span><span class="toc-t">6.3 验证</span></a></li><li class="toc-l3"><a href="#64-预编译文件注意事项" data-toc="64-预编译文件注意事项"><span class="toc-n mono">·</span><span class="toc-t">6.4 预编译文件注意事项</span></a></li><li class="toc-l2"><a href="#7-源码-venv-部署" data-toc="7-源码-venv-部署"><span class="toc-n mono">07</span><span class="toc-t">7. 源码 + venv 部署</span></a></li><li class="toc-l3"><a href="#71-创建虚拟环境" data-toc="71-创建虚拟环境"><span class="toc-n mono">·</span><span class="toc-t">7.1 创建虚拟环境</span></a></li><li class="toc-l3"><a href="#72-关于-deployinstallsh" data-toc="72-关于-deployinstallsh"><span class="toc-n mono">·</span><span class="toc-t">7.2 关于 deploy/install.sh</span></a></li><li class="toc-l3"><a href="#73-源码运行" data-toc="73-源码运行"><span class="toc-n mono">·</span><span class="toc-t">7.3 源码运行</span></a></li><li class="toc-l3"><a href="#74-创建源码版包装脚本" data-toc="74-创建源码版包装脚本"><span class="toc-n mono">·</span><span class="toc-t">7.4 创建源码版包装脚本</span></a></li><li class="toc-l3"><a href="#75-从源码编译单文件可执行程序" data-toc="75-从源码编译单文件可执行程序"><span class="toc-n mono">·</span><span class="toc-t">7.5 从源码编译单文件可执行程序</span></a></li><li class="toc-l2"><a href="#8-systemd-定时服务" data-toc="8-systemd-定时服务"><span class="toc-n mono">08</span><span class="toc-t">8. systemd 定时服务</span></a></li><li class="toc-l3"><a href="#81-使用-service_runnerpy" data-toc="81-使用-service_runnerpy"><span class="toc-n mono">·</span><span class="toc-t">8.1 使用 service_runner.py</span></a></li><li class="toc-l3"><a href="#82-用户级-systemd" data-toc="82-用户级-systemd"><span class="toc-n mono">·</span><span class="toc-t">8.2 用户级 systemd</span></a></li><li class="toc-l3"><a href="#83-系统级-systemd" data-toc="83-系统级-systemd"><span class="toc-n mono">·</span><span class="toc-t">8.3 系统级 systemd</span></a></li><li class="toc-l3"><a href="#84-预编译程序的定时任务" data-toc="84-预编译程序的定时任务"><span class="toc-n mono">·</span><span class="toc-t">8.4 预编译程序的定时任务</span></a></li><li class="toc-l2"><a href="#9-日常操作" data-toc="9-日常操作"><span class="toc-n mono">09</span><span class="toc-t">9. 日常操作</span></a></li><li class="toc-l3"><a href="#91-常用命令" data-toc="91-常用命令"><span class="toc-n mono">·</span><span class="toc-t">9.1 常用命令</span></a></li><li class="toc-l3"><a href="#92-输出目录" data-toc="92-输出目录"><span class="toc-n mono">·</span><span class="toc-t">9.2 输出目录</span></a></li><li class="toc-l3"><a href="#93-数据库备份" data-toc="93-数据库备份"><span class="toc-n mono">·</span><span class="toc-t">9.3 数据库备份</span></a></li><li class="toc-l2"><a href="#10-升级流程" data-toc="10-升级流程"><span class="toc-n mono">10</span><span class="toc-t">10. 升级流程</span></a></li><li class="toc-l2"><a href="#11-健康检查清单" data-toc="11-健康检查清单"><span class="toc-n mono">11</span><span class="toc-t">11. 健康检查清单</span></a></li><li class="toc-l2"><a href="#12-常见问题" data-toc="12-常见问题"><span class="toc-n mono">12</span><span class="toc-t">12. 常见问题</span></a></li><li class="toc-l3"><a href="#121-modulenotfounderror-no-module-named-core" data-toc="121-modulenotfounderror-no-module-named-core"><span class="toc-n mono">·</span><span class="toc-t">12.1 ModuleNotFoundError: No module named &#x27;core&#x27;</span></a></li><li class="toc-l3"><a href="#122-数据源连接失败" data-toc="122-数据源连接失败"><span class="toc-n mono">·</span><span class="toc-t">12.2 数据源连接失败</span></a></li><li class="toc-l3"><a href="#123-py_mini_racer-退出提示" data-toc="123-py_mini_racer-退出提示"><span class="toc-n mono">·</span><span class="toc-t">12.3 py_mini_racer 退出提示</span></a></li><li class="toc-l3"><a href="#124-回测很慢" data-toc="124-回测很慢"><span class="toc-n mono">·</span><span class="toc-t">12.4 回测很慢</span></a></li><li class="toc-l3"><a href="#125-图表中文乱码" data-toc="125-图表中文乱码"><span class="toc-n mono">·</span><span class="toc-t">12.5 图表中文乱码</span></a></li><li class="toc-l3"><a href="#126-market_breadth-不更新" data-toc="126-market_breadth-不更新"><span class="toc-n mono">·</span><span class="toc-t">12.6 market_breadth 不更新</span></a></li><li class="toc-l3"><a href="#127-钉钉通知未发送" data-toc="127-钉钉通知未发送"><span class="toc-n mono">·</span><span class="toc-t">12.7 钉钉通知未发送</span></a></li><li class="toc-l3"><a href="#128-deployinstallsh-执行失败" data-toc="128-deployinstallsh-执行失败"><span class="toc-n mono">·</span><span class="toc-t">12.8 deploy/install.sh 执行失败</span></a></li><li class="toc-l3"><a href="#129-数据库连接失败后的行为" data-toc="129-数据库连接失败后的行为"><span class="toc-n mono">·</span><span class="toc-t">12.9 数据库连接失败后的行为</span></a></li><li class="toc-l2"><a href="#13-最小快速部署清单" data-toc="13-最小快速部署清单"><span class="toc-n mono">13</span><span class="toc-t">13. 最小快速部署清单</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SQU</span><span class="slash">/</span><span class="zh">TOOLS · 策略工具</span>
+        </div>
+        <h1 class="doc-title">stock-quant · 部署安装指导</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-folder"></use></svg><span class="mono">SQU</span><span class="meta-zh">stock-quant</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-11-14</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">16</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">26.8</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">13</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">52</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-部署方式选择" data-toc="1-部署方式选择"><span class="toc-n mono">01</span><span class="toc-t">1. 部署方式选择</span></a></li><li class="toc-l2"><a href="#2-环境要求" data-toc="2-环境要求"><span class="toc-n mono">02</span><span class="toc-t">2. 环境要求</span></a></li><li class="toc-l3"><a href="#21-操作系统" data-toc="21-操作系统"><span class="toc-n mono">·</span><span class="toc-t">2.1 操作系统</span></a></li><li class="toc-l3"><a href="#22-python源码部署" data-toc="22-python源码部署"><span class="toc-n mono">·</span><span class="toc-t">2.2 Python（源码部署）</span></a></li><li class="toc-l3"><a href="#23-mysql" data-toc="23-mysql"><span class="toc-n mono">·</span><span class="toc-t">2.3 MySQL</span></a></li><li class="toc-l3"><a href="#24-网络" data-toc="24-网络"><span class="toc-n mono">·</span><span class="toc-t">2.4 网络</span></a></li><li class="toc-l3"><a href="#25-中文字体" data-toc="25-中文字体"><span class="toc-n mono">·</span><span class="toc-t">2.5 中文字体</span></a></li><li class="toc-l3"><a href="#26-时区" data-toc="26-时区"><span class="toc-n mono">·</span><span class="toc-t">2.6 时区</span></a></li><li class="toc-l2"><a href="#3-目录规划" data-toc="3-目录规划"><span class="toc-n mono">03</span><span class="toc-t">3. 目录规划</span></a></li><li class="toc-l2"><a href="#4-数据库部署" data-toc="4-数据库部署"><span class="toc-n mono">04</span><span class="toc-t">4. 数据库部署</span></a></li><li class="toc-l3"><a href="#41-创建数据库和用户" data-toc="41-创建数据库和用户"><span class="toc-n mono">·</span><span class="toc-t">4.1 创建数据库和用户</span></a></li><li class="toc-l3"><a href="#42-新库导入完整-ddl" data-toc="42-新库导入完整-ddl"><span class="toc-n mono">·</span><span class="toc-t">4.2 新库：导入完整 DDL</span></a></li><li class="toc-l3"><a href="#43-存量库按顺序执行迁移" data-toc="43-存量库按顺序执行迁移"><span class="toc-n mono">·</span><span class="toc-t">4.3 存量库：按顺序执行迁移</span></a></li><li class="toc-l3"><a href="#44-开启事件调度器" data-toc="44-开启事件调度器"><span class="toc-n mono">·</span><span class="toc-t">4.4 开启事件调度器</span></a></li><li class="toc-l3"><a href="#45-数据库健康检查" data-toc="45-数据库健康检查"><span class="toc-n mono">·</span><span class="toc-t">4.5 数据库健康检查</span></a></li><li class="toc-l3"><a href="#46-安装后的数据维护" data-toc="46-安装后的数据维护"><span class="toc-n mono">·</span><span class="toc-t">4.6 安装后的数据维护</span></a></li><li class="toc-l2"><a href="#5-配置-squanttoml" data-toc="5-配置-squanttoml"><span class="toc-n mono">05</span><span class="toc-t">5. 配置 squant.toml</span></a></li><li class="toc-l3"><a href="#51-配置安全" data-toc="51-配置安全"><span class="toc-n mono">·</span><span class="toc-t">5.1 配置安全</span></a></li><li class="toc-l3"><a href="#52-配置路径规则" data-toc="52-配置路径规则"><span class="toc-n mono">·</span><span class="toc-t">5.2 配置路径规则</span></a></li><li class="toc-l2"><a href="#6-预编译可执行文件部署" data-toc="6-预编译可执行文件部署"><span class="toc-n mono">06</span><span class="toc-t">6. 预编译可执行文件部署</span></a></li><li class="toc-l3"><a href="#61-复制文件" data-toc="61-复制文件"><span class="toc-n mono">·</span><span class="toc-t">6.1 复制文件</span></a></li><li class="toc-l3"><a href="#62-创建命令包装脚本" data-toc="62-创建命令包装脚本"><span class="toc-n mono">·</span><span class="toc-t">6.2 创建命令包装脚本</span></a></li><li class="toc-l3"><a href="#63-验证" data-toc="63-验证"><span class="toc-n mono">·</span><span class="toc-t">6.3 验证</span></a></li><li class="toc-l3"><a href="#64-预编译文件注意事项" data-toc="64-预编译文件注意事项"><span class="toc-n mono">·</span><span class="toc-t">6.4 预编译文件注意事项</span></a></li><li class="toc-l2"><a href="#7-源码-venv-部署" data-toc="7-源码-venv-部署"><span class="toc-n mono">07</span><span class="toc-t">7. 源码 + venv 部署</span></a></li><li class="toc-l3"><a href="#71-创建虚拟环境" data-toc="71-创建虚拟环境"><span class="toc-n mono">·</span><span class="toc-t">7.1 创建虚拟环境</span></a></li><li class="toc-l3"><a href="#72-关于-deployinstallsh" data-toc="72-关于-deployinstallsh"><span class="toc-n mono">·</span><span class="toc-t">7.2 关于 deploy/install.sh</span></a></li><li class="toc-l3"><a href="#73-源码运行" data-toc="73-源码运行"><span class="toc-n mono">·</span><span class="toc-t">7.3 源码运行</span></a></li><li class="toc-l3"><a href="#74-创建源码版包装脚本" data-toc="74-创建源码版包装脚本"><span class="toc-n mono">·</span><span class="toc-t">7.4 创建源码版包装脚本</span></a></li><li class="toc-l3"><a href="#75-从源码编译单文件可执行程序" data-toc="75-从源码编译单文件可执行程序"><span class="toc-n mono">·</span><span class="toc-t">7.5 从源码编译单文件可执行程序</span></a></li><li class="toc-l2"><a href="#8-systemd-定时服务" data-toc="8-systemd-定时服务"><span class="toc-n mono">08</span><span class="toc-t">8. systemd 定时服务</span></a></li><li class="toc-l3"><a href="#81-使用-service_runnerpy" data-toc="81-使用-service_runnerpy"><span class="toc-n mono">·</span><span class="toc-t">8.1 使用 service_runner.py</span></a></li><li class="toc-l3"><a href="#82-用户级-systemd" data-toc="82-用户级-systemd"><span class="toc-n mono">·</span><span class="toc-t">8.2 用户级 systemd</span></a></li><li class="toc-l3"><a href="#83-系统级-systemd" data-toc="83-系统级-systemd"><span class="toc-n mono">·</span><span class="toc-t">8.3 系统级 systemd</span></a></li><li class="toc-l3"><a href="#84-预编译程序的定时任务" data-toc="84-预编译程序的定时任务"><span class="toc-n mono">·</span><span class="toc-t">8.4 预编译程序的定时任务</span></a></li><li class="toc-l2"><a href="#9-日常操作" data-toc="9-日常操作"><span class="toc-n mono">09</span><span class="toc-t">9. 日常操作</span></a></li><li class="toc-l3"><a href="#91-常用命令" data-toc="91-常用命令"><span class="toc-n mono">·</span><span class="toc-t">9.1 常用命令</span></a></li><li class="toc-l3"><a href="#92-输出目录" data-toc="92-输出目录"><span class="toc-n mono">·</span><span class="toc-t">9.2 输出目录</span></a></li><li class="toc-l3"><a href="#93-数据库备份" data-toc="93-数据库备份"><span class="toc-n mono">·</span><span class="toc-t">9.3 数据库备份</span></a></li><li class="toc-l2"><a href="#10-升级流程" data-toc="10-升级流程"><span class="toc-n mono">10</span><span class="toc-t">10. 升级流程</span></a></li><li class="toc-l2"><a href="#11-健康检查清单" data-toc="11-健康检查清单"><span class="toc-n mono">11</span><span class="toc-t">11. 健康检查清单</span></a></li><li class="toc-l2"><a href="#12-常见问题" data-toc="12-常见问题"><span class="toc-n mono">12</span><span class="toc-t">12. 常见问题</span></a></li><li class="toc-l3"><a href="#121-modulenotfounderror-no-module-named-core" data-toc="121-modulenotfounderror-no-module-named-core"><span class="toc-n mono">·</span><span class="toc-t">12.1 ModuleNotFoundError: No module named &#x27;core&#x27;</span></a></li><li class="toc-l3"><a href="#122-数据源连接失败" data-toc="122-数据源连接失败"><span class="toc-n mono">·</span><span class="toc-t">12.2 数据源连接失败</span></a></li><li class="toc-l3"><a href="#123-py_mini_racer-退出提示" data-toc="123-py_mini_racer-退出提示"><span class="toc-n mono">·</span><span class="toc-t">12.3 py_mini_racer 退出提示</span></a></li><li class="toc-l3"><a href="#124-回测很慢" data-toc="124-回测很慢"><span class="toc-n mono">·</span><span class="toc-t">12.4 回测很慢</span></a></li><li class="toc-l3"><a href="#125-图表中文乱码" data-toc="125-图表中文乱码"><span class="toc-n mono">·</span><span class="toc-t">12.5 图表中文乱码</span></a></li><li class="toc-l3"><a href="#126-market_breadth-不更新" data-toc="126-market_breadth-不更新"><span class="toc-n mono">·</span><span class="toc-t">12.6 market_breadth 不更新</span></a></li><li class="toc-l3"><a href="#127-钉钉通知未发送" data-toc="127-钉钉通知未发送"><span class="toc-n mono">·</span><span class="toc-t">12.7 钉钉通知未发送</span></a></li><li class="toc-l3"><a href="#128-deployinstallsh-执行失败" data-toc="128-deployinstallsh-执行失败"><span class="toc-n mono">·</span><span class="toc-t">12.8 deploy/install.sh 执行失败</span></a></li><li class="toc-l3"><a href="#129-数据库连接失败后的行为" data-toc="129-数据库连接失败后的行为"><span class="toc-n mono">·</span><span class="toc-t">12.9 数据库连接失败后的行为</span></a></li><li class="toc-l2"><a href="#13-最小快速部署清单" data-toc="13-最小快速部署清单"><span class="toc-n mono">13</span><span class="toc-t">13. 最小快速部署清单</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <p>本文说明从零部署 <code>stock-quant</code> 的步骤，包括：</p>
+<ul>
+<li>运行环境与依赖</li>
+<li>MySQL 数据库初始化与升级</li>
+<li><code>squant.toml</code> 配置</li>
+<li>预编译 <code>squant</code> / <code>poolmgr</code> 部署</li>
+<li>源码 + venv 部署</li>
+<li>systemd 定时服务</li>
+<li>日常运维、升级、排障</li>
+</ul>
+<hr>
+<h2 id="1-部署方式选择">1. 部署方式选择</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适用场景</th>
+<th>优点</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预编译可执行文件</td>
+<td>生产服务器、无 Python 环境</td>
+<td>无需安装 Python 依赖</td>
+<td>当前产物为 Linux x86-64；配置/股票池需放在运行目录</td>
+</tr>
+<tr>
+<td>源码 + venv</td>
+<td>开发、调试、二次开发</td>
+<td>可直接修改代码、升级依赖</td>
+<td>需要 Python 3.10+ 和网络安装依赖</td>
+</tr>
+<tr>
+<td>源码 + systemd</td>
+<td>每日自动分析/通知</td>
+<td>开机自启、日志统一</td>
+<td>需按实际路径修改 unit 文件</td>
+</tr>
+</tbody>
+</table></div>
+<p>当前仓库中的预编译文件：</p>
+<div class="hl"><pre><span></span><code>dist/squant
+dist/poolmgr
+</code></pre></div>
+
+<blockquote>
+<p><code>dist/</code> 已被 <code>.gitignore</code> 忽略，部署时应确认该目录中的文件是目标版本。
+如果源码有更新，建议在目标机器重新构建，或使用源码 + venv 方式部署。</p>
+</blockquote>
+<hr>
+<h2 id="2-环境要求">2. 环境要求</h2>
+<h3 id="21-操作系统">2.1 操作系统</h3>
+<ul>
+<li>Linux x86-64</li>
+<li>预编译 <code>squant</code> 在 glibc 2.39 环境构建；过旧的发行版可能无法直接运行</li>
+<li>如需在其他架构/系统运行，请在目标机器重新构建</li>
+</ul>
+<h3 id="22-python源码部署">2.2 Python（源码部署）</h3>
+<ul>
+<li>Python 3.10+</li>
+<li>推荐 Python 3.12</li>
+<li>必须支持 <code>venv</code></li>
+</ul>
+<h3 id="23-mysql">2.3 MySQL</h3>
+<ul>
+<li>MySQL 8.0+</li>
+<li>字符集：<code>utf8mb4</code></li>
+<li>需要开启事件调度器：<code>event_scheduler=ON</code></li>
+</ul>
+<h3 id="24-网络">2.4 网络</h3>
+<p>需要访问以下数据源：</p>
+<ul>
+<li>新浪财经</li>
+<li>东方财富</li>
+<li>Baostock</li>
+<li>AkShare 相关接口</li>
+<li>钉钉 Webhook（如启用 <code>--notify</code>）</li>
+</ul>
+<p>如服务器使用代理，请配置 <code>HTTPS_PROXY</code> / <code>HTTP_PROXY</code>。Baostock 使用独立 socket 端口，必要时需放行。</p>
+<h3 id="25-中文字体">2.5 中文字体</h3>
+<p>图表依赖中文字体。代码优先读取：</p>
+<div class="hl"><pre><span></span><code>~/.local/share/fonts/noto/NotoSansCJKsc-Regular.otf
+~/.local/share/fonts/noto/NotoSansCJKsc-Bold.otf
+</code></pre></div>
+
+<p>安装示例：</p>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>fonts-noto-cjk
+fc-cache<span class="w"> </span>-fv
+</code></pre></div>
+
+<p>若缺少中文字体，图表中的中文可能显示为方块。</p>
+<h3 id="26-时区">2.6 时区</h3>
+<p>定时任务依赖本地时间，建议：</p>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>timedatectl<span class="w"> </span>set-timezone<span class="w"> </span>Asia/Shanghai
+timedatectl
+</code></pre></div>
+
+<hr>
+<h2 id="3-目录规划">3. 目录规划</h2>
+<p>推荐生产目录：</p>
+<div class="hl"><pre><span></span><code>/opt/stock-quant/
+├── squant.toml            # 主配置（数据库、Webhook、阈值等）
+├── input/
+│   └── pool.txt           # 默认股票池
+├── output/                # 图表输出
+├── report/                # HTML 报告
+├── logs/                  # 可选：服务日志
+├── bin/
+│   ├── squant             # 预编译主程序
+│   └── poolmgr            # 预编译股票池工具
+└── deploy/
+    └── service_runner.py  # 源码部署时的定时运行器
+</code></pre></div>
+
+<p>说明：</p>
+<ul>
+<li><code>squant.toml</code> 必须位于运行目录或可执行文件目录；</li>
+<li><code>input/pool.txt</code> 默认从配置根目录查找；</li>
+<li>建议通过包装脚本先 <code>cd /opt/stock-quant</code> 再执行 <code>bin/squant</code>，确保配置和股票池路径正确。</li>
+</ul>
+<hr>
+<h2 id="4-数据库部署">4. 数据库部署</h2>
+<h3 id="41-创建数据库和用户">4.1 创建数据库和用户</h3>
+<p>以 MySQL 管理员身份执行：</p>
+<div class="hl"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">stock_quant</span>
+<span class="w">  </span><span class="k">DEFAULT</span><span class="w"> </span><span class="nb">CHARACTER</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">utf8mb4</span>
+<span class="w">  </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">COLLATE</span><span class="w"> </span><span class="n">utf8mb4_0900_ai_ci</span><span class="p">;</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="s1">'smit'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="s1">'请替换为强密码'</span><span class="p">;</span>
+<span class="k">GRANT</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">stock_quant</span><span class="p">.</span><span class="o">*</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="s1">'smit'</span><span class="o">@</span><span class="s1">'localhost'</span><span class="p">;</span>
+<span class="n">FLUSH</span><span class="w"> </span><span class="k">PRIVILEGES</span><span class="p">;</span>
+</code></pre></div>
+
+<p>生产环境建议：</p>
+<ul>
+<li>使用独立数据库账号；</li>
+<li>不要使用 root；</li>
+<li>密码写入 <code>squant.toml</code> 后设置文件权限为 <code>600</code>。</li>
+</ul>
+<h3 id="42-新库导入完整-ddl">4.2 新库：导入完整 DDL</h3>
+<div class="hl"><pre><span></span><code>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>&lt;<span class="w"> </span>data/stock_quant.sql
+</code></pre></div>
+
+<p>或：</p>
+<div class="hl"><pre><span></span><code>mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>stock_quant<span class="w"> </span>&lt;<span class="w"> </span>data/stock_quant.sql
+</code></pre></div>
+
+<blockquote>
+<p><code>data/stock_quant.sql</code> 包含建库、建表、视图、触发器、存储过程和事件定义。</p>
+</blockquote>
+<h3 id="43-存量库按顺序执行迁移">4.3 存量库：按顺序执行迁移</h3>
+<p>已有数据库按文件名顺序执行：</p>
+<div class="hl"><pre><span></span><code>mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>stock_quant<span class="w"> </span>&lt;<span class="w"> </span>data/migrations/20261026_add_instrument_dimension.sql
+mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>stock_quant<span class="w"> </span>&lt;<span class="w"> </span>data/migrations/20261027_add_market_breadth_and_broad_index.sql
+mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>stock_quant<span class="w"> </span>&lt;<span class="w"> </span>data/migrations/20261028_add_market_breadth_trigger.sql
+mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>stock_quant<span class="w"> </span>&lt;<span class="w"> </span>data/migrations/20261028_breadth_trigger_all_columns.sql
+</code></pre></div>
+
+<p>说明：</p>
+<ul>
+<li><code>20261028_breadth_trigger_all_columns.sql</code> 是最终版触发器/存储过程/事件定义；</li>
+<li><code>20261028_backfill_market_breadth.sql</code> 是可选的历史回填 SQL，执行较慢；</li>
+<li>推荐使用 pandas 版本回填：</li>
+</ul>
+<div class="hl"><pre><span></span><code>venv/bin/python<span class="w"> </span>test/backfill_market_breadth.py<span class="w"> </span>--apply
+</code></pre></div>
+
+<h3 id="44-开启事件调度器">4.4 开启事件调度器</h3>
+<div class="hl"><pre><span></span><code><span class="k">SET</span><span class="w"> </span><span class="k">GLOBAL</span><span class="w"> </span><span class="n">event_scheduler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
+</code></pre></div>
+
+<p>持久化配置：在 MySQL 配置文件（如 <code>/etc/mysql/mysql.conf.d/mysqld.cnf</code>）中加入：</p>
+<div class="hl"><pre><span></span><code><span class="k">[mysqld]</span>
+<span class="na">event_scheduler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ON</span>
+</code></pre></div>
+
+<p>重启 MySQL 后验证：</p>
+<div class="hl"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'event_scheduler'</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">EVENTS</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">stock_quant</span><span class="p">;</span>
+</code></pre></div>
+
+<p>预期能看到：</p>
+<div class="hl"><pre><span></span><code>ev_market_breadth_sync
+</code></pre></div>
+
+<h3 id="45-数据库健康检查">4.5 数据库健康检查</h3>
+<div class="hl"><pre><span></span><code><span class="n">USE</span><span class="w"> </span><span class="n">stock_quant</span><span class="p">;</span>
+
+<span class="k">SHOW</span><span class="w"> </span><span class="n">TABLES</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">TRIGGERS</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">EVENTS</span><span class="p">;</span>
+
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">daily_kline</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">market_breadth_dirty</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">stocks</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">listed_date</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+</code></pre></div>
+
+<p><code>market_breadth_dirty</code> 应逐步被事件消费；若长期堆积，检查事件调度器或手动执行：</p>
+<div class="hl"><pre><span></span><code><span class="k">CALL</span><span class="w"> </span><span class="n">process_market_breadth_dirty</span><span class="p">();</span>
+</code></pre></div>
+
+<h3 id="46-安装后的数据维护">4.6 安装后的数据维护</h3>
+<h4 id="回填上市日期">回填上市日期</h4>
+<div class="hl"><pre><span></span><code>venv/bin/python<span class="w"> </span>test/backfill_listed_date.py<span class="w"> </span>--apply
+</code></pre></div>
+
+<p>作用：</p>
+<ul>
+<li>从 AkShare 获取 A 股上市日期；</li>
+<li>回填 <code>stocks.listed_date</code>；</li>
+<li>为 <code>daily_kline</code> 中缺失的股票补建 <code>stocks</code> 资产记录。</li>
+</ul>
+<h4 id="清理节假日周末脏数据">清理节假日/周末脏数据</h4>
+<div class="hl"><pre><span></span><code>venv/bin/python<span class="w"> </span>test/clean_daily_kline_holidays.py
+venv/bin/python<span class="w"> </span>test/clean_daily_kline_holidays.py<span class="w"> </span>--apply
+</code></pre></div>
+
+<p>作用：</p>
+<ul>
+<li>以基准股票（默认 <code>601398</code>）的交易日历为参照；</li>
+<li>删除 <code>daily_kline</code> 中不在交易日历且符合周末/节假日规则的脏数据；</li>
+<li>自动重算受影响日期的 <code>market_breadth</code>。</li>
+</ul>
+<p>建议在首次导入历史数据后执行一次，之后定期检查。</p>
+<hr>
+<h2 id="5-配置-squanttoml">5. 配置 <code>squant.toml</code></h2>
+<p>主配置示例：</p>
+<div class="hl"><pre><span></span><code><span class="k">[tool.stock-quant]</span>
+<span class="n">position_style</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"full"</span>
+
+<span class="k">[tool.stock-quant.service]</span>
+<span class="n">SQ_RUN_TIME</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1445"</span>
+<span class="n">SQ_STRATEGY</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"boll,macd"</span>
+
+<span class="k">[tool.stock-quant.database]</span>
+<span class="n">host</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"localhost"</span>
+<span class="n">port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3306</span>
+<span class="n">user</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"smit"</span>
+<span class="n">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">***</span>
+<span class="n">database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"stock_quant"</span>
+
+<span class="k">[tool.stock-quant.WEBHOOK]</span>
+<span class="n">URL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"https://oapi.dingtalk.com/robot/send?access_token=请替换"</span>
+<span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"quant"</span>
+
+<span class="k">[tool.stock-quant.thresholds]</span>
+<span class="n">MAX_DRAWDWON_THRESHOLD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">35</span>
+<span class="n">MAX_RSI_THRESHOLD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">85</span>
+<span class="n">MIN_RSI_THRESHOLD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">65</span>
+<span class="n">PE_THRESHOLD</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">100</span>
+<span class="n">BOLL_SQUEEZE_SCALE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.01</span>
+<span class="n">BOLL_EXTRAWIDE_SCALE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span>
+<span class="n">SAR_CHECK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">EMA60_CHECK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">ADX_CHECK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+<span class="n">INDEX_CHECK</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span>
+</code></pre></div>
+
+<h3 id="51-配置安全">5.1 配置安全</h3>
+<div class="hl"><pre><span></span><code>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/opt/stock-quant/squant.toml
+</code></pre></div>
+
+<ul>
+<li>不要提交真实数据库密码和钉钉 Token；</li>
+<li>如 Token 泄露，立即在钉钉后台重置；</li>
+<li>生产环境建议使用只读/最小权限数据库账号，写库账号单独管理。</li>
+</ul>
+<h3 id="52-配置路径规则">5.2 配置路径规则</h3>
+<p>源码运行时，配置根目录为项目根目录。</p>
+<p>预编译 <code>squant</code> 运行时，配置根目录按以下顺序查找：</p>
+<div class="hl"><pre><span></span><code>当前工作目录
+可执行文件所在目录
+PyInstaller 临时目录
+</code></pre></div>
+
+<p>因此建议：</p>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+./bin/squant<span class="w"> </span>--help
+</code></pre></div>
+
+<p>或使用包装脚本固定工作目录。</p>
+<hr>
+<h2 id="6-预编译可执行文件部署">6. 预编译可执行文件部署</h2>
+<h3 id="61-复制文件">6.1 复制文件</h3>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/stock-quant/<span class="o">{</span>bin,input,output,report,logs<span class="o">}</span>
+
+sudo<span class="w"> </span>cp<span class="w"> </span>dist/squant<span class="w"> </span>/opt/stock-quant/bin/squant
+sudo<span class="w"> </span>cp<span class="w"> </span>dist/poolmgr<span class="w"> </span>/opt/stock-quant/bin/poolmgr
+sudo<span class="w"> </span>cp<span class="w"> </span>squant.toml<span class="w"> </span>/opt/stock-quant/squant.toml
+sudo<span class="w"> </span>cp<span class="w"> </span>input/pool.txt<span class="w"> </span>/opt/stock-quant/input/pool.txt
+
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>/opt/stock-quant/bin/squant
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>/opt/stock-quant/bin/poolmgr
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/opt/stock-quant/squant.toml
+</code></pre></div>
+
+<h3 id="62-创建命令包装脚本">6.2 创建命令包装脚本</h3>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>tee<span class="w"> </span>/usr/local/bin/squant<span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">#!/bin/sh</span>
+<span class="s">cd /opt/stock-quant || exit 1</span>
+<span class="s">exec /opt/stock-quant/bin/squant "$@"</span>
+<span class="s">EOF</span>
+
+sudo<span class="w"> </span>tee<span class="w"> </span>/usr/local/bin/poolmgr<span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">#!/bin/sh</span>
+<span class="s">cd /opt/stock-quant || exit 1</span>
+<span class="s">exec /opt/stock-quant/bin/poolmgr "$@"</span>
+<span class="s">EOF</span>
+
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>/usr/local/bin/squant<span class="w"> </span>/usr/local/bin/poolmgr
+</code></pre></div>
+
+<h3 id="63-验证">6.3 验证</h3>
+<div class="hl"><pre><span></span><code>squant<span class="w"> </span>--help
+poolmgr<span class="w"> </span>-l
+
+squant<span class="w"> </span>analyze<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-s<span class="w"> </span><span class="m">515120</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-st<span class="w"> </span><span class="m">20250101</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-g<span class="w"> </span>boll
+</code></pre></div>
+
+<p>检查输出：</p>
+<ul>
+<li>能正常读取 <code>squant.toml</code>；</li>
+<li>能连接 MySQL；</li>
+<li>能生成 <code>output/</code> 图表和 <code>report/</code> HTML 报告；</li>
+<li>数据源测速正常。</li>
+</ul>
+<h3 id="64-预编译文件注意事项">6.4 预编译文件注意事项</h3>
+<ul>
+<li><code>dist/squant</code>、<code>dist/poolmgr</code> 是 Linux x86-64 文件；</li>
+<li>不要在 Windows/macOS 或 ARM 机器上直接使用；</li>
+<li>如果目标机 glibc 较旧，可能无法运行，建议源码部署或在目标机重建；</li>
+<li>可执行文件中的代码版本以构建时源码为准，升级源码后需重新构建。</li>
+</ul>
+<hr>
+<h2 id="7-源码-venv-部署">7. 源码 + venv 部署</h2>
+<h3 id="71-创建虚拟环境">7.1 创建虚拟环境</h3>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>venv
+venv/bin/pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
+venv/bin/pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+</code></pre></div>
+
+<h3 id="72-关于-deployinstallsh">7.2 关于 <code>deploy/install.sh</code></h3>
+<p>当前仓库已将 <code>pyproject.toml</code> 改名为 <code>squant.toml</code>，因此 <code>deploy/install.sh</code> 中的：</p>
+<div class="hl"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+</code></pre></div>
+
+<p>在新环境中可能失败。新部署建议使用本文的手动 venv 步骤，或先恢复一个可用的 <code>pyproject.toml</code>。</p>
+<p><code>deploy/install.sh</code> 还硬编码了服务路径，使用前必须按实际目录修改。</p>
+<h3 id="73-源码运行">7.3 源码运行</h3>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+venv/bin/python<span class="w"> </span>main.py<span class="w"> </span>--help
+
+venv/bin/python<span class="w"> </span>main.py<span class="w"> </span>analyze<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-sf<span class="w"> </span>input/pool.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-st<span class="w"> </span><span class="m">20250101</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-g<span class="w"> </span>boll,macd
+</code></pre></div>
+
+<h3 id="74-创建源码版包装脚本">7.4 创建源码版包装脚本</h3>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>tee<span class="w"> </span>/usr/local/bin/squant<span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">#!/bin/sh</span>
+<span class="s">cd /opt/stock-quant || exit 1</span>
+<span class="s">exec /opt/stock-quant/venv/bin/python /opt/stock-quant/main.py "$@"</span>
+<span class="s">EOF</span>
+
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>/usr/local/bin/squant
+</code></pre></div>
+
+<h3 id="75-从源码编译单文件可执行程序">7.5 从源码编译单文件可执行程序</h3>
+<p>如果目标机器不方便长期维护 Python 虚拟环境，可以用 PyInstaller 将源码打包成单文件可执行程序。</p>
+<h4 id="751-安装构建工具">7.5.1 安装构建工具</h4>
+<p>在项目 venv 中安装 PyInstaller：</p>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+venv/bin/pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
+venv/bin/pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyinstaller&gt;=6.0"</span>
+</code></pre></div>
+
+<p>确认：</p>
+<div class="hl"><pre><span></span><code>venv/bin/pyinstaller<span class="w"> </span>--version
+</code></pre></div>
+
+<p>建议始终使用 <code>venv/bin/pyinstaller</code>，不要混用系统级 <code>pyinstaller</code>，否则可能打包含不到 venv 中的依赖。</p>
+<h4 id="752-构建前检查">7.5.2 构建前检查</h4>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+
+<span class="c1"># 关键入口和配置存在</span>
+ls<span class="w"> </span>main.py<span class="w"> </span>poolmgr.py<span class="w"> </span>squant.toml
+ls<span class="w"> </span>input/pool.txt
+
+<span class="c1"># 依赖可导入</span>
+venv/bin/python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pandas, numpy, matplotlib, mplfinance, requests, pymysql, akshare, yfinance, lunardate"</span>
+</code></pre></div>
+
+<p>构建机器建议与运行机器保持相同：</p>
+<ul>
+<li>操作系统：Linux</li>
+<li>CPU 架构：x86-64</li>
+<li>Python 版本：尽量一致</li>
+<li>glibc 版本：在越旧的发行版上构建，兼容范围越大</li>
+</ul>
+<h4 id="753-构建-squant">7.5.3 构建 <code>squant</code></h4>
+<p>在项目根目录执行：</p>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+
+venv/bin/pyinstaller<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--onefile<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--console<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>squant<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--clean<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--noconfirm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--paths<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>pymysql<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>akshare<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>yfinance<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>lunardate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--collect-data<span class="w"> </span>akshare<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--collect-data<span class="w"> </span>yfinance<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>main.py
+</code></pre></div>
+
+<p>参数说明：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--onefile</code></td>
+<td>生成单个可执行文件</td>
+</tr>
+<tr>
+<td><code>--console</code></td>
+<td>保留命令行窗口输出</td>
+</tr>
+<tr>
+<td><code>--name squant</code></td>
+<td>输出文件名 <code>squant</code></td>
+</tr>
+<tr>
+<td><code>--clean</code></td>
+<td>清理 PyInstaller 缓存</td>
+</tr>
+<tr>
+<td><code>--noconfirm</code></td>
+<td>覆盖已有输出不询问</td>
+</tr>
+<tr>
+<td><code>--paths "$PWD"</code></td>
+<td>让 PyInstaller 找到本地 <code>core/</code>、<code>strategies/</code>、<code>visualization/</code></td>
+</tr>
+<tr>
+<td><code>--hidden-import pymysql</code></td>
+<td><code>core/db.py</code> 中为延迟导入，必须显式包含</td>
+</tr>
+<tr>
+<td><code>--hidden-import akshare</code></td>
+<td>AkShare 为延迟导入</td>
+</tr>
+<tr>
+<td><code>--hidden-import yfinance</code></td>
+<td>yfinance 为延迟导入</td>
+</tr>
+<tr>
+<td><code>--hidden-import lunardate</code></td>
+<td>节假日判断依赖</td>
+</tr>
+<tr>
+<td><code>--collect-data akshare</code></td>
+<td>打包 <code>akshare/file_fold/calendar.json</code> 等数据</td>
+</tr>
+<tr>
+<td><code>--collect-data yfinance</code></td>
+<td>打包 yfinance 的 proto 等数据文件</td>
+</tr>
+</tbody>
+</table></div>
+<p>构建成功后：</p>
+<div class="hl"><pre><span></span><code>dist/squant
+</code></pre></div>
+
+<p>文件较大（通常 100 MB 左右），属于正常现象。</p>
+<h4 id="754-构建-poolmgr">7.5.4 构建 <code>poolmgr</code></h4>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+
+venv/bin/pyinstaller<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--onefile<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--console<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>poolmgr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--clean<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--noconfirm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>poolmgr.py
+</code></pre></div>
+
+<p>构建成功后：</p>
+<div class="hl"><pre><span></span><code>dist/poolmgr
+</code></pre></div>
+
+<p><code>poolmgr</code> 只依赖 <code>click</code> 和标准库，文件明显小于 <code>squant</code>。</p>
+<h4 id="7541-构建-daemon">7.5.4.1 构建 <code>daemon</code></h4>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+
+venv/bin/pyinstaller<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--onefile<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--console<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>daemon<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--clean<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--noconfirm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>daemon.py
+</code></pre></div>
+
+<p>构建成功后：</p>
+<div class="hl"><pre><span></span><code>dist/daemon
+</code></pre></div>
+
+<p><code>daemon</code> 用于每日定时调用分析命令。预编译模式下，它不会调用 <code>main.py</code>，而是查找同目录或项目 <code>bin/</code> 下的 <code>squant</code> 可执行文件：</p>
+<div class="hl"><pre><span></span><code>dist/daemon
+dist/squant
+</code></pre></div>
+
+<p>或：</p>
+<div class="hl"><pre><span></span><code>/opt/stock-quant/bin/daemon
+/opt/stock-quant/bin/squant
+</code></pre></div>
+
+<p>因此部署时必须保证 <code>daemon</code> 和 <code>squant</code> 同时存在。</p>
+<h4 id="755-使用仓库构建脚本">7.5.5 使用仓库构建脚本</h4>
+<p>仓库根目录已有构建脚本：</p>
+<div class="hl"><pre><span></span><code>buildsquant.sh
+buildpool.sh
+builddaemon.sh
+</code></pre></div>
+
+<p>当前脚本大致执行：</p>
+<div class="hl"><pre><span></span><code>pyinstaller<span class="w"> </span>--onefile<span class="w"> </span>--console<span class="w"> </span>--name<span class="w"> </span>squant<span class="w"> </span>...
+pyinstaller<span class="w"> </span>--onefile<span class="w"> </span>--console<span class="w"> </span>--name<span class="w"> </span>poolmgr<span class="w"> </span>...
+pyinstaller<span class="w"> </span>--onefile<span class="w"> </span>--console<span class="w"> </span>--name<span class="w"> </span>daemon<span class="w"> </span>...
+</code></pre></div>
+
+<p>使用前建议确认：</p>
+<ol>
+<li>使用 <code>venv/bin/pyinstaller</code>，而不是系统 <code>pyinstaller</code>；</li>
+<li><code>squant</code> 构建包含 <code>--paths "$PWD"</code>；</li>
+<li>包含 <code>--hidden-import lunardate</code>；</li>
+<li>构建完成后执行 <code>dist/squant --help</code> 和 <code>dist/poolmgr --help</code> 验证。</li>
+</ol>
+<p>推荐的 <code>buildsquant.sh</code>：</p>
+<div class="hl"><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
+<span class="nb">set</span><span class="w"> </span>-e
+
+<span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span>
+
+venv/bin/pyinstaller<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--onefile<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--console<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>squant<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--clean<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--noconfirm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--paths<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>pymysql<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>akshare<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>yfinance<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>lunardate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--collect-data<span class="w"> </span>akshare<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--collect-data<span class="w"> </span>yfinance<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>main.py
+
+rm<span class="w"> </span>-f<span class="w"> </span>venv/bin/squant
+cp<span class="w"> </span>dist/squant<span class="w"> </span>venv/bin/squant
+chmod<span class="w"> </span>+x<span class="w"> </span>venv/bin/squant
+</code></pre></div>
+
+<p>推荐的 <code>buildpool.sh</code>：</p>
+<div class="hl"><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
+<span class="nb">set</span><span class="w"> </span>-e
+
+<span class="nb">cd</span><span class="w"> </span><span class="s2">"</span><span class="k">$(</span>dirname<span class="w"> </span><span class="s2">"</span><span class="nv">$0</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span>
+
+venv/bin/pyinstaller<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--onefile<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--console<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>poolmgr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--clean<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--noconfirm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>poolmgr.py
+
+rm<span class="w"> </span>-f<span class="w"> </span>venv/bin/poolmgr
+cp<span class="w"> </span>dist/poolmgr<span class="w"> </span>venv/bin/poolmgr
+chmod<span class="w"> </span>+x<span class="w"> </span>venv/bin/poolmgr
+</code></pre></div>
+
+<h4 id="756-验证构建产物">7.5.6 验证构建产物</h4>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/opt/stock-quant
+
+./dist/squant<span class="w"> </span>--help
+./dist/poolmgr<span class="w"> </span>--help
+
+./dist/poolmgr<span class="w"> </span>-l
+
+./dist/squant<span class="w"> </span>analyze<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-s<span class="w"> </span><span class="m">515120</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-st<span class="w"> </span><span class="m">20250101</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-g<span class="w"> </span>boll
+</code></pre></div>
+
+<p>再测试一次多股票/回测流程：</p>
+<div class="hl"><pre><span></span><code>./dist/squant<span class="w"> </span>backtest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-sf<span class="w"> </span>input/pool.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-st<span class="w"> </span><span class="m">20200101</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-g<span class="w"> </span>boll,macd
+</code></pre></div>
+
+<p>确认：</p>
+<ul>
+<li>能读取 <code>squant.toml</code> 和 <code>input/pool.txt</code>；</li>
+<li>能连接 MySQL；</li>
+<li>能生成 <code>output/</code> 和 <code>report/</code>；</li>
+<li>没有 <code>ModuleNotFoundError</code>；</li>
+<li>没有 akshare 数据文件缺失错误。</li>
+</ul>
+<h4 id="757-构建常见错误">7.5.7 构建常见错误</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>错误</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModuleNotFoundError: No module named 'core'</code></td>
+<td>未加入项目根目录</td>
+<td>添加 <code>--paths "$PWD"</code></td>
+</tr>
+<tr>
+<td><code>No module named 'pymysql'</code></td>
+<td>延迟导入未被收集</td>
+<td>添加 <code>--hidden-import pymysql</code></td>
+</tr>
+<tr>
+<td><code>No module named 'akshare'</code></td>
+<td>延迟导入未被收集</td>
+<td>添加 <code>--hidden-import akshare</code></td>
+</tr>
+<tr>
+<td><code>akshare/file_fold/calendar.json</code> 不存在</td>
+<td>未收集 akshare 数据文件</td>
+<td>添加 <code>--collect-data akshare</code></td>
+</tr>
+<tr>
+<td><code>No module named 'lunardate'</code></td>
+<td>节假日模块未打包</td>
+<td>添加 <code>--hidden-import lunardate</code></td>
+</tr>
+<tr>
+<td>构建成功但运行报 pandas/numpy 错误</td>
+<td>混用了系统 Python 和 venv</td>
+<td>使用 <code>venv/bin/pyinstaller</code></td>
+</tr>
+<tr>
+<td>换机器后无法运行</td>
+<td>glibc/架构不兼容</td>
+<td>在目标系统或更旧系统上重新构建</td>
+</tr>
+<tr>
+<td>启动时找不到 <code>squant.toml</code></td>
+<td>工作目录/可执行文件目录不正确</td>
+<td>进入项目目录运行，或使用包装脚本固定 <code>cd</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="758-清理构建中间文件">7.5.8 清理构建中间文件</h4>
+<div class="hl"><pre><span></span><code>rm<span class="w"> </span>-rf<span class="w"> </span>build<span class="w"> </span>squant.spec<span class="w"> </span>poolmgr.spec
+</code></pre></div>
+
+<p><code>dist/</code> 保留可执行文件即可。<code>build/</code> 和 <code>*.spec</code> 可重新生成。</p>
+<h4 id="759-单文件与目录模式">7.5.9 单文件与目录模式</h4>
+<p>如果希望启动更快、便于排查依赖，可以使用 <code>--onedir</code>：</p>
+<div class="hl"><pre><span></span><code>venv/bin/pyinstaller<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--onedir<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--console<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>squant<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--clean<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--noconfirm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--paths<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>pymysql<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>akshare<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>yfinance<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--hidden-import<span class="w"> </span>lunardate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--collect-data<span class="w"> </span>akshare<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--collect-data<span class="w"> </span>yfinance<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>main.py
+</code></pre></div>
+
+<p>输出：</p>
+<div class="hl"><pre><span></span><code>dist/squant/squant
+</code></pre></div>
+
+<p>目录模式需要整体分发 <code>dist/squant/</code>，不能只复制可执行文件。</p>
+<hr>
+<h2 id="8-systemd-定时服务">8. systemd 定时服务</h2>
+<p>仓库提供了两套定时相关文件：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploy/service_runner.py</code></td>
+<td>常驻进程，每天到达指定时刻后运行一次 <code>analyze</code></td>
+</tr>
+<tr>
+<td><code>deploy/stock-quant.service</code></td>
+<td>用户级 systemd unit 示例</td>
+</tr>
+<tr>
+<td><code>daemon.py</code></td>
+<td>另一种轻量定时循环，可直接运行；默认 08:30、14:35 各执行一次，周六/周日跳过；<code>-t 0830,1430</code> 可指定多个时间；每次先 analyze，再 scan --random --nost --notify</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="81-使用-service_runnerpy">8.1 使用 <code>service_runner.py</code></h3>
+<p><code>service_runner.py</code> 的行为：</p>
+<ul>
+<li>读取 <code>squant.toml</code> 的 <code>[tool.stock-quant.service]</code>；</li>
+<li>默认 <code>SQ_RUN_TIME=1445</code>；</li>
+<li>默认 <code>SQ_STRATEGY=boll,macd</code>；</li>
+<li>默认股票池为 <code>input/big.txt</code>（代码中的实际默认值）；</li>
+<li>到时间后执行：</li>
+</ul>
+<div class="hl"><pre><span></span><code>python main.py analyze -sf &lt;WATCHLIST&gt; -g &lt;STRATEGY&gt; --notify
+</code></pre></div>
+
+<ul>
+<li>每天只执行一次；</li>
+<li>可通过环境变量覆盖：</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">SQ_RUN_TIME</span><span class="o">=</span><span class="m">1450</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SQ_STRATEGY</span><span class="o">=</span>boll,macd
+<span class="nb">export</span><span class="w"> </span><span class="nv">SQ_WATCHLIST</span><span class="o">=</span>/opt/stock-quant/input/pool.txt
+</code></pre></div>
+
+<p>建议在 unit 中显式设置 <code>SQ_WATCHLIST</code>，避免使用 <code>big.txt</code>。</p>
+<h3 id="82-用户级-systemd">8.2 用户级 systemd</h3>
+<div class="hl"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.config/systemd/user
+
+cp<span class="w"> </span>/opt/stock-quant/deploy/stock-quant.service<span class="w"> </span><span class="se">\</span>
+<span class="w">   </span>~/.config/systemd/user/stock-quant.service
+</code></pre></div>
+
+<p>修改 unit 中的路径：</p>
+<div class="hl"><pre><span></span><code><span class="k">[Unit]</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">Stock Quant Analysis Service</span>
+<span class="na">After</span><span class="o">=</span><span class="s">network-online.target</span>
+<span class="na">Wants</span><span class="o">=</span><span class="s">network-online.target</span>
+
+<span class="k">[Service]</span>
+<span class="na">Type</span><span class="o">=</span><span class="s">simple</span>
+<span class="na">WorkingDirectory</span><span class="o">=</span><span class="s">/opt/stock-quant</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">PYTHONUNBUFFERED=1</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">SQ_RUN_TIME=1445</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">SQ_STRATEGY=boll,macd</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">SQ_WATCHLIST=/opt/stock-quant/input/pool.txt</span>
+<span class="na">ExecStart</span><span class="o">=</span><span class="s">/opt/stock-quant/venv/bin/python /opt/stock-quant/deploy/service_runner.py</span>
+<span class="na">Restart</span><span class="o">=</span><span class="s">on-failure</span>
+<span class="na">RestartSec</span><span class="o">=</span><span class="s">30</span>
+
+<span class="k">[Install]</span>
+<span class="na">WantedBy</span><span class="o">=</span><span class="s">default.target</span>
+</code></pre></div>
+
+<p>启用：</p>
+<div class="hl"><pre><span></span><code>systemctl<span class="w"> </span>--user<span class="w"> </span>daemon-reload
+systemctl<span class="w"> </span>--user<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>stock-quant
+
+systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>stock-quant<span class="w"> </span>--no-pager
+journalctl<span class="w"> </span>--user<span class="w"> </span>-u<span class="w"> </span>stock-quant<span class="w"> </span>-f
+</code></pre></div>
+
+<p>如希望用户未登录也保持运行：</p>
+<div class="hl"><pre><span></span><code>loginctl<span class="w"> </span>enable-linger<span class="w"> </span><span class="s2">"</span><span class="nv">$USER</span><span class="s2">"</span>
+</code></pre></div>
+
+<h3 id="83-系统级-systemd">8.3 系统级 systemd</h3>
+<p>如使用独立账号 <code>stockquant</code>：</p>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>useradd<span class="w"> </span>-r<span class="w"> </span>-m<span class="w"> </span>-d<span class="w"> </span>/opt/stock-quant<span class="w"> </span>-s<span class="w"> </span>/bin/bash<span class="w"> </span>stockquant
+sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>stockquant:stockquant<span class="w"> </span>/opt/stock-quant
+</code></pre></div>
+
+<p>创建 <code>/etc/systemd/system/stock-quant.service</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">[Unit]</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">Stock Quant Analysis Service</span>
+<span class="na">After</span><span class="o">=</span><span class="s">network-online.target mysql.service</span>
+<span class="na">Wants</span><span class="o">=</span><span class="s">network-online.target</span>
+
+<span class="k">[Service]</span>
+<span class="na">Type</span><span class="o">=</span><span class="s">simple</span>
+<span class="na">User</span><span class="o">=</span><span class="s">stockquant</span>
+<span class="na">Group</span><span class="o">=</span><span class="s">stockquant</span>
+<span class="na">WorkingDirectory</span><span class="o">=</span><span class="s">/opt/stock-quant</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">PYTHONUNBUFFERED=1</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">SQ_RUN_TIME=1445</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">SQ_STRATEGY=boll,macd</span>
+<span class="na">Environment</span><span class="o">=</span><span class="s">SQ_WATCHLIST=/opt/stock-quant/input/pool.txt</span>
+<span class="na">ExecStart</span><span class="o">=</span><span class="s">/opt/stock-quant/venv/bin/python /opt/stock-quant/deploy/service_runner.py</span>
+<span class="na">Restart</span><span class="o">=</span><span class="s">on-failure</span>
+<span class="na">RestartSec</span><span class="o">=</span><span class="s">30</span>
+<span class="na">NoNewPrivileges</span><span class="o">=</span><span class="s">true</span>
+<span class="na">PrivateTmp</span><span class="o">=</span><span class="s">true</span>
+
+<span class="k">[Install]</span>
+<span class="na">WantedBy</span><span class="o">=</span><span class="s">multi-user.target</span>
+</code></pre></div>
+
+<p>启用：</p>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload
+sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>stock-quant
+sudo<span class="w"> </span>systemctl<span class="w"> </span>status<span class="w"> </span>stock-quant<span class="w"> </span>--no-pager
+sudo<span class="w"> </span>journalctl<span class="w"> </span>-u<span class="w"> </span>stock-quant<span class="w"> </span>-f
+</code></pre></div>
+
+<h3 id="84-预编译程序的定时任务">8.4 预编译程序的定时任务</h3>
+<p><code>service_runner.py</code> 使用 <code>sys.executable + main.py</code>，适合源码部署。</p>
+<p>如果使用预编译 <code>squant</code>，推荐使用 systemd timer 或 cron 直接执行包装脚本：</p>
+<div class="hl"><pre><span></span><code><span class="c1"># /opt/stock-quant/run_daily.sh</span>
+<span class="c1">#!/bin/sh</span>
+<span class="nb">cd</span><span class="w"> </span>/opt/stock-quant<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="nb">exec</span><span class="w"> </span>./bin/squant<span class="w"> </span>analyze<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-sf<span class="w"> </span>input/pool.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-g<span class="w"> </span>boll,macd<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--notify
+</code></pre></div>
+
+<p>cron 示例：</p>
+<div class="hl"><pre><span></span><code>45 14 * * 1-5 /opt/stock-quant/run_daily.sh &gt;&gt; /opt/stock-quant/logs/daily.log 2&gt;&amp;1
+</code></pre></div>
+
+<p>systemd timer 示例：</p>
+<p><code>/etc/systemd/system/stock-quant.service</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">[Unit]</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">Stock Quant daily analysis</span>
+<span class="na">After</span><span class="o">=</span><span class="s">network-online.target</span>
+
+<span class="k">[Service]</span>
+<span class="na">Type</span><span class="o">=</span><span class="s">oneshot</span>
+<span class="na">User</span><span class="o">=</span><span class="s">stockquant</span>
+<span class="na">WorkingDirectory</span><span class="o">=</span><span class="s">/opt/stock-quant</span>
+<span class="na">ExecStart</span><span class="o">=</span><span class="s">/opt/stock-quant/bin/squant analyze -sf input/pool.txt -g boll,macd --notify</span>
+</code></pre></div>
+
+<p><code>/etc/systemd/system/stock-quant.timer</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">[Unit]</span>
+<span class="na">Description</span><span class="o">=</span><span class="s">Run stock-quant daily at 14:45</span>
+
+<span class="k">[Timer]</span>
+<span class="na">OnCalendar</span><span class="o">=</span><span class="s">Mon..Fri *-*-* 14:45:00</span>
+<span class="na">Persistent</span><span class="o">=</span><span class="s">true</span>
+
+<span class="k">[Install]</span>
+<span class="na">WantedBy</span><span class="o">=</span><span class="s">timers.target</span>
+</code></pre></div>
+
+<p>启用：</p>
+<div class="hl"><pre><span></span><code>sudo<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload
+sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>stock-quant.timer
+systemctl<span class="w"> </span>list-timers<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>stock-quant
+</code></pre></div>
+
+<hr>
+<h2 id="9-日常操作">9. 日常操作</h2>
+<h3 id="91-常用命令">9.1 常用命令</h3>
+<div class="hl"><pre><span></span><code><span class="c1"># 分析</span>
+squant<span class="w"> </span>analyze<span class="w"> </span>-s<span class="w"> </span><span class="m">515120</span><span class="w"> </span>-st<span class="w"> </span><span class="m">20250101</span><span class="w"> </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span>-g<span class="w"> </span>boll,macd
+
+<span class="c1"># 回测</span>
+squant<span class="w"> </span>backtest<span class="w"> </span>-sf<span class="w"> </span>input/pool.txt<span class="w"> </span>-st<span class="w"> </span><span class="m">20200101</span><span class="w"> </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span>-g<span class="w"> </span>boll,macd
+
+<span class="c1"># 单持仓轮动回测</span>
+squant<span class="w"> </span>backtest<span class="w"> </span>-sf<span class="w"> </span>input/pool.txt<span class="w"> </span>-st<span class="w"> </span><span class="m">20200101</span><span class="w"> </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-g<span class="w"> </span>boll,macd<span class="w"> </span>--onestock
+
+<span class="c1"># 扫描</span>
+squant<span class="w"> </span>scan<span class="w"> </span>--random<span class="w"> </span>-g<span class="w"> </span>boll,macd<span class="w"> </span>-t<span class="w"> </span><span class="m">10</span>
+
+<span class="c1"># 股票池</span>
+poolmgr<span class="w"> </span>-l
+poolmgr<span class="w"> </span>-add<span class="w"> </span><span class="s2">"600036 000001"</span>
+poolmgr<span class="w"> </span>-rm<span class="w"> </span><span class="s2">"000001"</span>
+poolmgr<span class="w"> </span>-addf<span class="w"> </span>input/favs.txt
+poolmgr<span class="w"> </span>-rmf<span class="w"> </span>input/old_pool.txt
+</code></pre></div>
+
+<h3 id="92-输出目录">9.2 输出目录</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>output/</code></td>
+<td>K 线图、信号图、权益图 PNG</td>
+</tr>
+<tr>
+<td><code>report/</code></td>
+<td>HTML 分析/回测报告</td>
+</tr>
+<tr>
+<td><code>input/pool.txt</code></td>
+<td>默认股票池</td>
+</tr>
+<tr>
+<td><code>logs/</code></td>
+<td>自定义日志目录（如配置）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="93-数据库备份">9.3 数据库备份</h3>
+<div class="hl"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/backup/stock-quant
+mysqldump<span class="w"> </span>--single-transaction<span class="w"> </span>--routines<span class="w"> </span>--triggers<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>stock_quant<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>&gt;<span class="w"> </span>/opt/backup/stock-quant/stock_quant_<span class="k">$(</span>date<span class="w"> </span>+%F_%H%M<span class="k">)</span>.sql
+</code></pre></div>
+
+<p>备份内容包括表、视图、触发器、存储过程和事件。</p>
+<hr>
+<h2 id="10-升级流程">10. 升级流程</h2>
+<ol>
+<li>停止服务：</li>
+</ol>
+<p><code>bash
+   systemctl --user stop stock-quant
+   # 或 sudo systemctl stop stock-quant</code></p>
+<ol start="2">
+<li>备份：</li>
+</ol>
+<p><code>bash
+   cp -a /opt/stock-quant/squant.toml /opt/backup/
+   cp -a /opt/stock-quant/input/pool.txt /opt/backup/
+   mysqldump --single-transaction --routines --triggers \
+     -u smit -p stock_quant &gt; /opt/backup/stock_quant_before_upgrade.sql</code></p>
+<ol start="3">
+<li>替换程序：</li>
+</ol>
+<p>```bash
+   # 预编译方式
+   sudo cp dist/squant /opt/stock-quant/bin/squant</p>
+<p># 源码方式
+   cd /opt/stock-quant
+   git pull
+   venv/bin/pip install -r requirements.txt
+   ```</p>
+<ol start="4">
+<li>按需执行数据库迁移：</li>
+</ol>
+<p><code>bash
+   mysql -u smit -p stock_quant &lt; data/migrations/&lt;new_migration&gt;.sql</code></p>
+<ol start="5">
+<li>重启并验证：</li>
+</ol>
+<p><code>bash
+   systemctl --user restart stock-quant
+   systemctl --user status stock-quant --no-pager
+   journalctl --user -u stock-quant -n 100 --no-pager</code></p>
+<hr>
+<h2 id="11-健康检查清单">11. 健康检查清单</h2>
+<div class="hl"><pre><span></span><code><span class="c1"># 命令是否可用</span>
+squant<span class="w"> </span>--help
+poolmgr<span class="w"> </span>-l
+
+<span class="c1"># 配置是否能读取</span>
+squant<span class="w"> </span>analyze<span class="w"> </span>-s<span class="w"> </span><span class="m">515120</span><span class="w"> </span>-st<span class="w"> </span><span class="m">20250101</span><span class="w"> </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span>-g<span class="w"> </span>boll
+
+<span class="c1"># 数据库</span>
+mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT COUNT(*) FROM stock_quant.daily_kline;"</span>
+mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW VARIABLES LIKE 'event_scheduler';"</span>
+mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SHOW EVENTS FROM stock_quant;"</span>
+
+<span class="c1"># 广度队列</span>
+mysql<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SELECT COUNT(*) FROM stock_quant.market_breadth_dirty;"</span>
+
+<span class="c1"># 服务</span>
+systemctl<span class="w"> </span>--user<span class="w"> </span>status<span class="w"> </span>stock-quant<span class="w"> </span>--no-pager
+journalctl<span class="w"> </span>--user<span class="w"> </span>-u<span class="w"> </span>stock-quant<span class="w"> </span>-n<span class="w"> </span><span class="m">100</span><span class="w"> </span>--no-pager
+</code></pre></div>
+
+<hr>
+<h2 id="12-常见问题">12. 常见问题</h2>
+<h3 id="121-modulenotfounderror-no-module-named-core">12.1 <code>ModuleNotFoundError: No module named 'core'</code></h3>
+<p>预编译时未把项目根目录加入 PyInstaller 搜索路径。构建命令需要包含：</p>
+<div class="hl"><pre><span></span><code>--paths<span class="w"> </span>/path/to/stock-quant
+</code></pre></div>
+
+<h3 id="122-数据源连接失败">12.2 数据源连接失败</h3>
+<p>可能原因：</p>
+<ul>
+<li>Baostock 黑名单/账号限制；</li>
+<li>东方财富连接被重置；</li>
+<li>新浪接口限流；</li>
+<li>服务器无法访问外网。</li>
+</ul>
+<p>处理：</p>
+<div class="hl"><pre><span></span><code>squant<span class="w"> </span>analyze<span class="w"> </span>--src<span class="w"> </span>sina<span class="w"> </span>-s<span class="w"> </span><span class="m">515120</span><span class="w"> </span>...
+squant<span class="w"> </span>analyze<span class="w"> </span>--src<span class="w"> </span>auto<span class="w"> </span>-s<span class="w"> </span><span class="m">515120</span><span class="w"> </span>...
+</code></pre></div>
+
+<p>查看测速结果和回退日志。</p>
+<h3 id="123-py_mini_racer-退出提示">12.3 <code>py_mini_racer</code> 退出提示</h3>
+<p>旧版可执行文件退出时可能出现：</p>
+<div class="hl"><pre><span></span><code>AttributeError: 'NoneType' object has no attribute 'mr_free_context'
+</code></pre></div>
+
+<p>这是 <code>py_mini_racer</code> 在解释器退出阶段的析构噪声，通常不影响回测结果和退出码。当前源码已加入安全析构包装；如仍使用旧二进制，重新构建即可。</p>
+<h3 id="124-回测很慢">12.4 回测很慢</h3>
+<p>优先检查是否在做大量网络补数：</p>
+<div class="hl"><pre><span></span><code>grep<span class="w"> </span><span class="s2">"缺失时段"</span><span class="w"> </span>logs/*.log
+</code></pre></div>
+
+<p>常见原因：</p>
+<ul>
+<li><code>daily_kline</code> 存在节假日/周末脏数据；</li>
+<li>交易日历被污染；</li>
+<li>个股停牌或上市前区间被反复请求。</li>
+</ul>
+<p>处理：</p>
+<div class="hl"><pre><span></span><code>venv/bin/python<span class="w"> </span>test/clean_daily_kline_holidays.py<span class="w"> </span>--apply
+venv/bin/python<span class="w"> </span>test/backfill_listed_date.py<span class="w"> </span>--apply
+</code></pre></div>
+
+<h3 id="125-图表中文乱码">12.5 图表中文乱码</h3>
+<p>安装 Noto CJK 字体，并确认：</p>
+<div class="hl"><pre><span></span><code>~/.local/share/fonts/noto/NotoSansCJKsc-Regular.otf
+</code></pre></div>
+
+<p>然后：</p>
+<div class="hl"><pre><span></span><code>fc-cache<span class="w"> </span>-fv
+</code></pre></div>
+
+<h3 id="126-market_breadth-不更新">12.6 <code>market_breadth</code> 不更新</h3>
+<p>检查事件调度器：</p>
+<div class="hl"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'event_scheduler'</span><span class="p">;</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">EVENTS</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">stock_quant</span><span class="p">;</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">market_breadth_dirty</span><span class="p">;</span>
+</code></pre></div>
+
+<p>手动重算：</p>
+<div class="hl"><pre><span></span><code><span class="k">CALL</span><span class="w"> </span><span class="n">process_market_breadth_dirty</span><span class="p">();</span>
+</code></pre></div>
+
+<h3 id="127-钉钉通知未发送">12.7 钉钉通知未发送</h3>
+<p>检查：</p>
+<div class="hl"><pre><span></span><code>grep<span class="w"> </span>-n<span class="w"> </span><span class="s2">"WEBHOOK"</span><span class="w"> </span>/opt/stock-quant/squant.toml
+</code></pre></div>
+
+<p>确认：</p>
+<ul>
+<li>URL 正确；</li>
+<li>网络可访问 <code>oapi.dingtalk.com</code>；</li>
+<li>钉钉机器人安全设置允许当前出口 IP；</li>
+<li>命令包含 <code>--notify</code>。</li>
+</ul>
+<h3 id="128-deployinstallsh-执行失败">12.8 <code>deploy/install.sh</code> 执行失败</h3>
+<p>当前脚本包含：</p>
+<div class="hl"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+</code></pre></div>
+
+<p>但仓库已将 <code>pyproject.toml</code> 改名为 <code>squant.toml</code>，该步骤可能失败。</p>
+<p>新部署请使用本文的“源码 + venv 部署”手动步骤，或先恢复可用的 <code>pyproject.toml</code>。</p>
+<h3 id="129-数据库连接失败后的行为">12.9 数据库连接失败后的行为</h3>
+<p>程序启动时会先执行一次数据库连接检查：</p>
+<ul>
+<li>连接成功：正常运行，K 线优先读数据库；</li>
+<li>连接失败：打印警告，并将本次进程标记为“数据库不可用”，后续所有数据库读写直接跳过，数据获取自动改走网络。</li>
+</ul>
+<p>表现：</p>
+<div class="hl"><pre><span></span><code>数据库连接失败，后续数据将从网络获取: ...
+  警告: 数据库连接失败，本次运行将仅从网络获取数据
+</code></pre></div>
+
+<p>此时仍可运行 analyze/backtest/scan，但速度取决于网络数据源，且不会写回数据库。请优先检查：</p>
+<div class="hl"><pre><span></span><code>mysqladmin<span class="w"> </span>-u<span class="w"> </span>smit<span class="w"> </span>-p<span class="w"> </span>ping
+systemctl<span class="w"> </span>status<span class="w"> </span>mysql
+</code></pre></div>
+
+<hr>
+<h2 id="13-最小快速部署清单">13. 最小快速部署清单</h2>
+<div class="hl"><pre><span></span><code><span class="c1"># 1. 系统依赖</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>mysql-server<span class="w"> </span>fonts-noto-cjk
+
+<span class="c1"># 2. 数据库</span>
+mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>&lt;<span class="w"> </span>data/stock_quant.sql
+mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"SET GLOBAL event_scheduler = ON;"</span>
+
+<span class="c1"># 3. 目录</span>
+sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/stock-quant/<span class="o">{</span>bin,input,output,report,logs<span class="o">}</span>
+
+<span class="c1"># 4. 程序与配置</span>
+sudo<span class="w"> </span>cp<span class="w"> </span>dist/squant<span class="w"> </span>dist/poolmgr<span class="w"> </span>/opt/stock-quant/bin/
+sudo<span class="w"> </span>cp<span class="w"> </span>squant.toml<span class="w"> </span>/opt/stock-quant/
+sudo<span class="w"> </span>cp<span class="w"> </span>input/pool.txt<span class="w"> </span>/opt/stock-quant/input/
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/opt/stock-quant/squant.toml
+
+<span class="c1"># 5. 包装脚本</span>
+sudo<span class="w"> </span>tee<span class="w"> </span>/usr/local/bin/squant<span class="w"> </span>&gt;/dev/null<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">#!/bin/sh</span>
+<span class="s">cd /opt/stock-quant || exit 1</span>
+<span class="s">exec /opt/stock-quant/bin/squant "$@"</span>
+<span class="s">EOF</span>
+sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>/usr/local/bin/squant
+
+<span class="c1"># 6. 验证</span>
+squant<span class="w"> </span>--help
+poolmgr<span class="w"> </span>-l
+squant<span class="w"> </span>analyze<span class="w"> </span>-s<span class="w"> </span><span class="m">515120</span><span class="w"> </span>-st<span class="w"> </span><span class="m">20250101</span><span class="w"> </span>-e<span class="w"> </span><span class="m">20251231</span><span class="w"> </span>-g<span class="w"> </span>boll
+
+<span class="c1"># 7. 数据维护（可选，首次部署建议）</span>
+<span class="c1"># 源码部署时执行：</span>
+<span class="c1"># venv/bin/python test/backfill_listed_date.py --apply</span>
+<span class="c1"># venv/bin/python test/clean_daily_kline_holidays.py --apply</span>
+</code></pre></div>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-quant" target="_blank" rel="noopener noreferrer">stock-quant</a>，原始文件 <code>doc/deploy_guid.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-quant/blob/main/doc/deploy_guid.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-quant-data-structure/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-quant · 个股数据来源与存储结构</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-quant-factor-design/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-quant · 因子设计文档</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

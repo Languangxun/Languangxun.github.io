@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm702 · 个股顶部识别与止损模型 · 獨白文档终端</title>
+<meta name="description" content="个股顶部识别与止损模型：LightGBM 学习个股自身顶部特征，输出止损信号并做 walk-forward 回测。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm702/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm702 · 个股顶部识别与止损模型">
+<meta property="og:description" content="个股顶部识别与止损模型：LightGBM 学习个股自身顶部特征，输出止损信号并做 walk-forward 回测。">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm702/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM702 · 量化模型</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">18 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">22</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-可视化结果总览" data-toc="0-可视化结果总览"><span class="toc-n mono">01</span><span class="toc-t">0. 可视化结果总览</span></a></li><li class="toc-l2"><a href="#1-快速开始" data-toc="1-快速开始"><span class="toc-n mono">02</span><span class="toc-t">1. 快速开始</span></a></li><li class="toc-l2"><a href="#12-加密货币止损模型-market-crypto" data-toc="12-加密货币止损模型-market-crypto"><span class="toc-n mono">03</span><span class="toc-t">12. 加密货币止损模型（--market crypto）</span></a></li><li class="toc-l2"><a href="#13-加密货币止损模型-v2v3-训练层" data-toc="13-加密货币止损模型-v2v3-训练层"><span class="toc-n mono">04</span><span class="toc-t">13. 加密货币止损模型 v2/v3 训练层</span></a></li><li class="toc-l2"><a href="#14-搭配-sm701-使用v4仅加密货币" data-toc="14-搭配-sm701-使用v4仅加密货币"><span class="toc-n mono">05</span><span class="toc-t">14. 搭配 sm701 使用（v4，仅加密货币）</span></a></li><li class="toc-l2"><a href="#2-标签什么是顶部止损" data-toc="2-标签什么是顶部止损"><span class="toc-n mono">06</span><span class="toc-t">2. 标签：什么是“顶部/止损”</span></a></li><li class="toc-l2"><a href="#3-特征120-列全部-pit" data-toc="3-特征120-列全部-pit"><span class="toc-n mono">07</span><span class="toc-t">3. 特征（120 列，全部 PIT）</span></a></li><li class="toc-l2"><a href="#4-模型与步进训练" data-toc="4-模型与步进训练"><span class="toc-n mono">08</span><span class="toc-t">4. 模型与步进训练</span></a></li><li class="toc-l3"><a href="#42-市场级特征v3需重建数据集" data-toc="42-市场级特征v3需重建数据集"><span class="toc-n mono">·</span><span class="toc-t">4.2 市场级特征（v3，需重建数据集）</span></a></li><li class="toc-l3"><a href="#41-强化训练v2默认关闭向后兼容" data-toc="41-强化训练v2默认关闭向后兼容"><span class="toc-n mono">·</span><span class="toc-t">4.1 强化训练（v2，默认关闭、向后兼容）</span></a></li><li class="toc-l2"><a href="#5-止损回测" data-toc="5-止损回测"><span class="toc-n mono">09</span><span class="toc-t">5. 止损回测</span></a></li><li class="toc-l2"><a href="#6-未来函数审计" data-toc="6-未来函数审计"><span class="toc-n mono">10</span><span class="toc-t">6. 未来函数审计</span></a></li><li class="toc-l2"><a href="#7-输出文件" data-toc="7-输出文件"><span class="toc-n mono">11</span><span class="toc-t">7. 输出文件</span></a></li><li class="toc-l2"><a href="#8-实测结果20202026样本外-walk-forward" data-toc="8-实测结果20202026样本外-walk-forward"><span class="toc-n mono">12</span><span class="toc-t">8. 实测结果（2020–2026，样本外 walk-forward）</span></a></li><li class="toc-l3"><a href="#81-顶部识别能力" data-toc="81-顶部识别能力"><span class="toc-n mono">·</span><span class="toc-t">8.1 顶部识别能力</span></a></li><li class="toc-l3"><a href="#82-止损叠加层回测" data-toc="82-止损叠加层回测"><span class="toc-n mono">·</span><span class="toc-t">8.2 止损叠加层回测</span></a></li><li class="toc-l3"><a href="#83-阈值敏感性同一模型仅改后处理阈值" data-toc="83-阈值敏感性同一模型仅改后处理阈值"><span class="toc-n mono">·</span><span class="toc-t">8.3 阈值敏感性（同一模型，仅改后处理阈值）</span></a></li><li class="toc-l3"><a href="#84-今日信号" data-toc="84-今日信号"><span class="toc-n mono">·</span><span class="toc-t">8.4 今日信号</span></a></li><li class="toc-l2"><a href="#9-定位与限制" data-toc="9-定位与限制"><span class="toc-n mono">13</span><span class="toc-t">9. 定位与限制</span></a></li><li class="toc-l2"><a href="#10-代码结构" data-toc="10-代码结构"><span class="toc-n mono">14</span><span class="toc-t">10. 代码结构</span></a></li><li class="toc-l2"><a href="#11-公开仓库说明" data-toc="11-公开仓库说明"><span class="toc-n mono">15</span><span class="toc-t">11. 公开仓库说明</span></a></li><li class="toc-l2"><a href="#许可与免责声明" data-toc="许可与免责声明"><span class="toc-n mono">16</span><span class="toc-t">许可与免责声明</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM702</span><span class="slash">/</span><span class="zh">MODEL · 量化模型</span>
+        </div>
+        <h1 class="doc-title">sm702 · 个股顶部识别与止损模型</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-shield"></use></svg><span class="mono">SM702</span><span class="meta-zh">sm702</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">18</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">22.4</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">16</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">22</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-可视化结果总览" data-toc="0-可视化结果总览"><span class="toc-n mono">01</span><span class="toc-t">0. 可视化结果总览</span></a></li><li class="toc-l2"><a href="#1-快速开始" data-toc="1-快速开始"><span class="toc-n mono">02</span><span class="toc-t">1. 快速开始</span></a></li><li class="toc-l2"><a href="#12-加密货币止损模型-market-crypto" data-toc="12-加密货币止损模型-market-crypto"><span class="toc-n mono">03</span><span class="toc-t">12. 加密货币止损模型（--market crypto）</span></a></li><li class="toc-l2"><a href="#13-加密货币止损模型-v2v3-训练层" data-toc="13-加密货币止损模型-v2v3-训练层"><span class="toc-n mono">04</span><span class="toc-t">13. 加密货币止损模型 v2/v3 训练层</span></a></li><li class="toc-l2"><a href="#14-搭配-sm701-使用v4仅加密货币" data-toc="14-搭配-sm701-使用v4仅加密货币"><span class="toc-n mono">05</span><span class="toc-t">14. 搭配 sm701 使用（v4，仅加密货币）</span></a></li><li class="toc-l2"><a href="#2-标签什么是顶部止损" data-toc="2-标签什么是顶部止损"><span class="toc-n mono">06</span><span class="toc-t">2. 标签：什么是“顶部/止损”</span></a></li><li class="toc-l2"><a href="#3-特征120-列全部-pit" data-toc="3-特征120-列全部-pit"><span class="toc-n mono">07</span><span class="toc-t">3. 特征（120 列，全部 PIT）</span></a></li><li class="toc-l2"><a href="#4-模型与步进训练" data-toc="4-模型与步进训练"><span class="toc-n mono">08</span><span class="toc-t">4. 模型与步进训练</span></a></li><li class="toc-l3"><a href="#42-市场级特征v3需重建数据集" data-toc="42-市场级特征v3需重建数据集"><span class="toc-n mono">·</span><span class="toc-t">4.2 市场级特征（v3，需重建数据集）</span></a></li><li class="toc-l3"><a href="#41-强化训练v2默认关闭向后兼容" data-toc="41-强化训练v2默认关闭向后兼容"><span class="toc-n mono">·</span><span class="toc-t">4.1 强化训练（v2，默认关闭、向后兼容）</span></a></li><li class="toc-l2"><a href="#5-止损回测" data-toc="5-止损回测"><span class="toc-n mono">09</span><span class="toc-t">5. 止损回测</span></a></li><li class="toc-l2"><a href="#6-未来函数审计" data-toc="6-未来函数审计"><span class="toc-n mono">10</span><span class="toc-t">6. 未来函数审计</span></a></li><li class="toc-l2"><a href="#7-输出文件" data-toc="7-输出文件"><span class="toc-n mono">11</span><span class="toc-t">7. 输出文件</span></a></li><li class="toc-l2"><a href="#8-实测结果20202026样本外-walk-forward" data-toc="8-实测结果20202026样本外-walk-forward"><span class="toc-n mono">12</span><span class="toc-t">8. 实测结果（2020–2026，样本外 walk-forward）</span></a></li><li class="toc-l3"><a href="#81-顶部识别能力" data-toc="81-顶部识别能力"><span class="toc-n mono">·</span><span class="toc-t">8.1 顶部识别能力</span></a></li><li class="toc-l3"><a href="#82-止损叠加层回测" data-toc="82-止损叠加层回测"><span class="toc-n mono">·</span><span class="toc-t">8.2 止损叠加层回测</span></a></li><li class="toc-l3"><a href="#83-阈值敏感性同一模型仅改后处理阈值" data-toc="83-阈值敏感性同一模型仅改后处理阈值"><span class="toc-n mono">·</span><span class="toc-t">8.3 阈值敏感性（同一模型，仅改后处理阈值）</span></a></li><li class="toc-l3"><a href="#84-今日信号" data-toc="84-今日信号"><span class="toc-n mono">·</span><span class="toc-t">8.4 今日信号</span></a></li><li class="toc-l2"><a href="#9-定位与限制" data-toc="9-定位与限制"><span class="toc-n mono">13</span><span class="toc-t">9. 定位与限制</span></a></li><li class="toc-l2"><a href="#10-代码结构" data-toc="10-代码结构"><span class="toc-n mono">14</span><span class="toc-t">10. 代码结构</span></a></li><li class="toc-l2"><a href="#11-公开仓库说明" data-toc="11-公开仓库说明"><span class="toc-n mono">15</span><span class="toc-t">11. 公开仓库说明</span></a></li><li class="toc-l2"><a href="#许可与免责声明" data-toc="许可与免责声明"><span class="toc-n mono">16</span><span class="toc-t">许可与免责声明</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>目标：用 LightGBM 学习每只股票自身的顶部特征（技术指标、K 线形态、量价结构），
+输出“今天是否需要止损”。全部特征 point-in-time，标签只用于训练，回测为步进式
+walk-forward，t 日收盘出信号、t+1 开盘执行。</p>
+</blockquote>
+<p>数据直接读取同级项目 <code>../sm701/stock_cache.db</code>（只读）。库内日 K 为后复权 hfq；
+模型只使用价格/成交量比率和个股自身滚动统计量，复权尺度不影响特征与标签。</p>
+<p>许可证：<a href="https://github.com/Languangxun/sm702/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0</a> · 回测图表由 <a href="https://github.com/Languangxun/sm702/blob/main/scripts/make_figures.py" target="_blank" rel="noopener noreferrer"><code>scripts/make_figures.py</code></a> 生成，数据源为仓库内冻结的 <code>reports/</code>、<code>reports_crypto/</code>、<code>reports_sm701/</code>。</p>
+<hr>
+<h2 id="0-可视化结果总览">0. 可视化结果总览</h2>
+<p><strong>A 股止损叠加层 vs 买入持有（2020–2026 样本外 walk-forward）</strong></p>
+<p><img alt="A股净值与回撤" src="/assets/img/docs/sm702/docs/figures/01_a_share_equity_drawdown.png" loading="lazy" decoding="async"></p>
+<p><strong>A 股分年表现：年化收益与最大回撤</strong></p>
+<p><img alt="A股分年表现" src="/assets/img/docs/sm702/docs/figures/02_a_share_yearly.png" loading="lazy" decoding="async"></p>
+<p><strong>顶部识别信号逐年质量（验证 AUC / 样本外 AUC / AP）</strong></p>
+<p><img alt="信号质量" src="/assets/img/docs/sm702/docs/figures/03_signal_quality.png" loading="lazy" decoding="async"></p>
+<p><strong>特征重要性 Top 20</strong></p>
+<p><img alt="特征重要性" src="/assets/img/docs/sm702/docs/figures/04_feature_importance.png" loading="lazy" decoding="async"></p>
+<p><strong>止损阈值敏感性</strong></p>
+<p><img alt="阈值敏感性" src="/assets/img/docs/sm702/docs/figures/05_threshold_sensitivity.png" loading="lazy" decoding="async"></p>
+<p><strong>加密货币止损模型 vs 买入持有（2021–2026）</strong></p>
+<p><img alt="加密净值与回撤" src="/assets/img/docs/sm702/docs/figures/06_crypto_equity.png" loading="lazy" decoding="async"></p>
+<p><strong>crypto v4：叠加在 sm701 持仓上的止损层（2024–2026-11）</strong></p>
+<p><img alt="sm701 叠加止损" src="/assets/img/docs/sm702/docs/figures/07_sm701_overlay_crypto.png" loading="lazy" decoding="async"></p>
+<hr>
+<h2 id="1-快速开始">1. 快速开始</h2>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>sm702
+
+<span class="c1"># 全流程：构建特征 -&gt; PIT 审计 -&gt; walk-forward 训练 -&gt; 回测 -&gt; 今日信号</span>
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>all<span class="w"> </span>--rebuild
+
+<span class="c1"># 分步执行</span>
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>build
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>audit
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>train
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>backtest
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>predict
+
+<span class="c1"># 小样本冒烟（300 只股票、2025 单年）</span>
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>quick
+</code></pre></div>
+
+<p>默认输出目录 <code>outputs/</code>，快速测试目录 <code>outputs_quick/</code>。</p>
+<h2 id="12-加密货币止损模型-market-crypto">12. 加密货币止损模型（<code>--market crypto</code>）</h2>
+<p>sm701 行情库同时维护 <code>crypto_daily</code> 表（100 个 USDT 合约，2017-08-17 ~ 2026-11-03，24/7 日线，无涨跌停）。加上 <code>--market crypto</code> 即可从 A 股切换到加密货币：</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>all<span class="w"> </span>--rebuild<span class="w"> </span>--out<span class="w"> </span>outputs_crypto<span class="w"> </span>--market<span class="w"> </span>crypto<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--min-price<span class="w"> </span><span class="m">0</span><span class="w"> </span>--min-train<span class="w"> </span><span class="m">5000</span><span class="w"> </span>--data-start<span class="w"> </span><span class="m">2017</span>-01-01<span class="w"> </span>--data-end<span class="w"> </span><span class="m">2026</span>-11-03<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--test-start-year<span class="w"> </span><span class="m">2021</span><span class="w"> </span>--test-end-year<span class="w"> </span><span class="m">2026</span><span class="w"> </span>--universe-top<span class="w"> </span><span class="m">2000</span>
+</code></pre></div>
+
+<p>差异说明：</p>
+<ul>
+<li>行情从 <code>crypto_daily</code> 读取，不按 A 股交易日历过滤（每日一根 24/7 K 线）；<code>lim</code> 固定为 1.0，回测中不将其视为接近涨跌停。</li>
+<li>标签、特征、walk-forward 训练与止损回测逻辑与 A 股完全相同（t 日收盘信号、t+1 开盘执行、止损后冷却、买卖各 0.1% 成本）。</li>
+<li>预测/信号输出不含股票名称与行业（<code>name</code> 为空）；早期上市币种样本不足时年份折会被跳过。</li>
+<li>冻结回测结果与模型见 <code>reports_crypto/</code>。</li>
+</ul>
+<hr>
+<h2 id="13-加密货币止损模型-v2v3-训练层">13. 加密货币止损模型 v2/v3 训练层</h2>
+<p>v2 配置：<code>--seeds 3 --severity-scale 2.0</code> 训练（多种子集成 + 亏损幅度加权 +
+概率分位校准，详见 §4.1）。v3 在 v2 之上加入市场级特征（§4.2）。</p>
+<p>说明：早期基于"全池等权持有 + 年初建仓"的独立子回测（v1 冻结表）在
+2026-11 更名后已不再作为主评价对象。<strong>v4 起主评价口径是 §14 的 sm701 持仓
+叠加回测</strong>（sm701 的 <code>Hold{h}TopK</code> 才是真实的开仓方），本文档只保留训练层
+说明。</p>
+<hr>
+<h2 id="14-搭配-sm701-使用v4仅加密货币">14. 搭配 sm701 使用（v4，仅加密货币）</h2>
+<p>sm701 的 crypto 生产策略（<code>prod_crypto_h{1,5,10}</code> tech40/51 特征）每日给出
+"该币未来 h 天跑赢当日截面的概率"。sm702 v4 不再自己开仓，作为<strong>挂在
+sm701 持仓上的止损叠加层</strong>：</p>
+<ul>
+<li><strong>入场否决（veto）</strong>：t 收盘，sm702 把当日截面所有币按止损概率排名，
+  落入 top-q 的币当日在 sm701 的 top-K 里则跳过该 slot（配 <code>--veto-fill
+  next</code> 由排名下一位顶上，或 <code>empty</code> 留空仓），用 <code>--persists N</code> 要求
+  连续 N 天都落入 top-q 才触发；</li>
+<li><strong>提前砍仓（exit）</strong>：已持有的 vintage 持仓期间若命中 top-q 信号，
+  次日开盘卖出，替代原计划的 t+h 收盘离场；</li>
+<li>成本口径与 sm701 完全一致（单次换仓 0.15%，vintage 进/出分摊），
+  被否决的 vintage 不产生任何成本。</li>
+</ul>
+<p>验收（<code>run.py --mode sm701accept</code>）：重算 sm701 生产预测并复现其 crypto
+评估协议（日度 Spearman RankIC），三个 horizon 均 PASS
+（h1 IC 0.080 / h5 0.066 / h10 0.063，sm701 自评 0.055-0.078）。</p>
+<p><strong>结合回测结果（2024-01-01 ~ 2026-11-07，98 只 USDT 合约池，
+Hold10Top5 基线：年化 +36.4% / 回撤 -49.0% / 夏普 0.89）：</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>sm702 叠加配置</th>
+<th style="text-align: right;">年化</th>
+<th style="text-align: right;">最大回撤</th>
+<th style="text-align: right;">夏普</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>裸跑基线（无 sm702）</td>
+<td style="text-align: right;">+36.4%</td>
+<td style="text-align: right;">-49.0%</td>
+<td style="text-align: right;">0.89</td>
+</tr>
+<tr>
+<td><strong>q=0.3 veto+exit, persist1</strong></td>
+<td style="text-align: right;"><strong>+41.1%</strong></td>
+<td style="text-align: right;"><strong>-45.5%</strong></td>
+<td style="text-align: right;"><strong>0.98</strong></td>
+</tr>
+<tr>
+<td>q=0.25 veto+exit, persist1</td>
+<td style="text-align: right;">+41.3%</td>
+<td style="text-align: right;">-46.0%</td>
+<td style="text-align: right;">0.97</td>
+</tr>
+<tr>
+<td>q=0.85 veto+exit, persist1（深度保护）</td>
+<td style="text-align: right;">+19.0%</td>
+<td style="text-align: right;">-42.7%</td>
+<td style="text-align: right;">0.65</td>
+</tr>
+</tbody>
+</table></div>
+<p>推荐 knees：<code>q=0.3 persist1 veto+exit</code>（默认参数即贴近此档），收益与回撤
+同时改善；若极端求低回撤用 <code>q=0.85</code>（年化降约 13pp、回撤多压 3pp）。
+同时注意：该池日中位收益为 <strong>-0.37%/天</strong>(2024-2026 山寨币长期阴跌)，
+止损层对整体 beta 下行有限——深度保护可以叠加 BTC/总市值层面的减仓再考虑。</p>
+<p>运行命令：</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>sm701preds<span class="w">          </span><span class="c1"># 生成 sm701_preds_crypto.csv.gz</span>
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>sm701accept<span class="w">         </span><span class="c1"># 验收（对齐 sm701 crypto 评估协议）</span>
+python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>sm701sweep<span class="w"> </span>--strats<span class="w"> </span>hold10top5<span class="w"> </span>--qs<span class="w"> </span><span class="m">0</span>.25,0.3<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--persists<span class="w"> </span><span class="m">1</span>,2<span class="w"> </span>--modes<span class="w"> </span>veto+exit<span class="w">      </span><span class="c1"># 扫描并输出 reports_sm701/</span>
+</code></pre></div>
+
+<p>实测（2021–2026，等权币种池，固定阈值 0.25，冷却 10 个交易日，买卖各 0.1%）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">止损叠加层</th>
+<th style="text-align: right;">买入持有</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>累计收益</td>
+<td style="text-align: right;"><strong>+110.4%</strong></td>
+<td style="text-align: right;">+323.3%</td>
+</tr>
+<tr>
+<td>年化收益</td>
+<td style="text-align: right;"><strong>+9.21%</strong></td>
+<td style="text-align: right;">+18.63%</td>
+</tr>
+<tr>
+<td>夏普</td>
+<td style="text-align: right;"><strong>0.808</strong></td>
+<td style="text-align: right;">0.593</td>
+</tr>
+<tr>
+<td>最大回撤</td>
+<td style="text-align: right;"><strong>-21.2%</strong></td>
+<td style="text-align: right;">-88.7%</td>
+</tr>
+<tr>
+<td>Calmar</td>
+<td style="text-align: right;"><strong>0.434</strong></td>
+<td style="text-align: right;">0.210</td>
+</tr>
+<tr>
+<td>平均仓位</td>
+<td style="text-align: right;">13.7%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td>止损次数</td>
+<td style="text-align: right;">1,192</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐年（止损 / 买入持有 年化 | 最大回撤）：2021 1.4%/-14.4% vs 263.8%/-69.0%；2022 2.8%/~0% vs -60.2%/-75.0%；2023 32.2%/-21.2% vs 116.9%/-38.8%；2024 14.3%/-13.5% vs 32.0%/-53.5%；2025 2.8%/~0% vs -32.4%/-59.8%；2026(至11月) 3.9%/-3.7% vs -3.7%/-47.1%。</p>
+<p>样本外 AUC 0.53–0.61，与 A 股弱市年份相当。止损层在 2022/2025 等下跌年显著规避回撤；在 2021 等单边大牛市因降低仓位跑输，符合止损策略的固有特征。</p>
+<hr>
+<h2 id="2-标签什么是顶部止损">2. 标签：什么是“顶部/止损”</h2>
+<p>对每个股票、每个交易日 t（收盘后可知）：</p>
+<ul>
+<li>执行价：<code>entry = open[t+1]</code>（t 日收盘出信号，t+1 开盘卖出）</li>
+<li>未来路径：<code>r_k = close[t+k] / entry - 1, k = 1..H</code></li>
+<li>默认 <code>H=10</code>、<code>D=8%</code>、<code>U=3%</code></li>
+</ul>
+<p>若未来 H 天内首次出现 <code>r_k &lt;= -D</code>，且该次下跌之前没有出现过 <code>r_j &gt;= +U</code>，
+则 <code>label_top=1</code>；否则为 0。未来 H 天数据不完整或中间停牌超过 5 个交易日时，
+标签无效（NaN），不参与训练和评估。</p>
+<p>含义：模型学习的是“从下一个开盘价算起、短期内会先跌 D 而不是先涨 U”的顶部。
+这样标签与“t+1 开盘止损”的执行方式一致，不会把 t+1 开盘跳空本身算作模型可避免的损失。</p>
+<p>同时输出 <code>y_dd</code>（未来 H 天最大回撤 &gt;= D）和 <code>y_ret</code>（未来 H 天收益 &lt;= -D）作为对照。</p>
+<hr>
+<h2 id="3-特征120-列全部-pit">3. 特征（120 列，全部 PIT）</h2>
+<p>只使用 t 日及以前数据，按股票分组滚动计算：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>组</th>
+<th>代表特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>趋势/位置</td>
+<td>ret1/3/5/10/20/60/120、MA5/10/20/60/120 偏离、均线多头排列、MA20/60 斜率、距 20/60/120/250 日高低点、区间位置、突破、距新高/新低天数</td>
+</tr>
+<tr>
+<td>动量/超买</td>
+<td>RSI6/14/24、MACD DIF/DEA/HIST、KDJ、Williams %R、CCI、动量加速度、PSY、标准化动量</td>
+</tr>
+<tr>
+<td>波动/风险</td>
+<td>20/60/120 日波动、波动比、ATR14/20、ATR 比、振幅、下行波动、偏度、单日最大涨跌</td>
+</tr>
+<tr>
+<td>量价</td>
+<td>量比 5/20/60、量能 z-score、量均线结构、OBV 比例、MFI、上涨量占比、放量/派发/高潮量计数</td>
+</tr>
+<tr>
+<td>布林/超买</td>
+<td>%B、带宽、突破上轨、超买计数、创新高计数、跳空计数</td>
+</tr>
+<tr>
+<td>K 线形态</td>
+<td>实体/影线、十字星、锤子、射击之星、吞没、乌云盖顶、孕线、黄昏之星、上吊线、墓碑线、三只乌鸦、三连阳/阴、连阳/阴、涨停/跌停计数、顶部形态计数</td>
+</tr>
+<tr>
+<td>自身历史分位</td>
+<td>RSI/量比/ATR/动量/收盘价/振幅的 250 日 z-score、RSI 250 日位置</td>
+</tr>
+</tbody>
+</table></div>
+<p>所有滚动窗口只向后看；没有使用未来行情、未来财务、未来行业成分或未来 ST 状态。
+特征有效性审计见第 6 节。</p>
+<hr>
+<h2 id="4-模型与步进训练">4. 模型与步进训练</h2>
+<ul>
+<li>模型：LightGBM <code>binary</code>，<code>num_leaves=63</code>，<code>learning_rate=0.03</code>，
+  <code>min_data_in_leaf=500</code>，<code>feature_fraction=0.75</code>，<code>bagging_fraction=0.85</code>，
+  L2=10，<code>max_bin=127</code>，样本按时间衰减（半衰期 3 年）。- 测试年份：默认 <code>2020–2026</code>（2026 截止 2026-09-30）。</li>
+<li>每个测试年 Y：</li>
+<li>训练窗口：<code>Y-5</code> 年至 <code>Y-1</code> 年（不足 5 年时从 2017 年开始）；</li>
+<li>验证集：<code>Y-1</code> 年（只用于 early stopping 和阈值选择）；</li>
+<li>测试集：Y 年，完全样本外；</li>
+<li><strong>purge</strong>：训练/验证截止日向前留出 <code>H+2</code> 个交易日，保证标签窗口不越过
+    验证/测试边界；验证集截止日同样向前留出 <code>H+2</code> 个交易日。</li>
+<li>阈值选择：默认 <strong>固定阈值 0.25</strong>（<code>--threshold-mode fixed --fixed-threshold 0.25</code>）。
+  固定阈值的好处是不同年份概率分布漂移时信号数量仍可控；阈值是预先设定的
+  风险参数，不参与模型训练，也不使用测试集信息。</li>
+<li>可选阈值模式：</li>
+<li><code>fixed</code>：固定绝对概率阈值（默认 0.25）；</li>
+<li><code>precision</code>：验证集精度达到 <code>--precision-target</code>（默认 0.30）的前提下最大化召回；</li>
+<li><code>f0.5</code> / <code>f1</code> / <code>f2</code>：验证集 F-beta 最优；</li>
+<li><code>utility</code>：验证集“规避损失 - 成本”均值最优。
+  这些模式都只使用验证集，测试集只做最终评估。</li>
+<li>测试集预测逐折拼接，写入 <code>predictions_wf.csv.gz</code>。</li>
+</ul>
+<p>常用参数：</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>train<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--test-start-year<span class="w"> </span><span class="m">2020</span><span class="w"> </span>--test-end-year<span class="w"> </span><span class="m">2026</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--train-years<span class="w"> </span><span class="m">5</span><span class="w"> </span>--horizon<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dd-threshold<span class="w"> </span><span class="m">0</span>.08<span class="w"> </span>--newhigh-threshold<span class="w"> </span><span class="m">0</span>.03<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--rounds<span class="w"> </span><span class="m">350</span><span class="w"> </span>--early-stop<span class="w"> </span><span class="m">40</span><span class="w"> </span>--lr<span class="w"> </span><span class="m">0</span>.03<span class="w"> </span>--leaves<span class="w"> </span><span class="m">63</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--threshold-mode<span class="w"> </span>fixed<span class="w"> </span>--fixed-threshold<span class="w"> </span><span class="m">0</span>.25<span class="w"> </span>--threads<span class="w"> </span><span class="m">4</span>
+</code></pre></div>
+
+<p>可换阈值模式：<code>precision</code>（验证集目标精度）、<code>f0.5</code>（偏精度）、<code>f1</code>、
+<code>f2</code>（偏召回）、<code>utility</code>（按验证集“规避损失 - 成本”均值）。</p>
+<h3 id="42-市场级特征v3需重建数据集">4.2 市场级特征（v3，需重建数据集）</h3>
+<p>市场级特征专门解决 v2 之前模型“看不到系统性顶”的问题——A 股熊市里止损层
+压不动的回撤主要来自<strong>全市场同步下跌</strong>（同一周内大量持仓同日触发止损、
+t+1 跳空仍然亏损），纯个股价量特征无法表达“系统性风险”。v3 在
+<code>dataset.py</code> 中对<strong>整个股票池做一次 PIT 预计算</strong>，等权市场按日聚合后
+按日期合并进特征矩阵：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>特征</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mkt_ret1/20/60</code></td>
+<td>等权市场单日/20日/60日收益</td>
+</tr>
+<tr>
+<td><code>mkt_breadth</code>(+5/20)</td>
+<td>市场宽度（当日上涨占比）及其滚动</td>
+</tr>
+<tr>
+<td><code>mkt_above_ma20/ma60</code></td>
+<td>全域名池高于 20/60 日均线的股票占比</td>
+</tr>
+<tr>
+<td><code>mkt_vol20/vol60/vol_ratio</code></td>
+<td>等权指数 20/60 日波动及波动比</td>
+</tr>
+<tr>
+<td><code>mkt_dd250</code></td>
+<td>等权指数距 250 日高点回撤</td>
+</tr>
+<tr>
+<td><code>mkt_slope20</code></td>
+<td>等权指数 20 日均线 5 日斜率</td>
+</tr>
+<tr>
+<td><code>mkt_amt_z60</code></td>
+<td>全域名池成交额相对 60 日均值偏离</td>
+</tr>
+</tbody>
+</table></div>
+<p>一切都是按日期聚合后<strong>只向看过去</strong>的滚动；由市场级特征表按日期合并入特征，
+与个股块无关。<code>audit</code> 增加第四项：单独校验市场级特征截断未来数据后的
+不变性（PIT）。特征数 120 → 134。</p>
+<p>v3 训练配置 = v2（<code>--seeds 3 --severity-scale 2.0
+--threshold-mode coverage --target-coverage 0.12</code>）。</p>
+<h3 id="41-强化训练v2默认关闭向后兼容">4.1 强化训练（v2，默认关闭、向后兼容）</h3>
+<p>在 v1 基础上针对“尽可能压低回撤”的增强，均可通过 CLI 打开（见上文常用
+参数；默认全关闭时与 v1 行为一致）：</p>
+<ul>
+<li><code>--seeds N</code>（多种子集成）：同一折内用 <code>seed + 1000*i</code> 训练 N 个模型，
+  验证/测试概率取平均，模型文件存为 <code>models/lgbm_{year}_s{dd}.txt</code>；
+  <code>predict_latest</code> 自动读取该年全部种子模型并平均。</li>
+<li><code>--severity-scale X</code>（亏损幅度加权）：正例样本权重在时间衰减基础上再乘
+  <code>1 + X * (clip(-fwd_maxdd / --severity-ref, 1, --severity-cap) - 1)</code>。
+  即未来最大回撤正好等于基准（默认 8%）的顶部权重为 1，越深的崩盘权重
+  越高（如回撤 32%、ref 8%、scale 2 时权重 7）。只用 t 日已知的标签自带
+  未来路径，无未来数据泄漏。让模型把“会崩很多”的顶排在“勉强够 D 阈值”
+  的普通回调前面。</li>
+<li><code>--threshold-mode coverage --target-coverage X</code>（覆盖率校准阈值）：阈值取
+  验证集概率分布的 <code>1 - X</code> 分位数，每年信号覆盖率稳定在 X，避免固定
+  绝对阈值在不同年份概率漂移下信号忽多忽少（A 股基线为 2.8%~30%）。</li>
+<li>输出新列 <code>prob_rank</code>：测试概率在验证集分布里的分位数（0~1），跨年份
+  可比，可用于校准后的阈值分析。</li>
+<li>回测阈值覆盖（不重训直接换信号规则）：</li>
+<li><code>--bt-threshold T [--bt-use-rank]</code>：按绝对阈值或 prob_rank 阈值重算信号；</li>
+<li><code>--bt-date-rank --bt-threshold Q</code>：横截面排序信号，每天池内 prob 排名
+    前 Q 分位的股票出信号，天然免疫概率分布年际漂移。建议配
+    <code>--reentry cooldown</code>（横截面模式没有绝对阈值概念，clear 模式无法使用）。</li>
+</ul>
+<p>crypto 实测推荐配置：<code>--seeds 3 --severity-scale 2.0</code> +
+<code>--bt-date-rank --bt-threshold 0.25 --cooldown 20 --reentry cooldown</code>，
+详见第 13 节。</p>
+<hr>
+<h2 id="5-止损回测">5. 止损回测</h2>
+<p>回测不是“按信号买股票”，而是检验止损叠加层：</p>
+<ul>
+<li>每年初构建一次等权股票池：上市满 250 个交易日、价格 &gt;= 2 元、
+  按过去 60 日平均成交额排序取前 1500 只（<code>--universe-top</code>，0 表示全部）。
+  股票池只使用年初以前的数据。</li>
+<li>年初第一个可买开盘等权买入；持仓期间：</li>
+<li>t 日收盘模型概率 &gt;= 阈值 → t+1 开盘卖出（止损）；</li>
+<li>若 t+1 开盘跌停/停牌无法卖出，卖单挂起到下一个可成交开盘；</li>
+<li>止损后冷却 <code>--cooldown 10</code> 个交易日，且模型概率回落到阈值以下才允许
+    t+1 开盘重新买入（<code>--reentry clear</code>，可选 <code>cooldown</code> / <code>never</code>）；</li>
+<li>t+1 开盘涨停/停牌时买单同样挂起，不追高。</li>
+<li>成本：买卖各 0.1%（<code>--cost-buy/--cost-sell</code>）。</li>
+<li>基准：同一股票池、同一成本、年初买入并持有到年末。</li>
+<li>每年独立重置资金，年度收益链式复利；输出逐日净值、逐年指标、逐笔止损交易。</li>
+</ul>
+<p>执行价、涨跌停和停牌约束都在回测中显式处理；模型训练/阈值/股票池均不使用
+测试期未来信息。</p>
+<hr>
+<h2 id="6-未来函数审计">6. 未来函数审计</h2>
+<p><code>python3 run.py --mode audit</code> 执行三项检查：</p>
+<ol>
+<li><strong>特征不变性</strong>：取真实股票，计算完整行情特征；再把 T 之后行情全部截断重算，
+   要求所有 <code>date &lt;= T</code> 的特征逐列完全一致（NaN 对齐）。任何未来引用都会失败。</li>
+<li><strong>标签逻辑</strong>：单边上涨合成序列不得产生顶部标签；最后 H 行不得有有效未来标签。</li>
+<li><strong>切分隔离</strong>：逐折检查 <code>train_end &lt; valid_start &lt; test_start</code>，且训练/验证
+   截止日已按 H 向前清空。</li>
+</ol>
+<p>当前全量数据审计结果：三项全部通过。</p>
+<hr>
+<h2 id="7-输出文件">7. 输出文件</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>features.npy</code> / <code>meta.npz</code> / <code>feature_names.json</code></td>
+<td>内存映射特征矩阵、标签与执行元数据</td>
+</tr>
+<tr>
+<td><code>fold_metrics.csv</code></td>
+<td>每折训练/验证/测试区间、best_iter、阈值、验证/测试指标</td>
+</tr>
+<tr>
+<td><code>yearly_signal_metrics.csv</code></td>
+<td>测试年 AUC / AP / Brier / LogLoss / 基准率</td>
+</tr>
+<tr>
+<td><code>predictions_wf.csv.gz</code></td>
+<td>全部测试期逐日逐股概率、阈值、信号、未来标签与未来收益</td>
+</tr>
+<tr>
+<td><code>feature_importance.csv</code></td>
+<td>各折平均 LightGBM gain</td>
+</tr>
+<tr>
+<td><code>models/lgbm_YYYY.txt</code></td>
+<td>每个测试年的模型</td>
+</tr>
+<tr>
+<td><code>latest_signals.csv</code></td>
+<td>最新交易日每只股票的止损概率、阈值、<code>stop_loss</code> 标记；同时给出 0.20/0.25/0.30/0.35 四档标记</td>
+</tr>
+<tr>
+<td><code>backtest_summary.csv</code></td>
+<td>止损叠加层 vs 买入持有总体指标</td>
+</tr>
+<tr>
+<td><code>backtest_yearly.csv</code></td>
+<td>逐年收益、夏普、最大回撤、敞口、止损次数</td>
+</tr>
+<tr>
+<td><code>backtest_thresholds.csv</code></td>
+<td>固定阈值 0.15–0.40 的敏感性回测</td>
+</tr>
+<tr>
+<td><code>equity_curve.csv</code></td>
+<td>逐日净值曲线（止损 vs 基准）</td>
+</tr>
+<tr>
+<td><code>trades_stop.csv.gz</code></td>
+<td>每笔止损交易的进出日期/价格、持有天数、收益、信号后 H 日收益</td>
+</tr>
+<tr>
+<td><code>build_config.json</code> / <code>run_config.json</code></td>
+<td>数据构建与运行参数</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="8-实测结果20202026样本外-walk-forward">8. 实测结果（2020–2026，样本外 walk-forward）</h2>
+<p>数据：2016-01-01 ~ 2026-09-30，10,544,692 行、5,744 只 A 股、120 列特征；
+顶部标签正例率 18.1%。</p>
+<h3 id="81-顶部识别能力">8.1 顶部识别能力</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>测试年</th>
+<th style="text-align: right;">AUC</th>
+<th style="text-align: right;">AP</th>
+<th style="text-align: right;">标签基准率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2020</td>
+<td style="text-align: right;">0.586</td>
+<td style="text-align: right;">0.247</td>
+<td style="text-align: right;">0.194</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align: right;">0.669</td>
+<td style="text-align: right;">0.279</td>
+<td style="text-align: right;">0.169</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align: right;">0.595</td>
+<td style="text-align: right;">0.288</td>
+<td style="text-align: right;">0.225</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align: right;">0.704</td>
+<td style="text-align: right;">0.246</td>
+<td style="text-align: right;">0.120</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align: right;">0.565</td>
+<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">0.245</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align: right;">0.709</td>
+<td style="text-align: right;">0.253</td>
+<td style="text-align: right;">0.121</td>
+</tr>
+<tr>
+<td>2026(至9月)</td>
+<td style="text-align: right;">0.616</td>
+<td style="text-align: right;">0.305</td>
+<td style="text-align: right;">0.238</td>
+</tr>
+</tbody>
+</table></div>
+<p>说明：2020/2022/2024/2026 是弱市或高波动年，标签基准率高，模型更侧重“高波动/下跌风险”；
+2023/2025 标签更稀疏，AUC 反而更高。模型没有使用大盘/行业特征，因此弱市中的
+“系统性顶部”只能通过个股形态间接识别。</p>
+<h3 id="82-止损叠加层回测">8.2 止损叠加层回测</h3>
+<p>设置：等权股票池每年初按过去 60 日成交额取前 1500 只；t 收盘信号、t+1 开盘执行；
+固定阈值 0.25；止损后冷却 10 个交易日，概率回落后再入场；买卖各 0.1% 成本；
+涨停/跌停/停牌不可成交时挂起；基准为同池买入持有。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">止损叠加层</th>
+<th style="text-align: right;">买入持有</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>累计收益</td>
+<td style="text-align: right;"><strong>+59.7%</strong></td>
+<td style="text-align: right;">+39.8%</td>
+</tr>
+<tr>
+<td>年化收益</td>
+<td style="text-align: right;"><strong>+7.50%</strong></td>
+<td style="text-align: right;">+5.31%</td>
+</tr>
+<tr>
+<td>夏普</td>
+<td style="text-align: right;"><strong>0.511</strong></td>
+<td style="text-align: right;">0.332</td>
+</tr>
+<tr>
+<td>最大回撤</td>
+<td style="text-align: right;"><strong>-29.7%</strong></td>
+<td style="text-align: right;">-47.5%</td>
+</tr>
+<tr>
+<td>Calmar</td>
+<td style="text-align: right;"><strong>0.252</strong></td>
+<td style="text-align: right;">0.112</td>
+</tr>
+<tr>
+<td>平均仓位</td>
+<td style="text-align: right;">72.5%</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr>
+<td>止损次数</td>
+<td style="text-align: right;">41,504</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐年（止损 / 买入持有）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>年份</th>
+<th style="text-align: right;">止损年化</th>
+<th style="text-align: right;">买入持有年化</th>
+<th style="text-align: right;">止损最大回撤</th>
+<th style="text-align: right;">买入持有最大回撤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2020</td>
+<td style="text-align: right;">11.8%</td>
+<td style="text-align: right;">14.8%</td>
+<td style="text-align: right;">-9.7%</td>
+<td style="text-align: right;">-15.4%</td>
+</tr>
+<tr>
+<td>2021</td>
+<td style="text-align: right;">18.0%</td>
+<td style="text-align: right;">20.4%</td>
+<td style="text-align: right;">-7.8%</td>
+<td style="text-align: right;">-10.4%</td>
+</tr>
+<tr>
+<td>2022</td>
+<td style="text-align: right;">-15.0%</td>
+<td style="text-align: right;">-22.2%</td>
+<td style="text-align: right;">-24.7%</td>
+<td style="text-align: right;">-32.1%</td>
+</tr>
+<tr>
+<td>2023</td>
+<td style="text-align: right;">1.6%</td>
+<td style="text-align: right;">-3.3%</td>
+<td style="text-align: right;">-11.9%</td>
+<td style="text-align: right;">-18.4%</td>
+</tr>
+<tr>
+<td>2024</td>
+<td style="text-align: right;">10.7%</td>
+<td style="text-align: right;">3.6%</td>
+<td style="text-align: right;">-19.1%</td>
+<td style="text-align: right;">-28.8%</td>
+</tr>
+<tr>
+<td>2025</td>
+<td style="text-align: right;">35.2%</td>
+<td style="text-align: right;">39.0%</td>
+<td style="text-align: right;">-15.1%</td>
+<td style="text-align: right;">-18.8%</td>
+</tr>
+<tr>
+<td>2026(至9月)</td>
+<td style="text-align: right;">-5.9%</td>
+<td style="text-align: right;">-7.1%</td>
+<td style="text-align: right;">-22.8%</td>
+<td style="text-align: right;">-23.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>止损信号后 H 日下跌占比 55.8%，平均持有 23.2 天。
+止损层在 2022/2023/2024/2026 取得超额并显著降低回撤；在 2020/2021/2025 单边上涨中
+因降低仓位跑输，这是止损策略的固有代价。</p>
+<h3 id="83-阈值敏感性同一模型仅改后处理阈值">8.3 阈值敏感性（同一模型，仅改后处理阈值）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">固定阈值</th>
+<th style="text-align: right;">累计收益</th>
+<th style="text-align: right;">年化</th>
+<th style="text-align: right;">夏普</th>
+<th style="text-align: right;">最大回撤</th>
+<th style="text-align: right;">Calmar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">+21.6%</td>
+<td style="text-align: right;">+3.06%</td>
+<td style="text-align: right;">0.588</td>
+<td style="text-align: right;">-13.1%</td>
+<td style="text-align: right;">0.233</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">+33.7%</td>
+<td style="text-align: right;">+4.59%</td>
+<td style="text-align: right;">0.486</td>
+<td style="text-align: right;">-21.0%</td>
+<td style="text-align: right;">0.219</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>0.25</strong></td>
+<td style="text-align: right;"><strong>+59.7%</strong></td>
+<td style="text-align: right;"><strong>+7.50%</strong></td>
+<td style="text-align: right;"><strong>0.511</strong></td>
+<td style="text-align: right;"><strong>-29.7%</strong></td>
+<td style="text-align: right;"><strong>0.252</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">+65.9%</td>
+<td style="text-align: right;">+8.13%</td>
+<td style="text-align: right;">0.475</td>
+<td style="text-align: right;">-35.1%</td>
+<td style="text-align: right;">0.232</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">+60.5%</td>
+<td style="text-align: right;">+7.58%</td>
+<td style="text-align: right;">0.433</td>
+<td style="text-align: right;">-39.2%</td>
+<td style="text-align: right;">0.193</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">+51.9%</td>
+<td style="text-align: right;">+6.67%</td>
+<td style="text-align: right;">0.389</td>
+<td style="text-align: right;">-43.1%</td>
+<td style="text-align: right;">0.155</td>
+</tr>
+</tbody>
+</table></div>
+<p>阈值越高，越偏向“只砍最危险的股票”，收益和回撤同时上升；0.25 是默认的
+风险-收益折中点。0.15 适合极端风控，0.30–0.35 适合追求收益、能承受更大回撤的场景。</p>
+<h3 id="84-今日信号">8.4 今日信号</h3>
+<p><code>latest_signals.csv</code> 以 2026-09-30 为例：5,106 只有效股票中，
+<code>stop_loss</code>（阈值 0.25）触发 78 只；阈值 0.20 触发 1,337 只，阈值 0.30 触发 6 只，
+阈值 0.35 触发 0 只。文件同时保留 <code>prob</code> 供自行设定阈值。</p>
+<hr>
+<h2 id="9-定位与限制">9. 定位与限制</h2>
+<p>这是“抄底逃顶”项目的第一步，只做<strong>逃顶/止损</strong>，不做抄底、不做选股、不做加仓。</p>
+<p>当前限制（后续迭代方向）：</p>
+<ol>
+<li>特征全部为个股自身价量，不含大盘/行业/资金流/基本面；市场系统性顶部只能
+   通过个股形态间接识别。</li>
+<li>历史 ST 状态不可得，涨跌停约束按板块口径近似；除权日按 hfq 比率处理，
+   个别边界日的涨跌停判断可能有误差。</li>
+<li>回测股票池按年初固定，退市/长期停牌股票在最后收盘价处理，存在轻微生存偏差；
+   等权组合未考虑冲击成本与容量。</li>
+<li>阈值是验证集上的统计选择，概率未做 Platt/Isotonic 校准；不同年份概率分布
+   漂移会导致信号数量变化，实盘应监控信号覆盖率。</li>
+<li>止损叠加层在单边大牛市会跑输买入持有（2021/2025），这是止损策略的固有代价；
+   在 2022/2023/2024/2026 等弱市/震荡市降低回撤并取得超额。</li>
+</ol>
+<hr>
+<h2 id="10-代码结构">10. 代码结构</h2>
+<div class="hl"><pre><span></span><code>data.py           只读 SQLite 行情读取、A 股宇宙、板块涨跌停
+features.py       120 列 PIT 特征 + 未来顶部标签
+dataset.py        分块计算特征，写入 memmap + meta.npz
+walkforward.py    步进训练、purge、阈值选择、样本外预测
+backtest.py       止损叠加层、执行约束、成本、净值与交易记录
+audit.py          特征/标签/切分未来函数审计
+predict_latest.py 用最近一折模型生成今日止损清单
+run.py            命令行入口
+</code></pre></div>
+
+<hr>
+<h2 id="11-公开仓库说明">11. 公开仓库说明</h2>
+<p>本仓库包含源代码、文档、依赖和 <code>reports/</code> 下的冻结回测结果/模型；不包含
+<code>stock_cache.db</code>（约 8GB）、<code>outputs/features.npy</code>（约 4.8GB）、<code>meta.npz</code>、
+<code>predictions_wf.csv.gz</code> 等大文件。运行前请自备 sm701 行情数据库，或修改
+<code>--db</code> 指向自己的数据库；然后按第 1 节命令重新构建、训练和回测。</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>run.py<span class="w"> </span>--mode<span class="w"> </span>all<span class="w"> </span>--rebuild<span class="w"> </span>--db<span class="w"> </span>/path/to/stock_cache.db
+</code></pre></div>
+
+<p>图表复现（仅需 numpy / pandas / matplotlib）：</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>scripts/make_figures.py<span class="w">       </span><span class="c1"># 输出到 docs/figures/</span>
+</code></pre></div>
+
+<hr>
+<h2 id="许可与免责声明">许可与免责声明</h2>
+<p>本项目代码与文档以 <strong><a href="https://github.com/Languangxun/sm702/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPL v3.0</a></strong> 发布。
+本项目仅用于量化研究与技术交流，<strong>不构成任何投资建议</strong>。历史回测不代表未来收益；
+任何依据本仓库内容进行的交易决策，风险由使用者自行承担。</p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm702" target="_blank" rel="noopener noreferrer">sm702</a>，原始文件 <code>README.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm702/blob/main/README.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm701-multi-market-report/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm701 · 多市场模型报告</span></a>
+        <a class="pn-link pn-next" href="/docs/sm702-us-adapt-report/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm702 · 美股止损模型适配报告</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

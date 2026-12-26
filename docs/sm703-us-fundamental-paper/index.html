@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm703 · 纯基本面与美股 5 日截面 · 獨白文档终端</title>
+<meta name="description" content="项目：sm703（DeepSeek-R1-Distill-Qwen-1.5B 多市场 5 日信号模型） 版本：附篇 v0.1…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm703-us-fundamental-paper/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm703 · 纯基本面与美股 5 日截面">
+<meta property="og:description" content="项目：sm703（DeepSeek-R1-Distill-Qwen-1.5B 多市场 5 日信号模型） 版本：附篇 v0.1…">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm703-us-fundamental-paper/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM703 · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">15 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">19</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#sec-pit-财报的同口径对照tech-fund-both与一次预期内的弱负面结果" data-toc="sec-pit-财报的同口径对照tech-fund-both与一次预期内的弱负面结果"><span class="toc-n mono">01</span><span class="toc-t">SEC PIT 财报的同口径对照（tech / fund / both）与一次预期内的弱负面结果</span></a></li><li class="toc-l2"><a href="#摘要" data-toc="摘要"><span class="toc-n mono">02</span><span class="toc-t">摘要</span></a></li><li class="toc-l2"><a href="#1-引言" data-toc="1-引言"><span class="toc-n mono">03</span><span class="toc-t">1. 引言</span></a></li><li class="toc-l2"><a href="#2-数据与-pit-基本面构造" data-toc="2-数据与-pit-基本面构造"><span class="toc-n mono">04</span><span class="toc-t">2. 数据与 PIT 基本面构造</span></a></li><li class="toc-l3"><a href="#21-复用主论文快照不改变口径" data-toc="21-复用主论文快照不改变口径"><span class="toc-n mono">·</span><span class="toc-t">2.1 复用主论文快照（不改变口径）</span></a></li><li class="toc-l3"><a href="#22-sec-edgar-companyfacts-与-filed-对齐" data-toc="22-sec-edgar-companyfacts-与-filed-对齐"><span class="toc-n mono">·</span><span class="toc-t">2.2 SEC EDGAR companyfacts 与 filed 对齐</span></a></li><li class="toc-l3"><a href="#23-数据管线校验" data-toc="23-数据管线校验"><span class="toc-n mono">·</span><span class="toc-t">2.3 数据管线校验</span></a></li><li class="toc-l2"><a href="#3-方法" data-toc="3-方法"><span class="toc-n mono">05</span><span class="toc-t">3. 方法</span></a></li><li class="toc-l2"><a href="#4-结果" data-toc="4-结果"><span class="toc-n mono">06</span><span class="toc-t">4. 结果</span></a></li><li class="toc-l3"><a href="#41-单因子层面基本面在-5-日尺度上均匀地弱" data-toc="41-单因子层面基本面在-5-日尺度上均匀地弱"><span class="toc-n mono">·</span><span class="toc-t">4.1 单因子层面：基本面在 5 日尺度上均匀地弱</span></a></li><li class="toc-l3"><a href="#42-模型层面合并有弱增量纯基本面不行" data-toc="42-模型层面合并有弱增量纯基本面不行"><span class="toc-n mono">·</span><span class="toc-t">4.2 模型层面：合并有弱增量，纯基本面不行</span></a></li><li class="toc-l3"><a href="#43-切面基本面的帮助集中在非科技组" data-toc="43-切面基本面的帮助集中在非科技组"><span class="toc-n mono">·</span><span class="toc-t">4.3 切面：基本面的帮助集中在非科技组</span></a></li><li class="toc-l2"><a href="#5-讨论" data-toc="5-讨论"><span class="toc-n mono">07</span><span class="toc-t">5. 讨论</span></a></li><li class="toc-l2"><a href="#6-局限" data-toc="6-局限"><span class="toc-n mono">08</span><span class="toc-t">6. 局限</span></a></li><li class="toc-l2"><a href="#7-可复现性" data-toc="7-可复现性"><span class="toc-n mono">09</span><span class="toc-t">7. 可复现性</span></a></li><li class="toc-l2"><a href="#8-结论与后续" data-toc="8-结论与后续"><span class="toc-n mono">10</span><span class="toc-t">8. 结论与后续</span></a></li><li class="toc-l2"><a href="#参考文献背景" data-toc="参考文献背景"><span class="toc-n mono">11</span><span class="toc-t">参考文献（背景）</span></a></li><li class="toc-l2"><a href="#附录-asec-概念映射us-gaap-优先dei-兜底" data-toc="附录-asec-概念映射us-gaap-优先dei-兜底"><span class="toc-n mono">12</span><span class="toc-t">附录 A：SEC 概念映射（us-gaap 优先，dei 兜底）</span></a></li><li class="toc-l2"><a href="#附录-b切分口径备忘" data-toc="附录-b切分口径备忘"><span class="toc-n mono">13</span><span class="toc-t">附录 B：切分口径备忘</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM703</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">sm703 · 纯基本面与美股 5 日截面</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-network"></use></svg><span class="mono">SM703</span><span class="meta-zh">sm703</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">15</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">18.1</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">13</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">19</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#sec-pit-财报的同口径对照tech-fund-both与一次预期内的弱负面结果" data-toc="sec-pit-财报的同口径对照tech-fund-both与一次预期内的弱负面结果"><span class="toc-n mono">01</span><span class="toc-t">SEC PIT 财报的同口径对照（tech / fund / both）与一次预期内的弱负面结果</span></a></li><li class="toc-l2"><a href="#摘要" data-toc="摘要"><span class="toc-n mono">02</span><span class="toc-t">摘要</span></a></li><li class="toc-l2"><a href="#1-引言" data-toc="1-引言"><span class="toc-n mono">03</span><span class="toc-t">1. 引言</span></a></li><li class="toc-l2"><a href="#2-数据与-pit-基本面构造" data-toc="2-数据与-pit-基本面构造"><span class="toc-n mono">04</span><span class="toc-t">2. 数据与 PIT 基本面构造</span></a></li><li class="toc-l3"><a href="#21-复用主论文快照不改变口径" data-toc="21-复用主论文快照不改变口径"><span class="toc-n mono">·</span><span class="toc-t">2.1 复用主论文快照（不改变口径）</span></a></li><li class="toc-l3"><a href="#22-sec-edgar-companyfacts-与-filed-对齐" data-toc="22-sec-edgar-companyfacts-与-filed-对齐"><span class="toc-n mono">·</span><span class="toc-t">2.2 SEC EDGAR companyfacts 与 filed 对齐</span></a></li><li class="toc-l3"><a href="#23-数据管线校验" data-toc="23-数据管线校验"><span class="toc-n mono">·</span><span class="toc-t">2.3 数据管线校验</span></a></li><li class="toc-l2"><a href="#3-方法" data-toc="3-方法"><span class="toc-n mono">05</span><span class="toc-t">3. 方法</span></a></li><li class="toc-l2"><a href="#4-结果" data-toc="4-结果"><span class="toc-n mono">06</span><span class="toc-t">4. 结果</span></a></li><li class="toc-l3"><a href="#41-单因子层面基本面在-5-日尺度上均匀地弱" data-toc="41-单因子层面基本面在-5-日尺度上均匀地弱"><span class="toc-n mono">·</span><span class="toc-t">4.1 单因子层面：基本面在 5 日尺度上均匀地弱</span></a></li><li class="toc-l3"><a href="#42-模型层面合并有弱增量纯基本面不行" data-toc="42-模型层面合并有弱增量纯基本面不行"><span class="toc-n mono">·</span><span class="toc-t">4.2 模型层面：合并有弱增量，纯基本面不行</span></a></li><li class="toc-l3"><a href="#43-切面基本面的帮助集中在非科技组" data-toc="43-切面基本面的帮助集中在非科技组"><span class="toc-n mono">·</span><span class="toc-t">4.3 切面：基本面的帮助集中在非科技组</span></a></li><li class="toc-l2"><a href="#5-讨论" data-toc="5-讨论"><span class="toc-n mono">07</span><span class="toc-t">5. 讨论</span></a></li><li class="toc-l2"><a href="#6-局限" data-toc="6-局限"><span class="toc-n mono">08</span><span class="toc-t">6. 局限</span></a></li><li class="toc-l2"><a href="#7-可复现性" data-toc="7-可复现性"><span class="toc-n mono">09</span><span class="toc-t">7. 可复现性</span></a></li><li class="toc-l2"><a href="#8-结论与后续" data-toc="8-结论与后续"><span class="toc-n mono">10</span><span class="toc-t">8. 结论与后续</span></a></li><li class="toc-l2"><a href="#参考文献背景" data-toc="参考文献背景"><span class="toc-n mono">11</span><span class="toc-t">参考文献（背景）</span></a></li><li class="toc-l2"><a href="#附录-asec-概念映射us-gaap-优先dei-兜底" data-toc="附录-asec-概念映射us-gaap-优先dei-兜底"><span class="toc-n mono">12</span><span class="toc-t">附录 A：SEC 概念映射（us-gaap 优先，dei 兜底）</span></a></li><li class="toc-l2"><a href="#附录-b切分口径备忘" data-toc="附录-b切分口径备忘"><span class="toc-n mono">13</span><span class="toc-t">附录 B：切分口径备忘</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <h2 id="sec-pit-财报的同口径对照tech-fund-both与一次预期内的弱负面结果">SEC PIT 财报的同口径对照（tech / fund / both）与一次预期内的弱负面结果</h2>
+<p><strong>项目</strong>：sm703（DeepSeek-R1-Distill-Qwen-1.5B 多市场 5 日信号模型）
+<strong>版本</strong>：附篇 v0.1，2026-12-12（主论文 v0.1.4 归档版之后补充的单项实验）
+<strong>状态</strong>：主项目已停止研发（见主论文归档声明）；本文只回答主论文 §8 留下的一个具体问题，不改变主论文结论</p>
+<hr>
+<h2 id="摘要">摘要</h2>
+<p>主论文（<code>paper/sm703_paper.md</code>）的结论是：5 日、纯技术面设定下截面 alpha 不可用；其中美股是唯一例外——同特征 LightGBM 基线在美股测试期 RankIC +0.0205、Top10 多头 +129.4%，但我们同时指出这很可能来自 2025–2026 美股牛市与动量，而非稳定信号。主论文 §8 把「加入基本面」列为 v2 方向之一。本文回应其中最收窄的问题：<strong>在与主论文完全相同的 PIT 选池、标签与时间切分下，换用（或加入）纯基本面特征，能否改善美股的 5 日截面预测？</strong></p>
+<p>基本面取自 SEC EDGAR companyfacts，按申报日 <code>filed</code> 做严格 point-in-time（PIT）对齐：信号日只允许使用 <code>filed &lt; asof</code> 的事实，流量项取最近 10-K 年度值，存量项取报告期最晚一期，市值用原始收盘价 × PIT 股本计算（不用前复权价 × 当前股本，以避免拆股因子污染历史市值）。模型为 LightGBM 回归，与主论文基线同参数，对比三个设定：纯技术（tech）、纯基本面（fund）、合并（both），均为美股-only 训练。</p>
+<p>结果（测试期 2025-01 ~ 2026-10，9,200 行）：纯基本面 RankIC <strong>+0.0037</strong>，单因子 RankIC 全部在 ±0.013 内，验证集上 4 轮即早停——<strong>5 日周期上财报基本面几乎没有截面信号</strong>；合并基本面把 RankIC 从纯技术的 +0.0077 抬到 <strong>+0.0202</strong>、Top10 从 +47.2% 抬到 +52.2%，属弱信号改善（ICIR 仍仅 0.12 量级）；但它仍不及主论文全市场 pooled 训练的纯技术基线（+0.0205 / +129.4%）——<strong>现阶段 pooled 多市场训练的增益大于基本面增量</strong>。</p>
+<p><strong>关键词</strong>：基本面因子；PIT 财报；SEC EDGAR；RankIC；美股截面；未来函数；sm703</p>
+<hr>
+<h2 id="1-引言">1. 引言</h2>
+<p>主论文 §7.2 的美股数字（RankIC +0.0205、Top10 +129.4%、夏普 1.40）是全套结果里唯一好看的一行，但 §7.3 已明确标注其主要成分为牛市 beta 与动量。自然的追问有两个层次：</p>
+<ol>
+<li>美股的截面排序能力换成基本面因子（价值、盈利、规模、成长）是否更稳？</li>
+<li>即便基本面单独不行，与技术面合并是否能提供增量排序信息？</li>
+</ol>
+<p>本文在一个刻意收窄的口径内回答这两个问题：<strong>不动</strong>主论文的选池、标签、信号日与时间切分，只替换/增加特征列。这样任何差异都只能归因于特征集本身，而不是数据口径变化——主论文 §7.2 的教训（口径变化对结论的影响远大于模型选择）正是本实验的设计约束。</p>
+<p>另需说明一个数据源插曲：原计划用英为财经（Investing.com）美股筛选器做行业切分。实测 curl、应用内浏览器、webfetch 三条通道访问 <code>investing.com/equities/stock-screener</code> 均返回 403（Cloudflare challenge，浏览器通道另有 tunnel 连接失败），无法程序化获取。故行业分组改用 SEC 申报文件中的 SIC 代码粗分行业作为代理，<strong>明确不是 Investing 分类</strong>，且只用于测试期切面分析、不进入任何模型特征（§5.3）。</p>
+<h2 id="2-数据与-pit-基本面构造">2. 数据与 PIT 基本面构造</h2>
+<h3 id="21-复用主论文快照不改变口径">2.1 复用主论文快照（不改变口径）</h3>
+<p>直接使用 <code>outputs/snapshots_us.csv</code>：PIT 20 日成交额选池（训练每月末取前 60、验证/测试每 5 交易日取前 100）、标签 <code>close(t+5)/open(t+1) − 1</code> 减同日截面中位数、既有技术特征与截面/环境特征、既有时间切分（训练 2018–2023 共 4,320 行，验证 2024 共 1,200 行，测试 2025-01 ~ 2026-10 共 9,200 行，标的 236 只）。覆盖率与逐条样本与主论文完全一致。</p>
+<p>一个继承自主论文数据的已知局限：底层美股代码表（<code>us_daily_qfq</code> 的 503 只）是当前整理口径，选池的时间变化性（哪些股票在当时上市）未完全还原，存在一定幸存者偏差；本文与主论文共用这一口径做相对比较，偏差对三个设定方向一致。</p>
+<h3 id="22-sec-edgar-companyfacts-与-filed-对齐">2.2 SEC EDGAR companyfacts 与 <code>filed</code> 对齐</h3>
+<p>每只股票按 CIK 拉取 SEC <code>companyfacts</code> JSON（缓存于本地 <code>outputs/fund_cache/</code>，不入库；脚本可自动重拉）。每个事实带报告期 <code>end</code> 与申报日 <code>filed</code>。PIT 规则：</p>
+<ul>
+<li><strong>流量项</strong>（净利润、营收、经营现金流）：只取 <code>filed &lt; asof</code>、<code>form ∈ {10-K, 20-F, 40-F}</code>、报告时长 270–400 天的年度事实中报告期最晚者（同报告期取 <code>filed</code> 最晚者，即当时已知版）；</li>
+<li><strong>存量项</strong>（股东权益、总资产、总负债）：<code>filed &lt; asof</code> 中报告期 <code>end</code> 最晚一期；</li>
+<li><strong>股本</strong>：<code>filed &lt; asof</code> 中申报最晚者的已发行股数；</li>
+<li><strong>市值</strong>：信号日 <code>us_daily</code> <strong>原始（非复权）收盘价</strong> × 上述 PIT 股本。这一点不可省略：美股行情为前复权，若用前复权价乘历史股本，2024 年 NVDA 拆股一类事件会把 2018 年的市值系统性错缩放。</li>
+</ul>
+<p>主论文曾明确不用 PE/PB/市值「因为库里只有当前快照、回填历史会引入未来函数」；本文的做法正是绕开该问题——只用带 <code>filed</code> 日的原始申报事实，不用任何当前快照字段。概念映射与兜底顺序见附录 A。</p>
+<p>由此构造 10 个原始基本面特征：<code>log10(市值)</code>、盈利收益率 <code>ey = NI/市值</code>、账面市值比 <code>bm = 权益/市值</code>、<code>roe</code>、<code>roa</code>、净利率、营收同比增速（最近两个 10-K 年度值之比）、经营现金流收益率、杠杆 <code>负债/资产</code>、盈利哨兵（二值）；比率类按附录范围截尾。再加 6 个同信号日截面分位秩（ey、bm、roe、营收增速、CFO 收益率、规模）。测试期覆盖率：ey 94.7%、bm 96.1%、log 市值 96.1%、营收增速 93.4%（训练期略低，主因早期 10-K 概念口径变更）。</p>
+<p>必须指出的代价：流量只用<strong>年度</strong>值而非季度 TTM（季度事实存在累计期/年初至今口径混排，稳健拼 TTM 的成本与出错风险都高），代价是基本面信息滞后——信号日看到的是上一个完整财年、且财年结束数月前的数字。这是对「PIT 纯净性」与「信息新鲜度」的取舍，也是本文结果偏弱的可能因素之一（§6）。</p>
+<h3 id="23-数据管线校验">2.3 数据管线校验</h3>
+<ul>
+<li>AAPL 在 2018-01-31 的 PIT 市值 ≈ $0.89 万亿、ey ≈ 5.4%、bm ≈ 0.15，与公开史实一致；ROE、ey 在新 10-K 申报日跳变，<code>fund_lag_days</code>（距最近一次纳入申报的天数）在申报日回落，符合预期；</li>
+<li>代码映射缺口只有 KVUE 一只（SEC ticker 文件中无此代码，样本仅 5 行，忽略）；BRK-B 曾因别名表误写（SEC 官方写法即 <code>BRK-B</code>）漏掉一只，已修正，全样本重跑确认；</li>
+<li>SEC 无映射与公司事实拉取失败均在日志中显式打印，不静默填充。</li>
+</ul>
+<h2 id="3-方法">3. 方法</h2>
+<p>三个设定共用同一 LightGBM 回归器（目标 <code>label_excess5</code>，参数与主论文 <code>eval/baseline_lgbm.py</code> 一致：<code>n_estimators=800, lr=0.03, num_leaves=63, min_child_samples=50, subsample/colsample=0.8</code>，验证集早停 50 轮，随机种子同基线）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>设定</th>
+<th>特征</th>
+<th style="text-align: right;">列数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tech</td>
+<td>主论文既有技术 + 截面 + 市场环境特征（美股子集）</td>
+<td style="text-align: right;">50</td>
+</tr>
+<tr>
+<td>fund</td>
+<td>§2.2 基本面原始列 + 截面秩（不含任何技术/流动性列）</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td>both</td>
+<td>tech ∪ fund</td>
+<td style="text-align: right;">66</td>
+</tr>
+</tbody>
+</table></div>
+<p>评估口径与主论文 <code>eval/evaluate.py</code> 一致：逐日 RankIC（均值/ICIR/正比例）、Top10 等权回测（每信号日一期、双边 5bp）。行业/状态切面用 pooled Spearman（组内全部样本的秩相关），与逐日 RankIC 互补阅读。时间切分沿用主论文的二段式：训练 2018–2023、验证 2024、测试 2025-01 ~ 2026-10（92 个信号日）。</p>
+<h2 id="4-结果">4. 结果</h2>
+<h3 id="41-单因子层面基本面在-5-日尺度上均匀地弱">4.1 单因子层面：基本面在 5 日尺度上均匀地弱</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>因子</th>
+<th style="text-align: right;">RankIC</th>
+<th style="text-align: right;">ICIR</th>
+<th style="text-align: right;">正比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动量 ret20（技术参照）</td>
+<td style="text-align: right;">+0.0019</td>
+<td style="text-align: right;">+0.01</td>
+<td style="text-align: right;">53%</td>
+</tr>
+<tr>
+<td>规模 log 市值</td>
+<td style="text-align: right;">+0.0084</td>
+<td style="text-align: right;">+0.07</td>
+<td style="text-align: right;">45%</td>
+</tr>
+<tr>
+<td>盈利收益率 ey</td>
+<td style="text-align: right;">+0.0004</td>
+<td style="text-align: right;">+0.00</td>
+<td style="text-align: right;">47%</td>
+</tr>
+<tr>
+<td>账面市值比 bm</td>
+<td style="text-align: right;">+0.0095</td>
+<td style="text-align: right;">+0.06</td>
+<td style="text-align: right;">52%</td>
+</tr>
+<tr>
+<td>ROE</td>
+<td style="text-align: right;">−0.0121</td>
+<td style="text-align: right;">−0.11</td>
+<td style="text-align: right;">47%</td>
+</tr>
+<tr>
+<td>营收增速</td>
+<td style="text-align: right;">+0.0012</td>
+<td style="text-align: right;">+0.01</td>
+<td style="text-align: right;">51%</td>
+</tr>
+<tr>
+<td>CFO 收益率</td>
+<td style="text-align: right;">−0.0015</td>
+<td style="text-align: right;">−0.01</td>
+<td style="text-align: right;">50%</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有任何一个基本面因子（或 20 日动量裸因子）在 5 日截面上超过 |0.013|。这与经济学直觉一致：价值与盈利类因子的定价周期是季度到年度量级，5 日窗口内财报信息基本已被价格吸收或属于未发生的未来。</p>
+<h3 id="42-模型层面合并有弱增量纯基本面不行">4.2 模型层面：合并有弱增量，纯基本面不行</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>设定</th>
+<th style="text-align: right;">RankIC</th>
+<th style="text-align: right;">ICIR</th>
+<th style="text-align: right;">正比例</th>
+<th style="text-align: right;">Top10 总收益</th>
+<th style="text-align: right;">夏普</th>
+<th style="text-align: right;">胜率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tech（美股-only）</td>
+<td style="text-align: right;">+0.0077</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">54%</td>
+<td style="text-align: right;">+47.2%</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">55%</td>
+</tr>
+<tr>
+<td>fund（纯基本面）</td>
+<td style="text-align: right;">+0.0037</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">+17.3%</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">55%</td>
+</tr>
+<tr>
+<td>both（合并）</td>
+<td style="text-align: right;">+0.0202</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">58%</td>
+<td style="text-align: right;">+52.2%</td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">53%</td>
+</tr>
+<tr>
+<td>参照：主论文 pooled 纯技术基线（全市场训练）</td>
+<td style="text-align: right;">+0.0205</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">+129.4%</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>三点读法：</p>
+<ol>
+<li><strong>fund 的验证集早停轮次只有 4</strong>（对比 tech 58 轮、both 61 轮）——模型在 2024 验证集上找不到可泛化的基本面排序信号，这是比测试数字更强的「无信号」证据；</li>
+<li><strong>both 相对同口径 tech 的 RankIC 提升（+0.0077 → +0.0202）真实但弱</strong>（ICIR 0.12，离可交易强度的 0.5 量级仍很远），Top10 只从 +47.2% 抬到 +52.2%；且 Top10 对个股进出高度敏感——补入 BRK-B、CRH 两只股票的重跑曾让 both 的 Top10 波动超过 10 个百分点（92 期 × 10 只的尾部估计本就噪声大），故以 RankIC 为主判据、Top10 为辅；</li>
+<li><strong>pooled 参照行不可直接与前三行比差值定胜负</strong>（它用其他四个市场的数据训练、且是主论文口径），但它提示一个比「加基本面」更可能有效的杠杆：多市场 pooled 训练本身。下一步若继续，应做 pooled(both) vs pooled(tech) 的同口径对照（§8）。</li>
+</ol>
+<p>both 的重要性排序中，基本面列里净利率进入前列（与波动率、ATR 等技术列同量级被分裂使用），说明合并模型的增量主要来自盈利能力而非经典价值因子——但这仍是树模型在弱信号上的分配，不应过度解读为某种单因子效应。</p>
+<h3 id="43-切面基本面的帮助集中在非科技组">4.3 切面：基本面的帮助集中在非科技组</h3>
+<p>测试期 pooled Spearman（预测 vs 实际超额；「基本面缺失」组为特征全缺行，fund 的读数是缺失路由伪影，不解读）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>切分</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">tech</th>
+<th style="text-align: right;">fund</th>
+<th style="text-align: right;">both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>盈利（最近年报 NI&gt;0）</td>
+<td style="text-align: right;">8,594</td>
+<td style="text-align: right;">+0.0097</td>
+<td style="text-align: right;">+0.0008</td>
+<td style="text-align: right;">+0.0245</td>
+</tr>
+<tr>
+<td>亏损（最近年报 NI≤0）</td>
+<td style="text-align: right;">394</td>
+<td style="text-align: right;">+0.0831</td>
+<td style="text-align: right;">+0.0569</td>
+<td style="text-align: right;">+0.1154</td>
+</tr>
+<tr>
+<td>市值-小</td>
+<td style="text-align: right;">2,976</td>
+<td style="text-align: right;">+0.0279</td>
+<td style="text-align: right;">−0.0157</td>
+<td style="text-align: right;">+0.0226</td>
+</tr>
+<tr>
+<td>市值-中</td>
+<td style="text-align: right;">2,912</td>
+<td style="text-align: right;">+0.0115</td>
+<td style="text-align: right;">+0.0204</td>
+<td style="text-align: right;">+0.0388</td>
+</tr>
+<tr>
+<td>市值-大</td>
+<td style="text-align: right;">2,950</td>
+<td style="text-align: right;">+0.0151</td>
+<td style="text-align: right;">+0.0266</td>
+<td style="text-align: right;">+0.0412</td>
+</tr>
+<tr>
+<td>EY&gt;5%</td>
+<td style="text-align: right;">2,315</td>
+<td style="text-align: right;">+0.0361</td>
+<td style="text-align: right;">+0.0017</td>
+<td style="text-align: right;">+0.0394</td>
+</tr>
+<tr>
+<td>行业[公用/通信]</td>
+<td style="text-align: right;">523</td>
+<td style="text-align: right;">+0.0273</td>
+<td style="text-align: right;">+0.0115</td>
+<td style="text-align: right;">+0.0075</td>
+</tr>
+<tr>
+<td>行业[制造其他]</td>
+<td style="text-align: right;">1,251</td>
+<td style="text-align: right;">+0.0136</td>
+<td style="text-align: right;">+0.0381</td>
+<td style="text-align: right;">+0.0084</td>
+</tr>
+<tr>
+<td>行业[化工/医药]</td>
+<td style="text-align: right;">891</td>
+<td style="text-align: right;">−0.0062</td>
+<td style="text-align: right;">+0.0373</td>
+<td style="text-align: right;">+0.0166</td>
+</tr>
+<tr>
+<td>行业[科技/IT服务]</td>
+<td style="text-align: right;">4,065</td>
+<td style="text-align: right;">+0.0205</td>
+<td style="text-align: right;">−0.0033</td>
+<td style="text-align: right;">+0.0331</td>
+</tr>
+<tr>
+<td>行业[金融/保险/地产]</td>
+<td style="text-align: right;">1,246</td>
+<td style="text-align: right;">+0.0352</td>
+<td style="text-align: right;">−0.0034</td>
+<td style="text-align: right;">+0.0574</td>
+</tr>
+<tr>
+<td>行业[零售]</td>
+<td style="text-align: right;">634</td>
+<td style="text-align: right;">+0.0472</td>
+<td style="text-align: right;">+0.0609</td>
+<td style="text-align: right;">+0.0915</td>
+</tr>
+<tr>
+<td>行业[食品/烟草/纺织]</td>
+<td style="text-align: right;">243</td>
+<td style="text-align: right;">−0.1262</td>
+<td style="text-align: right;">−0.0413</td>
+<td style="text-align: right;">+0.0035</td>
+</tr>
+</tbody>
+</table></div>
+<p>可读出的结构：纯基本面只在制造、化工/医药、零售等非科技组有正读数（+0.04~+0.06），在科技与金融组为负——这些组恰好是 2025–2026 测试期由动量与预期主导的组，财报滞后信息帮不上忙。合并模型在金融组（+0.0574 vs tech +0.0352）与零售组（+0.0915 vs +0.0472）增量最大，在公用/通信、制造组反而弱于纯技术。样本量小的组（亏损组、食品组、EY&lt;−5% 组）读数只作方向参考。</p>
+<h2 id="5-讨论">5. 讨论</h2>
+<p><strong>为什么纯基本面在 5 日上失效。</strong> 三个叠加原因：其一，定价周期错配——价值/盈利溢价的形成以季度财报事件与年度再评级为节拍，5 个交易日的截面排序中绝大部分方差由资金面与风险偏好驱动；其二，本文流量取年度值带来额外滞后（信号日看到的利润是上一个财年的），真实季度 TTM 或事件驱动（财报披露日附近）的基本面信号可能强于此，但那已是另一个问题设定；其三，测试期（2025–2026）是单边牛市，快照池被大市值科技股权重主导，基本面排序在该组上恰好最弱（§4.3）。</p>
+<p><strong>为什么合并仍有弱增量。</strong> 净利率、杠杆、规模等低频变量为树模型提供了与动量/波动正交的粗分区（哪些股票是「有真实盈利打底的深跌」vs「纯情绪拉升」），在全截面排序（RankIC）上可测，在 Top10 尾部则被噪声淹没。这与基本面在资产定价文献中的定位一致：慢变量做排序的边际信息，不做短窗择时。</p>
+<p><strong>与 pooled 发现的关系。</strong> 美股-only 的 tech（+0.0077）显著弱于主论文 pooled tech 的美股段（+0.0205）。跨市场共享的技术特征（波动、回撤、量比）在其他市场学到的排序规律对美股有迁移——至少在本样本上，数据量与多样性的收益超过了基本面列的收益。若基本面路线值得继续，正确实验是 pooled(both) vs pooled(tech)，而不是继续在美股-only 上打磨。</p>
+<h2 id="6-局限">6. 局限</h2>
+<ul>
+<li><strong>流量指标用年度 10-K 值而非季度 TTM</strong>：滞后至财年结束数月，低估了基本面的新鲜信息效应；季度口拼 TTM 需处理累计期口径，本文未做；</li>
+<li><strong>行业代理非 Investing 分类、且 SIC 为当前值</strong>：分组变量有轻微后视，仅用于测试期切面、未进入模型；Investing 通道 403 的记录见 §1；</li>
+<li><strong>继承幸存者偏差</strong>：底层 503 只美股代码表为当前口径，退市股缺失与主论文相同，三设定受影响方向一致；</li>
+<li><strong>单一测试体制</strong>：2025–2026 美股牛市，结论对熊市区间外推需谨慎；</li>
+<li><strong>Top10 尾部噪声</strong>：92 期 × 10 只，个股进出可致 &gt;10pp 波动，本文以 RankIC 为主判据；</li>
+<li><strong>概念口径异质性</strong>：银行/保险的杠杆与权益口径与一般企业不同，跨行业混排的原始比率噪声较大，截面秩已部分缓解；</li>
+<li><strong>未做显著性检验的完整推断</strong>：ICIR 与正比例为描述统计，both vs tech 的差值在 92 期上约为边际显著量级，应读作「弱证据」而非定论。</li>
+</ul>
+<h2 id="7-可复现性">7. 可复现性</h2>
+<div class="hl"><pre><span></span><code><span class="c1"># 1) 拉取 SEC companyfacts 到 outputs/fund_cache/（~1GB，gitignore 不入库；236 只约 9 分钟）并构建 PIT 基本面与合并快照</span>
+python3<span class="w"> </span>eval/us_fundamental.py<span class="w"> </span>--limit<span class="w"> </span><span class="m">8</span><span class="w">     </span><span class="c1"># pilot：只验前 8 只的 PIT 连接与覆盖率</span>
+<span class="c1"># 2) 全量实验（缓存命中后约 2–3 分钟）：tech / fund / both 三模型 + 切分报告</span>
+python3<span class="w"> </span>eval/us_fundamental.py<span class="w">               </span><span class="c1"># 报告 -&gt; reports/us_fundamental.md，快照 -&gt; outputs/snapshots_us_fund.csv</span>
+</code></pre></div>
+
+<p>SEC EDGAR 免费但要求声明型 <code>User-Agent</code> 与 ≤10 req/s，脚本已内置限速与缓存、失败显式打印。行情库 <code>data/market.db</code> 只读打开；合并快照与原始报告见 <code>reports/us_fundamental.md</code>，逐行基本面在 <code>outputs/snapshots_us_fund.csv</code>（gitignore）。模型种子与参数同主论文基线，确定性重跑结果一致（已验证两轮运行数字一致）。</p>
+<h2 id="8-结论与后续">8. 结论与后续</h2>
+<p><strong>在 5 日周期与现有 PIT 口径下，纯基本面不能改善美股截面预测；与技术面合并有弱增量（RankIC +0.0077→+0.0202），但同一量级的改善已可被多市场 pooled 训练获得。</strong> 若继续该路线，优先级应是：(1) pooled(both) vs pooled(tech) 同口径对照；(2) horizon 拉长到 20 日复验基本面（与慢变量的定价周期匹配）；(3) 季度 TTM / 财报披露事件窗的基本面新鲜度实验。三者均未在归档后的本实验范围内展开——主项目转向 sm704 的决定不变，本文作为主论文 §8 的一个已关闭问题的记录。</p>
+<h2 id="参考文献背景">参考文献（背景）</h2>
+<ol>
+<li>主论文：<code>paper/sm703_paper.md</code>（sm703 项目归档版，§7.2 美股基线数字，§8 v2 方向）。</li>
+<li>Gu, S., Kelly, B., Xiu, D. (2020). Empirical Asset Pricing via Machine Learning. <em>Review of Financial Studies</em>. —— 基本面变量在截面预测中的标准定位与量级参照。</li>
+<li>SEC EDGAR Financial Statements Data Sets / companyfacts API（<code>data.sec.gov/api/xbrl/companyfacts</code>）：事实带 <code>end</code>/<code>filed</code>，本文 PIT 对齐的依据。</li>
+</ol>
+<hr>
+<h2 id="附录-asec-概念映射us-gaap-优先dei-兜底">附录 A：SEC 概念映射（us-gaap 优先，dei 兜底）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>特征</th>
+<th>概念（按尝试顺序）</th>
+<th>取法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>净利润 NI</td>
+<td><code>NetIncomeLoss</code> → <code>NetIncomeLossAvailableToCommonStockholdersBasic</code></td>
+<td>10-K 年度值</td>
+</tr>
+<tr>
+<td>营收 Rev</td>
+<td><code>Revenues</code> → <code>RevenueFromContractWithCustomerExcludingAssessedTax</code> → <code>SalesRevenueNet</code></td>
+<td>10-K 年度值</td>
+</tr>
+<tr>
+<td>经营现金流 CFO</td>
+<td><code>NetCashProvidedByUsedInOperatingActivities</code></td>
+<td>10-K 年度值</td>
+</tr>
+<tr>
+<td>权益 Eq</td>
+<td><code>StockholdersEquity</code> → <code>StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest</code></td>
+<td>报告期最晚一期</td>
+</tr>
+<tr>
+<td>资产 Assets</td>
+<td><code>Assets</code></td>
+<td>报告期最晚一期</td>
+</tr>
+<tr>
+<td>负债 Liab</td>
+<td><code>Liabilities</code></td>
+<td>报告期最晚一期</td>
+</tr>
+<tr>
+<td>股本 Shares</td>
+<td><code>CommonStockSharesOutstanding</code>（us-gaap）/ <code>EntityCommonStockSharesOutstanding</code>（dei）</td>
+<td>申报最晚者</td>
+</tr>
+</tbody>
+</table></div>
+<p>派生：ey=NI/市值、bm=Eq/市值、roe=NI/Eq、roa=NI/资产、net_margin=NI/Rev、rev_growth=Rev/Rev_prev−1、CFOy=CFO/市值、leverage=Liab/资产；市值 = 原始收盘价 × PIT 股本（取不到原始价或股本则市值及其比率为缺失）。</p>
+<h2 id="附录-b切分口径备忘">附录 B：切分口径备忘</h2>
+<ul>
+<li>行业代理由 SEC submissions 的 SIC 两位码映射（28→化工/医药，35/36/73→科技/IT服务，60–69→金融/保险/地产等），覆盖 235/236 只；仅作分组；</li>
+<li>原计划的英为财经（Investing.com）筛选器在 2026-12-12 实测三通道 403（Cloudflare），未取得数据，本文不使用任何 Investing 分类结果；</li>
+<li>盈利/亏损组按最近年报 NI 符号（<code>ni_pos</code>），市值三分位按信号日截面内市值秩，EY 分组按 PIT ey 原始值。</li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm703" target="_blank" rel="noopener noreferrer">sm703</a>，原始文件 <code>paper/us_fundamental_paper.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm703/blob/master/paper/us_fundamental_paper.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm703-paper/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm703 · 五市场 5 日信号论文</span></a>
+        <a class="pn-link pn-next" href="/docs/sm703-model-card/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm703 · Model Card</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

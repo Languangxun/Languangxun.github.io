@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-quant · 量化交易知识 · 獨白文档终端</title>
+<meta name="description" content="趋势、量能、动能、反转、波动率、筹码类">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-quant-quant-knowledge/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-quant · 量化交易知识">
+<meta property="og:description" content="趋势、量能、动能、反转、波动率、筹码类">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-quant-quant-knowledge/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SQU · 知识库</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-11-14</span> · <span class="mono">14 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">28</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#技术指标分类" data-toc="技术指标分类"><span class="toc-n mono">01</span><span class="toc-t">技术指标分类</span></a></li><li class="toc-l3"><a href="#1-趋势指标判断大方向核心指标优先使用" data-toc="1-趋势指标判断大方向核心指标优先使用"><span class="toc-n mono">·</span><span class="toc-t">1. 趋势指标（判断大方向，核心指标，优先使用）</span></a></li><li class="toc-l3"><a href="#2-量能指标资金维度价量配合是基础" data-toc="2-量能指标资金维度价量配合是基础"><span class="toc-n mono">·</span><span class="toc-t">2. 量能指标（资金维度，价量配合是基础）</span></a></li><li class="toc-l3"><a href="#3-动能动量指标衡量上涨下跌的推进力度跟踪涨跌速度" data-toc="3-动能动量指标衡量上涨下跌的推进力度跟踪涨跌速度"><span class="toc-n mono">·</span><span class="toc-t">3. 动能/动量指标（衡量上涨下跌的推进力度，跟踪涨跌速度）</span></a></li><li class="toc-l3"><a href="#4-反转拐点指标预判行情转折适合低吸逃顶不能单独用来抄底" data-toc="4-反转拐点指标预判行情转折适合低吸逃顶不能单独用来抄底"><span class="toc-n mono">·</span><span class="toc-t">4. 反转/拐点指标（预判行情转折，适合低吸、逃顶；不能单独用来抄底）</span></a></li><li class="toc-l3"><a href="#5-波动率指标辅助评估风险控制仓位" data-toc="5-波动率指标辅助评估风险控制仓位"><span class="toc-n mono">·</span><span class="toc-t">5. 波动率指标（辅助评估风险，控制仓位）</span></a></li><li class="toc-l3"><a href="#6-筹码类指标筹码峰偏持仓结构抱团融资盘逻辑配套" data-toc="6-筹码类指标筹码峰偏持仓结构抱团融资盘逻辑配套"><span class="toc-n mono">·</span><span class="toc-t">6. 筹码类指标（筹码峰，偏持仓结构，抱团/融资盘逻辑配套）</span></a></li><li class="toc-l2"><a href="#boll策略" data-toc="boll策略"><span class="toc-n mono">02</span><span class="toc-t">BOLL策略</span></a></li><li class="toc-l3"><a href="#boll布林带标准公式" data-toc="boll布林带标准公式"><span class="toc-n mono">·</span><span class="toc-t">BOLL（布林带）标准公式</span></a></li><li class="toc-l3"><a href="#boll-布林带策略核心特点" data-toc="boll-布林带策略核心特点"><span class="toc-n mono">·</span><span class="toc-t">BOLL 布林带策略核心特点</span></a></li><li class="toc-l3"><a href="#boll-策略适用范围" data-toc="boll-策略适用范围"><span class="toc-n mono">·</span><span class="toc-t">BOLL 策略适用范围</span></a></li><li class="toc-l3"><a href="#两种主流-boll-策略范式" data-toc="两种主流-boll-策略范式"><span class="toc-n mono">·</span><span class="toc-t">两种主流 BOLL 策略范式</span></a></li><li class="toc-l3"><a href="#量化策略的搭配建议" data-toc="量化策略的搭配建议"><span class="toc-n mono">·</span><span class="toc-t">量化策略的搭配建议</span></a></li><li class="toc-l2"><a href="#macd指标" data-toc="macd指标"><span class="toc-n mono">03</span><span class="toc-t">MACD指标</span></a></li><li class="toc-l3"><a href="#计算公式" data-toc="计算公式"><span class="toc-n mono">·</span><span class="toc-t">计算公式</span></a></li><li class="toc-l3"><a href="#核心研判要素" data-toc="核心研判要素"><span class="toc-n mono">·</span><span class="toc-t">核心研判要素</span></a></li><li class="toc-l3"><a href="#2-金叉死叉" data-toc="2-金叉死叉"><span class="toc-n mono">·</span><span class="toc-t">2. 金叉、死叉</span></a></li><li class="toc-l3"><a href="#macd-特点适用场景" data-toc="macd-特点适用场景"><span class="toc-n mono">·</span><span class="toc-t">MACD 特点、适用场景</span></a></li><li class="toc-l2"><a href="#dmi动量指标" data-toc="dmi动量指标"><span class="toc-n mono">04</span><span class="toc-t">DMI动量指标</span></a></li><li class="toc-l3"><a href="#dm-趋向变动值dm-dm" data-toc="dm-趋向变动值dm-dm"><span class="toc-n mono">·</span><span class="toc-t">DM 趋向变动值（+DM、-DM）</span></a></li><li class="toc-l3"><a href="#di-di-方向线最核心的多空方向" data-toc="di-di-方向线最核心的多空方向"><span class="toc-n mono">·</span><span class="toc-t">+DI、-DI 方向线（最核心的多空方向）</span></a></li><li class="toc-l3"><a href="#dx-趋向指数" data-toc="dx-趋向指数"><span class="toc-n mono">·</span><span class="toc-t">DX 趋向指数</span></a></li><li class="toc-l3"><a href="#adx-平均趋向指数你前面重点用的" data-toc="adx-平均趋向指数你前面重点用的"><span class="toc-n mono">·</span><span class="toc-t">ADX 平均趋向指数（你前面重点用的）</span></a></li><li class="toc-l3"><a href="#adxr-平均趋向评估指数" data-toc="adxr-平均趋向评估指数"><span class="toc-n mono">·</span><span class="toc-t">ADXR 平均趋向评估指数</span></a></li><li class="toc-l3"><a href="#整套-dmi-实战规则" data-toc="整套-dmi-实战规则"><span class="toc-n mono">·</span><span class="toc-t">整套 DMI 实战规则</span></a></li><li class="toc-l2"><a href="#dmi-优缺点回测重点" data-toc="dmi-优缺点回测重点"><span class="toc-n mono">05</span><span class="toc-t">DMI 优缺点（回测重点）</span></a></li><li class="toc-l3"><a href="#指标体系搭配建议" data-toc="指标体系搭配建议"><span class="toc-n mono">·</span><span class="toc-t">指标体系搭配建议</span></a></li><li class="toc-l2"><a href="#rsi相对强弱指标指标" data-toc="rsi相对强弱指标指标"><span class="toc-n mono">06</span><span class="toc-t">RSI（相对强弱指标）指标</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SQU</span><span class="slash">/</span><span class="zh">KNOWLEDGE · 知识库</span>
+        </div>
+        <h1 class="doc-title">stock-quant · 量化交易知识</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-folder"></use></svg><span class="mono">SQU</span><span class="meta-zh">stock-quant</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-11-14</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">14</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">16.1</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">06</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">28</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#技术指标分类" data-toc="技术指标分类"><span class="toc-n mono">01</span><span class="toc-t">技术指标分类</span></a></li><li class="toc-l3"><a href="#1-趋势指标判断大方向核心指标优先使用" data-toc="1-趋势指标判断大方向核心指标优先使用"><span class="toc-n mono">·</span><span class="toc-t">1. 趋势指标（判断大方向，核心指标，优先使用）</span></a></li><li class="toc-l3"><a href="#2-量能指标资金维度价量配合是基础" data-toc="2-量能指标资金维度价量配合是基础"><span class="toc-n mono">·</span><span class="toc-t">2. 量能指标（资金维度，价量配合是基础）</span></a></li><li class="toc-l3"><a href="#3-动能动量指标衡量上涨下跌的推进力度跟踪涨跌速度" data-toc="3-动能动量指标衡量上涨下跌的推进力度跟踪涨跌速度"><span class="toc-n mono">·</span><span class="toc-t">3. 动能/动量指标（衡量上涨下跌的推进力度，跟踪涨跌速度）</span></a></li><li class="toc-l3"><a href="#4-反转拐点指标预判行情转折适合低吸逃顶不能单独用来抄底" data-toc="4-反转拐点指标预判行情转折适合低吸逃顶不能单独用来抄底"><span class="toc-n mono">·</span><span class="toc-t">4. 反转/拐点指标（预判行情转折，适合低吸、逃顶；不能单独用来抄底）</span></a></li><li class="toc-l3"><a href="#5-波动率指标辅助评估风险控制仓位" data-toc="5-波动率指标辅助评估风险控制仓位"><span class="toc-n mono">·</span><span class="toc-t">5. 波动率指标（辅助评估风险，控制仓位）</span></a></li><li class="toc-l3"><a href="#6-筹码类指标筹码峰偏持仓结构抱团融资盘逻辑配套" data-toc="6-筹码类指标筹码峰偏持仓结构抱团融资盘逻辑配套"><span class="toc-n mono">·</span><span class="toc-t">6. 筹码类指标（筹码峰，偏持仓结构，抱团/融资盘逻辑配套）</span></a></li><li class="toc-l2"><a href="#boll策略" data-toc="boll策略"><span class="toc-n mono">02</span><span class="toc-t">BOLL策略</span></a></li><li class="toc-l3"><a href="#boll布林带标准公式" data-toc="boll布林带标准公式"><span class="toc-n mono">·</span><span class="toc-t">BOLL（布林带）标准公式</span></a></li><li class="toc-l3"><a href="#boll-布林带策略核心特点" data-toc="boll-布林带策略核心特点"><span class="toc-n mono">·</span><span class="toc-t">BOLL 布林带策略核心特点</span></a></li><li class="toc-l3"><a href="#boll-策略适用范围" data-toc="boll-策略适用范围"><span class="toc-n mono">·</span><span class="toc-t">BOLL 策略适用范围</span></a></li><li class="toc-l3"><a href="#两种主流-boll-策略范式" data-toc="两种主流-boll-策略范式"><span class="toc-n mono">·</span><span class="toc-t">两种主流 BOLL 策略范式</span></a></li><li class="toc-l3"><a href="#量化策略的搭配建议" data-toc="量化策略的搭配建议"><span class="toc-n mono">·</span><span class="toc-t">量化策略的搭配建议</span></a></li><li class="toc-l2"><a href="#macd指标" data-toc="macd指标"><span class="toc-n mono">03</span><span class="toc-t">MACD指标</span></a></li><li class="toc-l3"><a href="#计算公式" data-toc="计算公式"><span class="toc-n mono">·</span><span class="toc-t">计算公式</span></a></li><li class="toc-l3"><a href="#核心研判要素" data-toc="核心研判要素"><span class="toc-n mono">·</span><span class="toc-t">核心研判要素</span></a></li><li class="toc-l3"><a href="#2-金叉死叉" data-toc="2-金叉死叉"><span class="toc-n mono">·</span><span class="toc-t">2. 金叉、死叉</span></a></li><li class="toc-l3"><a href="#macd-特点适用场景" data-toc="macd-特点适用场景"><span class="toc-n mono">·</span><span class="toc-t">MACD 特点、适用场景</span></a></li><li class="toc-l2"><a href="#dmi动量指标" data-toc="dmi动量指标"><span class="toc-n mono">04</span><span class="toc-t">DMI动量指标</span></a></li><li class="toc-l3"><a href="#dm-趋向变动值dm-dm" data-toc="dm-趋向变动值dm-dm"><span class="toc-n mono">·</span><span class="toc-t">DM 趋向变动值（+DM、-DM）</span></a></li><li class="toc-l3"><a href="#di-di-方向线最核心的多空方向" data-toc="di-di-方向线最核心的多空方向"><span class="toc-n mono">·</span><span class="toc-t">+DI、-DI 方向线（最核心的多空方向）</span></a></li><li class="toc-l3"><a href="#dx-趋向指数" data-toc="dx-趋向指数"><span class="toc-n mono">·</span><span class="toc-t">DX 趋向指数</span></a></li><li class="toc-l3"><a href="#adx-平均趋向指数你前面重点用的" data-toc="adx-平均趋向指数你前面重点用的"><span class="toc-n mono">·</span><span class="toc-t">ADX 平均趋向指数（你前面重点用的）</span></a></li><li class="toc-l3"><a href="#adxr-平均趋向评估指数" data-toc="adxr-平均趋向评估指数"><span class="toc-n mono">·</span><span class="toc-t">ADXR 平均趋向评估指数</span></a></li><li class="toc-l3"><a href="#整套-dmi-实战规则" data-toc="整套-dmi-实战规则"><span class="toc-n mono">·</span><span class="toc-t">整套 DMI 实战规则</span></a></li><li class="toc-l2"><a href="#dmi-优缺点回测重点" data-toc="dmi-优缺点回测重点"><span class="toc-n mono">05</span><span class="toc-t">DMI 优缺点（回测重点）</span></a></li><li class="toc-l3"><a href="#指标体系搭配建议" data-toc="指标体系搭配建议"><span class="toc-n mono">·</span><span class="toc-t">指标体系搭配建议</span></a></li><li class="toc-l2"><a href="#rsi相对强弱指标指标" data-toc="rsi相对强弱指标指标"><span class="toc-n mono">06</span><span class="toc-t">RSI（相对强弱指标）指标</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <h2 id="技术指标分类">技术指标分类</h2>
+<p>趋势、量能、动能、反转、波动率、筹码类</p>
+<h3 id="1-趋势指标判断大方向核心指标优先使用">1. 趋势指标（判断大方向，核心指标，优先使用）</h3>
+<p>用途：识别趋势向上/向下/横盘；过滤震荡杂波，判断多空大方向。
+- MA 简单移动平均线：价格站上均线=趋势偏多；跌破=偏弱；多头排列MA5&gt;MA20&gt;MA60：趋势向好；空头排列反之。
+- ADX 平均趋向指数：不判断涨跌方向，只看趋势有没有力度。ADX＞25：存在明确趋势；ADX＜20：市场震荡，趋势弱，减少趋势开仓。配套+DI、-DI判断多空方向；+DI在-DI上方=多头趋势。
+- SAR 抛物线指标（停损指标）：拐点止损指标，SAR在K线下方：多头；SAR在K线上方：空头。趋势行情好用，震荡市频繁假信号；适合做移动止损。
+- EMA 指数移动平均线：加权均线，反应比MA更快。常用EMA12、EMA26（MACD内置）。
+- MACD 指数平滑异同移动平均线（归类：趋势+动能双属性）：DIF上穿DEA金叉：多头信号；下穿死叉空头；红柱放大=多头动能增强；绿柱放大=空头增强；趋势行情可靠性高。</p>
+<h3 id="2-量能指标资金维度价量配合是基础">2. 量能指标（资金维度，价量配合是基础）</h3>
+<p>验证价格涨跌是否有成交量支撑。价格可以造假，成交量很难长期造假。
+- VOL 成交量，对比基准：20日均量。上涨放量：趋势可信；上涨缩量，容易回落；下跌放量：抛压重；下跌缩量，抛压衰竭。
+- AMOUNT 成交额。比VOL更适合高价股/ETF。
+- OBV 能量潮：中线计算周期3个月。OBV创新高、股价同步新高：量价共振，趋势健康；股价创新高，OBV不创新高：顶背离，警惕回落。
+- VR 成交量变异率，衡量上涨量能和下跌量能比值，判断市场冷热。VR＞400：过热，超买；VR＜40：极度低迷，超卖。</p>
+<h3 id="3-动能动量指标衡量上涨下跌的推进力度跟踪涨跌速度">3. 动能/动量指标（衡量上涨下跌的推进力度，跟踪涨跌速度）</h3>
+<p>看多头/空头力量强弱；判断行情是加速还是衰竭；多用于辅助确认趋势。
+- RSI 相对强弱指数（6,12,24）。RSI＞70：超买；RSI＜30：超卖。趋势行情，可以长期停留在70上方，超买不代表马上反转；震荡市场效果最好。
+- MFI 资金流量指标：类似RSI，但结合成交量，叫资金RSI；MFI&gt;80超买，MFI&lt;20超卖。
+- ROC 变动率指标。 当前价格相对于N日前价格变化百分比，衡量价格变动加速度。ROC上穿0轴：多头动能启动；下穿0轴空头；ROC顶/底背离，动能衰竭。
+- CCI 顺势指标（常用参数14）：衡量价格偏离均值的程度。CCI＞+100：强势区间；CCI＜-100：超卖区间；既能趋势跟踪，又能识别背离；适合波段。</p>
+<h3 id="4-反转拐点指标预判行情转折适合低吸逃顶不能单独用来抄底">4. 反转/拐点指标（预判行情转折，适合低吸、逃顶；不能单独用来抄底）</h3>
+<p>寻找趋势可能结束、发生反转的信号；最大风险：提前抄底，下跌中继假反转，必须配合趋势、量能一起验证。
+- BOLL 布林带（布林通道）：价格触碰上轨：短期超买，有回调压力；触碰下轨：短期超卖，反弹机会。 通道收口：波动收敛，即将选择方向；通道张口：趋势加速。
+- KDJ 随机指标（9,3,3）：K、D＞80超买；K、D＜20超卖；K上穿D金叉，下穿死叉。更适合震荡行情。
+- WR 威廉指标：WR＞80，超卖；WR＜20超买。极度灵敏，噪声非常多，只做辅助。
+- DMI里面的ADXR：ADXR拐头，预示原有趋势即将衰减，可能迎来反转。</p>
+<h3 id="5-波动率指标辅助评估风险控制仓位">5. 波动率指标（辅助评估风险，控制仓位）</h3>
+<ul>
+<li>ATR 平均真实波幅：衡量标的真实波动幅度，非常适合动态止损。个股波动大，ATR数值高，可以放宽止损；宽基ETFATR小，止损收紧。可以把ATR引入，替代固定%止损。</li>
+</ul>
+<h3 id="6-筹码类指标筹码峰偏持仓结构抱团融资盘逻辑配套">6. 筹码类指标（筹码峰，偏持仓结构，抱团/融资盘逻辑配套）</h3>
+<ul>
+<li>筹码分布（CYQ）：不同价位的持仓筹码数量。低位单峰，底部筹码稳定；高位单峰，抱团集中，抛压风险大。双峰：存在大量套牢盘，反弹到上峰就容易遇阻回落。</li>
+</ul>
+<h2 id="boll策略">BOLL策略</h2>
+<h3 id="boll布林带标准公式">BOLL（布林带）标准公式</h3>
+<ol>
+<li><strong>中轨 MB（Middle Band）</strong>
+(MB = SMA(C, N) = \frac{1}{N}\sum_{i=1}^{N}C_i)<blockquote>
+<p>N 周期收盘价简单均线，标准 N=20</p>
+</blockquote>
+</li>
+<li><strong>标准差 σ（总体标准差，TA-Lib、通达信默认）</strong>
+(\sigma = \sqrt{\frac{1}{N}\sum_{i=1}^{N}(C_i - MB)^2})</li>
+<li><strong>上轨 UB（Upper Band）</strong>
+(UB = MB + k \times \sigma)</li>
+<li><strong>下轨 LB（Lower Band）</strong>
+(LB = MB - k \times \sigma)<blockquote>
+<p>默认 k=2</p>
+</blockquote>
+</li>
+<li><strong>BBW 布林带宽 BandWidth</strong>（百分比）
+(BBW = \frac{UB - LB}{MB})</li>
+<li><strong>% B 位置指标</strong>（价格在通道内相对位置）
+(\%B = \frac{C - LB}{UB - LB})<blockquote>
+<p>% B=1：价格在上轨；% B=0：价格在下轨；&gt;1 突破上轨；&lt;0 跌破下轨</p>
+</blockquote>
+</li>
+</ol>
+<h3 id="boll-布林带策略核心特点">BOLL 布林带策略核心特点</h3>
+<p>布林带本质是<strong>基于波动率的通道类指标</strong>，用 20 周期均线 + 2 倍标准差构建动态通道，通道宽度随波动率自动伸缩。</p>
+<h4 id="iconcheck-优点"><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 优点</h4>
+<ol>
+<li><strong>自带波动率自适应</strong>
+震荡期带宽收窄；行情启动、波动放大，带宽自动张开（BBW 变大）。天生适配波动率变化，这也是 BBW 做突破前置信号的基础。</li>
+<li><strong>同时提供方向 + 超买超卖参考</strong>
+   - 价格在中轨之上：偏多头环境；中轨之下：偏空头环境
+   - % B 可以直接定位价格在通道中的位置，方便写量化条件</li>
+<li><strong>震荡市天然好用</strong>
+经典高抛低吸思路：下轨附近买、上轨附近卖，在长期横盘、区间震荡个股里，胜率往往不错。
+在一段下跌趋势中，价格触及布林带下轨后迅速反弹，这可能是一个短期的买入机会。</li>
+<li><strong>规则简单，参数少（默认 N=20,k=2），容易回测、不容易过度拟合</strong></li>
+</ol>
+<h4 id="iconcross-短板"><svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 短板</h4>
+<ol>
+<li><strong>趋势大行情里容易反复假信号、来回打脸</strong>
+单边持续上涨：价格一直贴着上轨运行，不断触发 “超买卖出”，结果踏空主升浪；
+单边持续下跌：价格一直压在下轨，不断抄底被套。<blockquote>
+<p>一句话：<strong>布林高抛低吸是震荡思路，天生和强趋势矛盾</strong>。</p>
+</blockquote>
+</li>
+<li><strong>滞后性</strong>
+底层是均线 + 标准差，属于滞后指标；暴涨暴跌时轨道来不及跟上。</li>
+<li><strong>窄幅盘整后的假突破很多</strong>
+BBW 极度压缩后，看起来要选择方向，但是经常是假突破，突破上轨马上回落，突破下轨马上拉回。</li>
+<li><strong>对个股基本面突发利空 / 利好无效</strong>
+一字板、突发公告跳空，K 线直接跳出轨道，指标没有预警能力。</li>
+</ol>
+<h3 id="boll-策略适用范围">BOLL 策略适用范围</h3>
+<h4 id="iconcheck-适合场景"><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 适合场景</h4>
+<ol>
+<li><strong>震荡行情（最适合）</strong>
+指数、个股长期箱体震荡，没有明确单边趋势。
+配套策略：下轨附近做多，上轨止盈，中轨作为强弱分水岭。</li>
+<li><strong>波动率收敛后做突破策略</strong>
+思路反过来：BBW 长期压缩（低波动）→带宽突然放大，等待突破，做趋势启动。<blockquote>
+<p>这个用法，<strong>不是抄底摸顶，是抓波动率爆发</strong>，适合做量化过滤。</p>
+</blockquote>
+</li>
+<li><strong>作为辅助过滤指标，而不是单一主指标</strong>
+   - 用 ADL(腾落指数)/ADR(涨跌比率) 判断大盘广度环境
+   - 用 ADX（平均趋向指数）判断当前是不是趋势行情（ADX 低 = 震荡，允许 BOLL 高抛低吸；ADX 高 = 强趋势，放弃 BOLL 反转信号）
+   - BOLL、% B、BBW 做入场 / 出场过滤</li>
+</ol>
+<h4 id="iconcross-不适合场景"><svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 不适合场景</h4>
+<ol>
+<li><strong>持续单边趋势行情（强主升、连续下跌）</strong>
+连续主升阶段，单纯用布林上轨卖出会持续踏空。</li>
+<li><strong>流动性很差、经常跳空的小票</strong>
+跳空缺口会直接击穿轨道，信号失真。</li>
+<li><strong>长期走下降通道、阴跌不止的标的</strong>
+不断碰下轨，每次下轨买入都是接飞刀。</li>
+</ol>
+<h3 id="两种主流-boll-策略范式">两种主流 BOLL 策略范式</h3>
+<ol>
+<li><strong>震荡反转型（高抛低吸）</strong>
+价格触下轨 + ADX 偏低（&lt;20，确认震荡）买入；碰到上轨卖出。
+风险：一旦走出趋势，连续亏损。</li>
+<li><strong>波动率突破型（顺势）</strong>
+BBW 处于近期低位收敛 + 收盘价站稳上轨 + 价格在中轨上方，顺势做多。
+风险：假突破多，需要大盘广度、趋势指标二次过滤。</li>
+</ol>
+<h3 id="量化策略的搭配建议">量化策略的搭配建议</h3>
+<ul>
+<li>过滤入场：虽然满足动量买入条件，但 % B 过高（已经靠近上轨），暂缓买入，避免追高在短期压力位；</li>
+<li>辅助风控：价格持续贴下轨、BBW 快速放大，提示波动率风险，配合止损。</li>
+</ul>
+<h2 id="macd指标">MACD指标</h2>
+<h3 id="计算公式">计算公式</h3>
+<p>EMA 平滑系数：(\alpha=\dfrac{2}{N+1})
+(EMA_N = EMA_{prev} \times (1-\alpha) + Close \times \alpha)
+1. <strong>DIF（快线，DIFF）</strong>
+(DIF = EMA(C,12) - EMA(C,26))</p>
+<blockquote>
+<p>12 周期快速 EMA − 26 周期慢速 EMA，代表长短均线差值、动量方向
+2. <strong>DEA（慢线、信号线，Signal）</strong>
+(DEA = EMA(DIF,9))
+对 DIF 做 9 日指数平滑，过滤噪音
+3. <strong>MACD 柱（BAR，红绿柱）</strong>
+(BAR = 2\times (DIF - DEA))</p>
+</blockquote>
+<h3 id="核心研判要素">核心研判要素</h3>
+<h4 id="1-0-轴多空分水岭">1. 0 轴（多空分水岭）</h4>
+<ul>
+<li><strong>DIF、DEA 在 0 轴上方</strong>：12EMA＞26EMA，中期多头趋势环境，金叉质量更高</li>
+<li><strong>DIF、DEA 在 0 轴下方</strong>：12EMA＜26EMA，中期空头环境，金叉大多只是反弹，容易失败</li>
+<li>穿越 0 轴：代表长短均线趋势反转，属于级别更大的信号，比普通金叉死叉级别更高</li>
+</ul>
+<h3 id="2-金叉死叉">2. 金叉、死叉</h3>
+<ul>
+<li><strong>金叉：DIF 自下向上穿过 DEA → BAR 由负转正（红柱）</strong></li>
+<li>0 轴上方金叉：多头趋势内的加仓信号，优先采信</li>
+<li>0 轴下方金叉：下跌途中反弹信号，偏左侧，风险高，适合轻仓试错</li>
+<li><strong>死叉：DIF 自上向下跌破 DEA → BAR 由正转负（绿柱）</strong></li>
+<li>0 轴上方死叉：多头趋势转弱，减仓 / 止盈信号</li>
+<li>0 轴下方死叉：空头延续，继续规避<blockquote>
+<p>震荡区间会连续反复金叉死叉，来回打脸、损耗手续费，<strong>所以 MACD 金叉死叉不能单独当主策略</strong>，需要 ADX 过滤震荡。</p>
+</blockquote>
+</li>
+</ul>
+<h4 id="3-红绿柱动能强弱比交叉更早预警">3. 红绿柱（动能强弱，比交叉更早预警）</h4>
+<ul>
+<li>红柱：DIF＞DEA，多头动能；<strong>红柱持续拉长 → 多头力量增强；红柱逐步缩短 → 上涨动能衰减，哪怕还没出现死叉，也可以提前减仓</strong></li>
+<li>绿柱：DIF＜DEA，空头动能；绿柱放大，空头发力；绿柱持续收窄，做空动能衰竭，反弹临近</li>
+<li>柱体拐点，是 MACD 最早的信号，比交叉提前</li>
+</ul>
+<h4 id="4-顶背离-底背离macd-最有价值的用法用来识别动能衰竭">4. 顶背离 &amp; 底背离（MACD 最有价值的用法，用来识别动能衰竭）</h4>
+<ul>
+<li><strong>顶背离</strong>：股价创出阶段新高，但是 DIF（或红柱峰值）没有同步新高，一波比一波低
+含义：价格创新高，但是上攻动能跟不上，多头衰竭，<strong>见顶预警信号</strong>；背离≠马上跌，需要等后续死叉 / 跌破均线确认，不要提前猜顶</li>
+<li><strong>底背离</strong>：股价创出阶段新低，但是 DIF 低点（绿柱低点）抬升，不再创新低
+含义：价格继续创新低，抛压动能衰竭，下跌接近尾声；背离只是预警，需要金叉确认，不要重仓左侧抄底<blockquote>
+<p>背离可以连续多次出现（二次、三次背离），多次背离后反转概率更高。</p>
+</blockquote>
+</li>
+</ul>
+<h3 id="macd-特点适用场景">MACD 特点、适用场景</h3>
+<p><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 优点
+1. 同时融合<strong>趋势（EMA）+ 动量（差值）</strong>，一个指标兼顾趋势方向与动能
+2. 信号层级丰富：0 轴位置、交叉、柱体、背离，可以多层过滤
+3. 可用于日线、周线；周线 MACD 级别更大，适合你之前的周 K 动量体系
+4. 和 DMI、BOLL、ADX 天然互补：ADX&gt;25 趋势行情，MACD 交叉 / 背离可靠性提升；ADX&lt;20 震荡行情，MACD 噪音巨大
+<svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 缺点
+1. <strong>滞后指标</strong>，底层是 EMA 平滑，暴涨暴跌行情信号滞后
+2. 震荡市假信号爆炸，连续金叉死叉来回止损，纯 MACD 金叉策略回测通常收益差、胜率低
+3. 没有固定超买超卖边界，不同价格标的 MACD 数值不能横向对比（PPO 百分比 MACD 可以解决这个问题）
+4. 一字板、突发消息跳空，均线被强行拉开，指标失真
+<svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 适合场景
+- 趋势行情（ADX＞25）：顺势用 0 轴上方金叉做多、顶背离 + 死叉止盈
+- 趋势末期：用背离识别动能衰竭、逃顶
+<svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 不适合场景
+- 长期窄幅震荡标的（ADX＜20）：尽量放弃 MACD 交叉信号，改用 BOLL 震荡策略</p>
+<h2 id="dmi动量指标">DMI动量指标</h2>
+<p>DMI 是一套<strong>趋势识别体系</strong>，不是单一指标，整套包含 4 个分量：<strong>+DI、-DI、DX、ADX</strong>。</p>
+<blockquote>
+<p>核心定位：区分【趋势行情 / 震荡行情】，同时给出趋势方向 + 趋势强度。
+适用：个股、指数；非常适合和 BOLL、动量策略搭配做行情模式切换。
+默认参数：周期 N=14</p>
+</blockquote>
+<h3 id="dm-趋向变动值dm-dm">DM 趋向变动值（+DM、-DM）</h3>
+<p>定义：
+- H：当日最高价
+- L：当日最低价
+- PH：前一日最高价
+- PL：前一日最低价
+1. <strong>+DM（上升趋向值）</strong>
+(+DM = H - PH)
+只有满足：(H-PH &gt; PL-L)，并且 (H&gt;PH)，才取这个值；否则 +DM = 0
+2. <strong>-DM（下降趋向值）</strong>
+(-DM = PL - L)
+只有满足：(PL-L &gt; H-PH)，并且 (L&lt;PL)，才取这个值；否则 -DM = 0</p>
+<blockquote>
+<p>当天向上突破前高，产生 + DM；向下跌破前低，产生 - DM；两者不会同时有效；高低点没有向外扩张，DM=0。
+然后对 +DM、-DM 做 <strong>Wilder 平滑（不是普通 MA！）</strong>
+(\text{+DM14} = \text{前+DM14} - \frac{\text{前+DM14}}{14} + \text{本期+DM})
+(\text{-DM14} = \text{前-DM14} - \frac{\text{前-DM14}}{14} + \text{本期-DM})
+3. <strong>TR 真实波幅（True Range）</strong>
+(TR = \max(H-L,\ |H-PC|,\ |L-PC|))
+PC = 前收盘价，同样做 Wilder 平滑得到 TR14</p>
+</blockquote>
+<h3 id="di-di-方向线最核心的多空方向">+DI、-DI 方向线（最核心的多空方向）</h3>
+<p>(+DI_{14} = \frac{+DM14}{TR14} \times 100)</p>
+<p>(-DI_{14} = \frac{-DM14}{TR14} \times 100)</p>
+<p><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 解读：</p>
+<ul>
+<li>(\boldsymbol{+DI &gt; -DI})：多头趋向占优，向上力量更强</li>
+<li>(\boldsymbol{-DI &gt; +DI})：空头趋向占优，向下力量更强</li>
+<li>+DI、-DI 数值都很低、缠绕在一起：多空没有方向，震荡</li>
+</ul>
+<blockquote>
+<p>交叉信号：
++DI 上穿 -DI → 趋向转多信号
+-DI 上穿 +DI → 趋向转空信号
+<svg class="bi bi-warn bi-warn" aria-hidden="true"><use href="/assets/img/icons.svg#i-warn"></use></svg> 震荡市里面交叉会频繁反复，假信号极多！<strong>必须搭配 ADX 过滤</strong></p>
+</blockquote>
+<h3 id="dx-趋向指数">DX 趋向指数</h3>
+<p>(DX = \frac{|+DI - (-DI)|}{+DI + (-DI)} \times 100)
+DX 范围 0～100
+DX 越大，+DI 和 - DI 差距越大，方向越明确。</p>
+<h3 id="adx-平均趋向指数你前面重点用的">ADX 平均趋向指数（你前面重点用的）</h3>
+<p>ADX = DX 的 Wilder14 期平滑</p>
+<p>(ADX_{14} = \text{前ADX} - \frac{\text{前ADX}}{14} + \text{本期DX})</p>
+<p><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> ADX 只代表<strong>趋势强度，不分涨跌方向</strong></p>
+<ul>
+<li>ADX &gt; 25：趋势行情，适合趋势策略、BOLL 突破、动量策略</li>
+<li>ADX &lt; 20：震荡行情，适合 BOLL 高抛低吸反转策略</li>
+<li>20～25：模糊区，尽量降低仓位或者不做 DMI 信号</li>
+<li>ADX 低位慢慢抬升：趋势正在酝酿加强</li>
+<li>ADX 高位拐头向下：趋势动能衰竭，容易进入震荡或者反转</li>
+</ul>
+<h3 id="adxr-平均趋向评估指数">ADXR 平均趋向评估指数</h3>
+<p>(ADXR = \frac{ADX_{today}+ADX_{14天前}}{2})
+用途：预判 ADX 拐点，提前预警趋势衰减；回测里用得偏少。</p>
+<h3 id="整套-dmi-实战规则">整套 DMI 实战规则</h3>
+<ol>
+<li>先看 ADX：判断是不是趋势环境
+   - ADX＜20：震荡，<strong>放弃 DI 交叉信号</strong>，改用震荡策略（布林下轨低吸这类）
+   - ADX＞25：有效趋势，此时 DI 交叉可信度大幅提升</li>
+<li>ADX&gt;25 + +DI 上穿 - DI → 多头趋势入场信号</li>
+<li>ADX&gt;25 + -DI 上穿 + DI → 空头信号（用来做卖出、减仓信号）</li>
+</ol>
+<h2 id="dmi-优缺点回测重点">DMI 优缺点（回测重点）</h2>
+<p><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 优点</p>
+<ol>
+<li>天然区分【方向】和【强度】，是行情自适应过滤利器，适配 “震荡 / 趋势两套规则” 的架构</li>
+<li>Wilder平滑，相比普通均线，对跳空、单日大阳线不容易过度反应</li>
+<li>可以同时给个股、指数计算，大盘 DMI + 个股 DMI 双重过滤</li>
+</ol>
+<p><svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 缺点</p>
+<ol>
+<li>震荡市 DI 反复交叉，噪音巨大</li>
+<li>属于滞后指标，行情急速反转时信号滞后</li>
+<li>一字板、连续跳空会扭曲 TR、DM 计算，信号失真</li>
+</ol>
+<h3 id="指标体系搭配建议">指标体系搭配建议</h3>
+<ul>
+<li>ADL / ADR：<strong>大盘广度</strong>，看市场整体赚钱效应（环境过滤）</li>
+<li>DMI(+DI,-DI,ADX)：<strong>标的自身趋势状态</strong>，区分震荡 / 趋势、多空方向</li>
+<li>BOLL+BBW：波动率通道，震荡做反转、收敛后做突破<blockquote>
+<p>组合逻辑示例：
+大盘 ADR、ADL 健康（多头广度）/ 个股 ADX&gt;25（趋势行情）/ +DI &gt; -DI（个股多头趋向），叠加基础策略买入条件 → 才允许买入</p>
+</blockquote>
+</li>
+</ul>
+<h2 id="rsi相对强弱指标指标">RSI（相对强弱指标）指标</h2>
+<p>当RSI连续多日低于30，且出现背离现象，即价格创新低但RSI不再创新低，这往往是一个潜在的买入信号。</p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-quant" target="_blank" rel="noopener noreferrer">stock-quant</a>，原始文件 <code>doc/quant_knowledge.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-quant/blob/main/doc/quant_knowledge.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-quant-onestock-design/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-quant · 单持仓轮动回测设计</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-quant-strategy-design/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-quant · 策略设计文档</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

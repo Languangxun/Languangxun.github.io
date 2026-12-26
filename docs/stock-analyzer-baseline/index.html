@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-analyzer · Baseline 基线 · 獨白文档终端</title>
+<meta name="description" content="组合层 v61：完全一致（0pp 漂移）—— 组合引擎 tier_sim_phase 不设止损 - perstock 高风险 修复前：总收益中位 +63.22%（与激进完全相等…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-analyzer-baseline/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-analyzer · Baseline 基线">
+<meta property="og:description" content="组合层 v61：完全一致（0pp 漂移）—— 组合引擎 tier_sim_phase 不设止损 - perstock 高风险 修复前：总收益中位 +63.22%（与激进完全相等…">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-analyzer-baseline/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SAN · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">2 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">07</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#回测耗时基线实测" data-toc="回测耗时基线实测"><span class="toc-n mono">01</span><span class="toc-t">回测耗时基线（实测）</span></a></li><li class="toc-l2"><a href="#数字漂移与-v617-高风险档对比" data-toc="数字漂移与-v617-高风险档对比"><span class="toc-n mono">02</span><span class="toc-t">数字漂移（与 v6.1.7 高风险档对比）</span></a></li><li class="toc-l2"><a href="#p0-二轮修复2026-09-30" data-toc="p0-二轮修复2026-09-30"><span class="toc-n mono">03</span><span class="toc-t">P0 二轮修复（2026-09-30）</span></a></li><li class="toc-l2"><a href="#环境" data-toc="环境"><span class="toc-n mono">04</span><span class="toc-t">环境</span></a></li><li class="toc-l2"><a href="#优化点" data-toc="优化点"><span class="toc-n mono">05</span><span class="toc-t">优化点</span></a></li><li class="toc-l2"><a href="#验证" data-toc="验证"><span class="toc-n mono">06</span><span class="toc-t">验证</span></a></li><li class="toc-l2"><a href="#提交链" data-toc="提交链"><span class="toc-n mono">07</span><span class="toc-t">提交链</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SAN</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">stock-analyzer · Baseline 基线</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-chart"></use></svg><span class="mono">SAN</span><span class="meta-zh">stock-analyzer</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">2</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">3.4</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">07</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">07</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#回测耗时基线实测" data-toc="回测耗时基线实测"><span class="toc-n mono">01</span><span class="toc-t">回测耗时基线（实测）</span></a></li><li class="toc-l2"><a href="#数字漂移与-v617-高风险档对比" data-toc="数字漂移与-v617-高风险档对比"><span class="toc-n mono">02</span><span class="toc-t">数字漂移（与 v6.1.7 高风险档对比）</span></a></li><li class="toc-l2"><a href="#p0-二轮修复2026-09-30" data-toc="p0-二轮修复2026-09-30"><span class="toc-n mono">03</span><span class="toc-t">P0 二轮修复（2026-09-30）</span></a></li><li class="toc-l2"><a href="#环境" data-toc="环境"><span class="toc-n mono">04</span><span class="toc-t">环境</span></a></li><li class="toc-l2"><a href="#优化点" data-toc="优化点"><span class="toc-n mono">05</span><span class="toc-t">优化点</span></a></li><li class="toc-l2"><a href="#验证" data-toc="验证"><span class="toc-n mono">06</span><span class="toc-t">验证</span></a></li><li class="toc-l2"><a href="#提交链" data-toc="提交链"><span class="toc-n mono">07</span><span class="toc-t">提交链</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p><strong>历史快照</strong>：本页记录 v6.1.8 时点的高风险档（当时为「激进破甲版」+500 日 MDD 止损）与回测耗时基线；
+v6.1.9 已将该档重做为板块轮动策略并删除 MDD 止损机制，正文中的 MDD 口径描述仅作历史对照。</p>
+</blockquote>
+<h2 id="回测耗时基线实测">回测耗时基线（实测）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>v6.1.7 baseline</th>
+<th>v6.1.8 后</th>
+<th>提速</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backtest_v61.py</code>（4 口径全期）</td>
+<td><strong>127.9s</strong></td>
+<td><strong>74s</strong></td>
+<td>-42%</td>
+</tr>
+<tr>
+<td><code>stock_backtest_export.py</code>（6898 只 × 4 档）</td>
+<td><strong>260s</strong></td>
+<td><strong>203s</strong></td>
+<td>-22%</td>
+</tr>
+<tr>
+<td><code>backtest_strategy_ablation.py</code>（7181 只 × 4 档）</td>
+<td><strong>509s</strong></td>
+<td><strong>373s</strong></td>
+<td>-27%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="数字漂移与-v617-高风险档对比">数字漂移（与 v6.1.7 高风险档对比）</h2>
+<ul>
+<li><strong>组合层 v61</strong>：完全一致（0pp 漂移）—— 组合引擎 <code>tier_sim_phase</code> 不设止损</li>
+<li><strong>perstock 高风险 修复前</strong>：总收益中位 +63.22%（与激进完全相等，<strong>P0 bug</strong>——500 日 MDD 形同虚设）</li>
+<li><strong>perstock 高风险 修复后</strong>（本次提交）：总收益 +37.24%（-25.98pp），胜率 56%（+6pp），
+  盈亏比 1.48（-0.73），验证段 -2.62%（样本外仍接近 0）—— 呈现「高胜率·低赔率」真实画像</li>
+<li><strong>perstock 其他档</strong>：保守/稳健/激进<strong>完全不受影响</strong></li>
+<li><strong>消融</strong>：训练/验证漂移 1-2pp（高风险候选入选 pool + 数据微变）</li>
+</ul>
+<h2 id="p0-二轮修复2026-09-30">P0 二轮修复（2026-09-30）</h2>
+<ol>
+<li><strong>P0-12 高风险档止损参数实际未生效（v6.1.7 高风险档起即存在）</strong>：
+   - <code>tier_picks_from_ablation</code> / <code>stock_backtest_export</code> 的 高风险档直接取
+     选型候选 <code>pk.get("params")</code>，若选型选中 <code>mode='激进'</code> 候选则 高风险档
+     实际跑激进 ATR 止损（ATR2.5x），500 日 MDD 形同虚设
+   - 修复：高风险档强制 <code>RISK_PARAMS["高风险"]</code>，选型只决定 algo/信号源</li>
+<li><strong>P0-3 生产端 高风险 参考止损与回测口径差 1 根</strong>：
+   - 改 <code>_mdd_stop_dist(C[k], d+2, _ddw)</code> 与回测引擎执行日一致</li>
+<li><strong>过拟合相关 docstring 误导修复</strong>：
+   - <code>_ablation_recent</code> / <code>pick_ablation_consistent</code> 旧 docstring 误称
+     「近窗 = 验证段」，加 <svg class="bi bi-warn bi-warn" aria-hidden="true"><use href="/assets/img/icons.svg#i-warn"></use></svg> 防回归注释（v6.1.5 热修⑥ 已修实现，本轮只同步文档）</li>
+</ol>
+<h2 id="环境">环境</h2>
+<p>8 核 / 14GB 内存（Linux 5.x，Python 3.14.4），库内 ~1272 万根 / 7624 只（2026-09-29）</p>
+<h2 id="优化点">优化点</h2>
+<ol>
+<li><strong>v61 全期</strong>：父进程预热面板+特征后 fork 继承（避免每进程重复加载 1.6G 库争 IO）；
+   修复初版每进程独立加载 1.6G 库导致 175.9s 反比串行慢的退化</li>
+<li><strong>perstock</strong>：<code>map+chunksize=20</code> 批量提交；4 档共用 ATR(14) 预计算 +
+   composite 算法 4 档共用 <code>_composite_precompute</code>（ATR/pre 不依赖 rp/sigs）</li>
+<li><strong>消融</strong>：<code>map+chunksize</code> 批量提交；workers 默认 8 → 16（os.cpu_count 上限）</li>
+</ol>
+<h2 id="验证">验证</h2>
+<ul>
+<li><code>python3 -m py_compile stock_gui.py stock_predict.py backtests/*.py</code> → OK</li>
+<li><code>python3 test_settings.py</code> → GUI 冒烟通过（窗口 964×994，无 errors）</li>
+<li><code>python3 build_cli.py</code> → 重生成 <code>stock_predict.py</code> (465 KB)</li>
+<li><code>python3 backtests/v61_dashboard.py</code> → 仪表盘刷新 OK（24 MB / 27592 只 perstock）</li>
+</ul>
+<h2 id="提交链">提交链</h2>
+<ul>
+<li><code>247815a</code> v6.1.8: 高风险档按500日历史最大回撤止损 + 四口径并行回测 P1(75.6s)/年化口径 P0</li>
+<li><code>b1d9ea3</code> v6.1.8 P1: perstock + 消融多进程并行 + 跨档指标复用</li>
+<li>本次提交：v6.1.8 P0 二轮修复（高风险 止损强制 高风险 参数 + 生产端 MDD 口径对齐 + docstring 防回归）</li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-analyzer" target="_blank" rel="noopener noreferrer">stock-analyzer</a>，原始文件 <code>research/baseline/BASELINE.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-analyzer/blob/main/research/baseline/BASELINE.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-analyzer-v61-report-bull/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-analyzer · v6.1.x 回测报告（bull）</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-analyzer-legacy-research/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-analyzer · 形态相似度算法研究（legacy）</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

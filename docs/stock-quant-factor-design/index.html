@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-quant · 因子设计文档 · 獨白文档终端</title>
+<meta name="description" content="MA（简单移动平均）">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-quant-factor-design/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-quant · 因子设计文档">
+<meta property="og:description" content="MA（简单移动平均）">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-quant-factor-design/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SQU · 策略工具</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-11-14</span> · <span class="mono">10 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">29</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一因子总览" data-toc="一因子总览"><span class="toc-n mono">01</span><span class="toc-t">一、因子总览</span></a></li><li class="toc-l3"><a href="#11-因子分层" data-toc="11-因子分层"><span class="toc-n mono">·</span><span class="toc-t">1.1 因子分层</span></a></li><li class="toc-l3"><a href="#12-add_all_indicators-输出列清单37-列指标-ohlcv" data-toc="12-add_all_indicators-输出列清单37-列指标-ohlcv"><span class="toc-n mono">·</span><span class="toc-t">1.2 add_all_indicators 输出列清单（37 列指标 + OHLCV）</span></a></li><li class="toc-l2"><a href="#二技术指标因子计算与用途" data-toc="二技术指标因子计算与用途"><span class="toc-n mono">02</span><span class="toc-t">二、技术指标因子（计算与用途）</span></a></li><li class="toc-l3"><a href="#21-均线族ma-ema-趋势跟随" data-toc="21-均线族ma-ema-趋势跟随"><span class="toc-n mono">·</span><span class="toc-t">2.1 均线族（MA / EMA）— 趋势跟随</span></a></li><li class="toc-l3"><a href="#22-macd趋势动量" data-toc="22-macd趋势动量"><span class="toc-n mono">·</span><span class="toc-t">2.2 MACD（趋势动量）</span></a></li><li class="toc-l3"><a href="#23-布林带-boll波动通道-均值回归" data-toc="23-布林带-boll波动通道-均值回归"><span class="toc-n mono">·</span><span class="toc-t">2.3 布林带 BOLL（波动通道 / 均值回归）</span></a></li><li class="toc-l3"><a href="#24-rsi超买超卖-均值回归" data-toc="24-rsi超买超卖-均值回归"><span class="toc-n mono">·</span><span class="toc-t">2.4 RSI（超买超卖 / 均值回归）</span></a></li><li class="toc-l3"><a href="#25-kdj随机指标-均值回归" data-toc="25-kdj随机指标-均值回归"><span class="toc-n mono">·</span><span class="toc-t">2.5 KDJ（随机指标 / 均值回归）</span></a></li><li class="toc-l3"><a href="#26-atr真实波幅-波动尺度" data-toc="26-atr真实波幅-波动尺度"><span class="toc-n mono">·</span><span class="toc-t">2.6 ATR（真实波幅 / 波动尺度）</span></a></li><li class="toc-l3"><a href="#27-adx-dmi趋势强度与方向" data-toc="27-adx-dmi趋势强度与方向"><span class="toc-n mono">·</span><span class="toc-t">2.7 ADX / DMI（趋势强度与方向）</span></a></li><li class="toc-l3"><a href="#28-obv能量潮-量价关系" data-toc="28-obv能量潮-量价关系"><span class="toc-n mono">·</span><span class="toc-t">2.8 OBV（能量潮 / 量价关系）</span></a></li><li class="toc-l3"><a href="#29-cci顺势指标" data-toc="29-cci顺势指标"><span class="toc-n mono">·</span><span class="toc-t">2.9 CCI（顺势指标）</span></a></li><li class="toc-l3"><a href="#210-wr威廉指标" data-toc="210-wr威廉指标"><span class="toc-n mono">·</span><span class="toc-t">2.10 WR（威廉指标）</span></a></li><li class="toc-l3"><a href="#211-vol_ma5-vwap量能" data-toc="211-vol_ma5-vwap量能"><span class="toc-n mono">·</span><span class="toc-t">2.11 VOL_MA5 / VWAP（量能）</span></a></li><li class="toc-l3"><a href="#212-hv20历史波动率" data-toc="212-hv20历史波动率"><span class="toc-n mono">·</span><span class="toc-t">2.12 HV20（历史波动率）</span></a></li><li class="toc-l3"><a href="#213-mom60动量收益率" data-toc="213-mom60动量收益率"><span class="toc-n mono">·</span><span class="toc-t">2.13 MOM60（动量收益率）</span></a></li><li class="toc-l2"><a href="#三趋势状态判定classify_trend" data-toc="三趋势状态判定classify_trend"><span class="toc-n mono">03</span><span class="toc-t">三、趋势状态判定（classify_trend）</span></a></li><li class="toc-l2"><a href="#四基本面与另类因子quality_value-五维" data-toc="四基本面与另类因子quality_value-五维"><span class="toc-n mono">04</span><span class="toc-t">四、基本面与另类因子（quality_value 五维）</span></a></li><li class="toc-l3"><a href="#41-五维权重" data-toc="41-五维权重"><span class="toc-n mono">·</span><span class="toc-t">4.1 五维权重</span></a></li><li class="toc-l3"><a href="#42-估值维度价值因子" data-toc="42-估值维度价值因子"><span class="toc-n mono">·</span><span class="toc-t">4.2 估值维度（价值因子）</span></a></li><li class="toc-l3"><a href="#43-质量维度质量因子" data-toc="43-质量维度质量因子"><span class="toc-n mono">·</span><span class="toc-t">4.3 质量维度（质量因子）</span></a></li><li class="toc-l3"><a href="#44-筹码维度股东人数" data-toc="44-筹码维度股东人数"><span class="toc-n mono">·</span><span class="toc-t">4.4 筹码维度（股东人数）</span></a></li><li class="toc-l3"><a href="#45-增减持维度内部人交易" data-toc="45-增减持维度内部人交易"><span class="toc-n mono">·</span><span class="toc-t">4.5 增减持维度（内部人交易）</span></a></li><li class="toc-l3"><a href="#46-波动率维度低波异象" data-toc="46-波动率维度低波异象"><span class="toc-n mono">·</span><span class="toc-t">4.6 波动率维度（低波异象）</span></a></li><li class="toc-l3"><a href="#47-加权融合与信号生成滚动-z-score" data-toc="47-加权融合与信号生成滚动-z-score"><span class="toc-n mono">·</span><span class="toc-t">4.7 加权融合与信号生成（滚动 Z-score）</span></a></li><li class="toc-l2"><a href="#五健壮性设计" data-toc="五健壮性设计"><span class="toc-n mono">05</span><span class="toc-t">五、健壮性设计</span></a></li><li class="toc-l2"><a href="#六因子与策略对照" data-toc="六因子与策略对照"><span class="toc-n mono">06</span><span class="toc-t">六、因子与策略对照</span></a></li><li class="toc-l2"><a href="#七因子组合实践" data-toc="七因子组合实践"><span class="toc-n mono">07</span><span class="toc-t">七、因子组合实践</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SQU</span><span class="slash">/</span><span class="zh">TOOLS · 策略工具</span>
+        </div>
+        <h1 class="doc-title">stock-quant · 因子设计文档</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-folder"></use></svg><span class="mono">SQU</span><span class="meta-zh">stock-quant</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-11-14</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">10</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">14.1</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">07</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">29</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一因子总览" data-toc="一因子总览"><span class="toc-n mono">01</span><span class="toc-t">一、因子总览</span></a></li><li class="toc-l3"><a href="#11-因子分层" data-toc="11-因子分层"><span class="toc-n mono">·</span><span class="toc-t">1.1 因子分层</span></a></li><li class="toc-l3"><a href="#12-add_all_indicators-输出列清单37-列指标-ohlcv" data-toc="12-add_all_indicators-输出列清单37-列指标-ohlcv"><span class="toc-n mono">·</span><span class="toc-t">1.2 add_all_indicators 输出列清单（37 列指标 + OHLCV）</span></a></li><li class="toc-l2"><a href="#二技术指标因子计算与用途" data-toc="二技术指标因子计算与用途"><span class="toc-n mono">02</span><span class="toc-t">二、技术指标因子（计算与用途）</span></a></li><li class="toc-l3"><a href="#21-均线族ma-ema-趋势跟随" data-toc="21-均线族ma-ema-趋势跟随"><span class="toc-n mono">·</span><span class="toc-t">2.1 均线族（MA / EMA）— 趋势跟随</span></a></li><li class="toc-l3"><a href="#22-macd趋势动量" data-toc="22-macd趋势动量"><span class="toc-n mono">·</span><span class="toc-t">2.2 MACD（趋势动量）</span></a></li><li class="toc-l3"><a href="#23-布林带-boll波动通道-均值回归" data-toc="23-布林带-boll波动通道-均值回归"><span class="toc-n mono">·</span><span class="toc-t">2.3 布林带 BOLL（波动通道 / 均值回归）</span></a></li><li class="toc-l3"><a href="#24-rsi超买超卖-均值回归" data-toc="24-rsi超买超卖-均值回归"><span class="toc-n mono">·</span><span class="toc-t">2.4 RSI（超买超卖 / 均值回归）</span></a></li><li class="toc-l3"><a href="#25-kdj随机指标-均值回归" data-toc="25-kdj随机指标-均值回归"><span class="toc-n mono">·</span><span class="toc-t">2.5 KDJ（随机指标 / 均值回归）</span></a></li><li class="toc-l3"><a href="#26-atr真实波幅-波动尺度" data-toc="26-atr真实波幅-波动尺度"><span class="toc-n mono">·</span><span class="toc-t">2.6 ATR（真实波幅 / 波动尺度）</span></a></li><li class="toc-l3"><a href="#27-adx-dmi趋势强度与方向" data-toc="27-adx-dmi趋势强度与方向"><span class="toc-n mono">·</span><span class="toc-t">2.7 ADX / DMI（趋势强度与方向）</span></a></li><li class="toc-l3"><a href="#28-obv能量潮-量价关系" data-toc="28-obv能量潮-量价关系"><span class="toc-n mono">·</span><span class="toc-t">2.8 OBV（能量潮 / 量价关系）</span></a></li><li class="toc-l3"><a href="#29-cci顺势指标" data-toc="29-cci顺势指标"><span class="toc-n mono">·</span><span class="toc-t">2.9 CCI（顺势指标）</span></a></li><li class="toc-l3"><a href="#210-wr威廉指标" data-toc="210-wr威廉指标"><span class="toc-n mono">·</span><span class="toc-t">2.10 WR（威廉指标）</span></a></li><li class="toc-l3"><a href="#211-vol_ma5-vwap量能" data-toc="211-vol_ma5-vwap量能"><span class="toc-n mono">·</span><span class="toc-t">2.11 VOL_MA5 / VWAP（量能）</span></a></li><li class="toc-l3"><a href="#212-hv20历史波动率" data-toc="212-hv20历史波动率"><span class="toc-n mono">·</span><span class="toc-t">2.12 HV20（历史波动率）</span></a></li><li class="toc-l3"><a href="#213-mom60动量收益率" data-toc="213-mom60动量收益率"><span class="toc-n mono">·</span><span class="toc-t">2.13 MOM60（动量收益率）</span></a></li><li class="toc-l2"><a href="#三趋势状态判定classify_trend" data-toc="三趋势状态判定classify_trend"><span class="toc-n mono">03</span><span class="toc-t">三、趋势状态判定（classify_trend）</span></a></li><li class="toc-l2"><a href="#四基本面与另类因子quality_value-五维" data-toc="四基本面与另类因子quality_value-五维"><span class="toc-n mono">04</span><span class="toc-t">四、基本面与另类因子（quality_value 五维）</span></a></li><li class="toc-l3"><a href="#41-五维权重" data-toc="41-五维权重"><span class="toc-n mono">·</span><span class="toc-t">4.1 五维权重</span></a></li><li class="toc-l3"><a href="#42-估值维度价值因子" data-toc="42-估值维度价值因子"><span class="toc-n mono">·</span><span class="toc-t">4.2 估值维度（价值因子）</span></a></li><li class="toc-l3"><a href="#43-质量维度质量因子" data-toc="43-质量维度质量因子"><span class="toc-n mono">·</span><span class="toc-t">4.3 质量维度（质量因子）</span></a></li><li class="toc-l3"><a href="#44-筹码维度股东人数" data-toc="44-筹码维度股东人数"><span class="toc-n mono">·</span><span class="toc-t">4.4 筹码维度（股东人数）</span></a></li><li class="toc-l3"><a href="#45-增减持维度内部人交易" data-toc="45-增减持维度内部人交易"><span class="toc-n mono">·</span><span class="toc-t">4.5 增减持维度（内部人交易）</span></a></li><li class="toc-l3"><a href="#46-波动率维度低波异象" data-toc="46-波动率维度低波异象"><span class="toc-n mono">·</span><span class="toc-t">4.6 波动率维度（低波异象）</span></a></li><li class="toc-l3"><a href="#47-加权融合与信号生成滚动-z-score" data-toc="47-加权融合与信号生成滚动-z-score"><span class="toc-n mono">·</span><span class="toc-t">4.7 加权融合与信号生成（滚动 Z-score）</span></a></li><li class="toc-l2"><a href="#五健壮性设计" data-toc="五健壮性设计"><span class="toc-n mono">05</span><span class="toc-t">五、健壮性设计</span></a></li><li class="toc-l2"><a href="#六因子与策略对照" data-toc="六因子与策略对照"><span class="toc-n mono">06</span><span class="toc-t">六、因子与策略对照</span></a></li><li class="toc-l2"><a href="#七因子组合实践" data-toc="七因子组合实践"><span class="toc-n mono">07</span><span class="toc-t">七、因子组合实践</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>基于 <code>core/indicators.py</code>（技术指标）、<code>core/indicators.classify_trend</code>（趋势状态）与
+<code>strategies/quality_value_factor.py</code>（基本面/另类因子）源码分析生成。
+覆盖 <code>add_all_indicators(df)</code> 产出的全部技术指标列及质价融合策略的五维基本面因子。</p>
+</blockquote>
+<hr>
+<h2 id="一因子总览">一、因子总览</h2>
+<h3 id="11-因子分层">1.1 因子分层</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>层级</th>
+<th>来源</th>
+<th>频率</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技术指标因子</td>
+<td><code>core/indicators.add_all_indicators</code></td>
+<td>逐日</td>
+<td>技术类策略（均线/EMA/MACD/RSI/BOLL/KDJ）与指数专属策略</td>
+</tr>
+<tr>
+<td>趋势状态因子</td>
+<td><code>classify_trend</code></td>
+<td>逐日（基于 ADX/DMI/MA/斜率 综合）</td>
+<td>轮动/组合模式的风控与选股过滤</td>
+</tr>
+<tr>
+<td>基本面因子（估值/质量/筹码/增减持）</td>
+<td><code>quality_value_factor</code> 各 <code>_compute_*</code></td>
+<td>日频(估值/波动) / 低频 ffill(其余)</td>
+<td>质价融合策略（<code>quality_value</code>）</td>
+</tr>
+<tr>
+<td>另类因子（波动率低波异象）</td>
+<td><code>quality_value_factor._compute_volatility_score</code></td>
+<td>逐日</td>
+<td>质价融合策略第 5 维</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12-add_all_indicators-输出列清单37-列指标-ohlcv">1.2 <code>add_all_indicators</code> 输出列清单（37 列指标 + OHLCV）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>族</th>
+<th>列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均线 MA</td>
+<td>MA5 MA10 MA20 MA30 MA60 MA120</td>
+</tr>
+<tr>
+<td>指数均线 EMA</td>
+<td>EMA10 EMA12 EMA26 EMA30</td>
+</tr>
+<tr>
+<td>MACD</td>
+<td>MACD_DIF MACD_DEA MACD_BAR</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td>RSI14</td>
+</tr>
+<tr>
+<td>布林带 BOLL</td>
+<td>BOLL_UPPER BOLL_MIDDLE BOLL_LOWER</td>
+</tr>
+<tr>
+<td>KDJ</td>
+<td>KDJ_K KDJ_D KDJ_J</td>
+</tr>
+<tr>
+<td>SAR</td>
+<td>SAR</td>
+</tr>
+<tr>
+<td>DMI（趋势）</td>
+<td>ADX14 PLUS_DI MINUS_DI</td>
+</tr>
+<tr>
+<td>ATR</td>
+<td>ATR14</td>
+</tr>
+<tr>
+<td>量能</td>
+<td>OBV VOL_MA5 VWAP</td>
+</tr>
+<tr>
+<td>摆动</td>
+<td>CCI20 WR14</td>
+</tr>
+<tr>
+<td>波动/动量</td>
+<td>HV20 MOM60</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="二技术指标因子计算与用途">二、技术指标因子（计算与用途）</h2>
+<blockquote>
+<p>计算函数见 <code>core/indicators.py</code>；<code>add_all_indicators(df)</code> 一次性为 DataFrame 追加全部列。</p>
+</blockquote>
+<h3 id="21-均线族ma-ema-趋势跟随">2.1 均线族（MA / EMA）— 趋势跟随</h3>
+<p><strong>MA（简单移动平均）</strong></p>
+<div class="hl"><pre><span></span><code>MA_n = close.rolling(n).mean()          # n 期收盘价算术平均
+</code></pre></div>
+
+<ul>
+<li><code>MA5/10/20/30/60/120</code> 分别对应短/中/长周期市场成本。</li>
+<li>用途：</li>
+<li><code>ma_cross</code>：MA10 上穿/下穿 MA30 → 金叉买/死叉卖（参数化，可改 MA5/MA20 等）。</li>
+<li><code>volatility_timing</code>：跌破 MA20 为多头防线失守 → 卖出确认。</li>
+<li><code>classify_trend</code>：<code>MA20 &gt; MA60 &gt; MA120</code>（多头排列）/反向（空头排列）。</li>
+<li>图表主图叠加。</li>
+</ul>
+<p><strong>EMA（指数移动平均）</strong></p>
+<div class="hl"><pre><span></span><code>EMA_n: α=2/(n+1)，EMA_t = α·close_t + (1−α)·EMA_{t-1}   # ewm(span=n, adjust=False)
+</code></pre></div>
+
+<ul>
+<li>对近期价格赋予更高权重，响应快于同周期 MA。</li>
+<li>用途：</li>
+<li><code>ema_cross</code>：EMA10 上穿/下穿 EMA30 → 金叉买/死叉卖。</li>
+<li>MACD 内部即由 EMA12/EMA26 派生。</li>
+<li>图表叠加。</li>
+</ul>
+<h3 id="22-macd趋势动量">2.2 MACD（趋势动量）</h3>
+<div class="hl"><pre><span></span><code>DIF      = EMA12 − EMA26
+DEA      = EMA9(DIF)
+MACD柱   = 2 × (DIF − DEA)
+</code></pre></div>
+
+<ul>
+<li><code>macd_strategy</code>：DIF 上穿 DEA（金叉）→ 买；DIF 下穿 DEA（死叉）→ 卖。</li>
+<li>柱状图为 DIF/DEA 距离的放大，直观反映动能强弱与背离（见 <code>calc_macd_divergence</code>）。</li>
+</ul>
+<h3 id="23-布林带-boll波动通道-均值回归">2.3 布林带 BOLL（波动通道 / 均值回归）</h3>
+<div class="hl"><pre><span></span><code>MIDDLE = MA20
+UPPER  = MIDDLE + 2·std(close,20)
+LOWER  = MIDDLE − 2·std(close,20)
+</code></pre></div>
+
+<ul>
+<li><code>bollinger_strategy</code>：价格跌破下轨后回升上穿下轨 → 买；突破上轨后回落 → 卖。</li>
+<li><code>volatility_timing</code> 亦参考布林通道。</li>
+</ul>
+<h3 id="24-rsi超买超卖-均值回归">2.4 RSI（超买超卖 / 均值回归）</h3>
+<div class="hl"><pre><span></span><code>delta = close.diff()
+avg_gain = max(delta,0) 的 Wilder 平滑(α=1/14)
+avg_loss = |min(delta,0)| 的 Wilder 平滑(α=1/14)
+RS = avg_gain/avg_loss；RSI = 100 − 100/(1+RS)
+</code></pre></div>
+
+<ul>
+<li><code>rsi_strategy</code>：RSI 自超卖区(&lt;30)上穿 30 → 买；自超买区(&gt;70)下穿 70 → 卖。</li>
+</ul>
+<h3 id="25-kdj随机指标-均值回归">2.5 KDJ（随机指标 / 均值回归）</h3>
+<div class="hl"><pre><span></span><code>RSV = (close − Low9)/(High9 − Low9) × 100     # 空值填 50
+K   = RSV 的 EMA(α=1/3，即 com=2)
+D   = K 的 EMA(α=1/3)
+J   = 3K − 2D
+</code></pre></div>
+
+<ul>
+<li><code>kdj_strategy</code>：K 上穿 D（金叉）→ 买；K 下穿 D（死叉）→ 卖。</li>
+</ul>
+<h3 id="26-atr真实波幅-波动尺度">2.6 ATR（真实波幅 / 波动尺度）</h3>
+<div class="hl"><pre><span></span><code>TR = max(H−L, |H−close_t-1|, |L−close_t-1|)
+ATR14 = TR 的 ewm(span=14).mean()
+</code></pre></div>
+
+<ul>
+<li>衡量单日真实波动区间，天然价格量纲（可直接除价格归一化）。</li>
+<li>用途：</li>
+<li><code>quality_value</code> 波动率维度子因子：<code>ATR14/close</code> 越低越好（低波异象）。</li>
+<li>与 HV20 一起构成波动类辅助因子。</li>
+</ul>
+<h3 id="27-adx-dmi趋势强度与方向">2.7 ADX / DMI（趋势强度与方向）</h3>
+<div class="hl"><pre><span></span><code>+DM = up_move 且 &gt; down_move 且 &gt;0 时取 up_move，否则 0   # up_move=H.diff()
+−DM = down_move 且 &gt; up_move 且 &gt;0 时取 down_move，否则 0 # down_move=−L.diff()
+TR  = max(H−L, |H−close_t-1|, |L−close_t-1|)
+ATR = TR 的 Wilder 平滑(α=1/14)
++DI = 100·smooth(+DM)/ATR
+−DI = 100·smooth(−DM)/ATR
+DX  = 100·|+DI−(−DI)| / (+DI + −DI)
+ADX = DX 的 Wilder 平滑(α=1/14)
+</code></pre></div>
+
+<ul>
+<li><code>ADX</code> 衡量趋势<strong>强度</strong>（&gt;25 有趋势，&lt;25 盘整）；<code>+DI/−DI</code> 衡量趋势<strong>方向</strong>。</li>
+<li>用途：</li>
+<li><code>classify_trend</code>：强势需 <code>ADX≥25 且 +DI&gt;−DI</code>；弱势需 <code>ADX≥25 且 −DI&gt;+DI</code>；<code>ADX&lt;25</code> 判横盘。</li>
+<li>轮动/组合模式的风控与选股过滤（见 main.py 中 <code>classify_trend</code> 调用）。</li>
+<li>保留为后续趋势类策略的辅助因子。</li>
+</ul>
+<h3 id="28-obv能量潮-量价关系">2.8 OBV（能量潮 / 量价关系）</h3>
+<div class="hl"><pre><span></span><code>close 上涨日: OBV += volume
+close 下跌日: OBV -= volume
+close 平盘日: OBV 不变
+</code></pre></div>
+
+<ul>
+<li>累积量能方向，验证价格走势是否有量能配合（量价背离检测）。</li>
+<li>保留为后续量能辅助因子。</li>
+</ul>
+<h3 id="29-cci顺势指标">2.9 CCI（顺势指标）</h3>
+<div class="hl"><pre><span></span><code>TP  = (H+L+C)/3
+MA  = TP 的 MA20
+MD  = TP 20 日窗口的 |TP−mean| 的均值
+CCI = (TP − MA) / (0.015·MD)
+</code></pre></div>
+
+<ul>
+<li>以统计偏差衡量价格偏离典型价格的幅度，正负超 ±100 表示进入强势/弱势区。</li>
+<li>与 WR 同为摆动类超买超卖辅助因子。</li>
+</ul>
+<h3 id="210-wr威廉指标">2.10 WR（威廉指标）</h3>
+<div class="hl"><pre><span></span><code>WR14 = (High14 − close) / (High14 − Low14) × (−100)
+</code></pre></div>
+
+<ul>
+<li>类似 RSI 的超买超卖摆动指标（取值 −100~0），数值越接近 0 越超买、越接近 −100 越超卖。</li>
+</ul>
+<h3 id="211-vol_ma5-vwap量能">2.11 VOL_MA5 / VWAP（量能）</h3>
+<div class="hl"><pre><span></span><code>VOL_MA5 = volume.rolling(5).mean()
+TP       = (H+L+C)/3
+VWAP     = cumsum(TP·volume) / cumsum(volume)
+</code></pre></div>
+
+<ul>
+<li><code>VOL_MA5</code>：5 日量均线，配合成交量观察放量/缩量。</li>
+<li><code>VWAP</code>：全期成交量加权均价，衡量机构/主力资金的平均成本线。</li>
+</ul>
+<h3 id="212-hv20历史波动率">2.12 HV20（历史波动率）</h3>
+<div class="hl"><pre><span></span><code>HV20 = std(ln(close_t/close_t-1), 20) × √250     # 年化（按 250 个交易日/年）
+</code></pre></div>
+
+<ul>
+<li><code>volatility_timing</code>：<code>HV&lt;15%</code> 低位缩量后突破 → 买；<code>HV&gt;30%</code> 且跌破 MA20 → 卖。</li>
+<li><code>quality_value</code> 波动率维度子因子（HV20 越低越好）。</li>
+<li>低波动后的均值回归/突破是择时要点。</li>
+</ul>
+<h3 id="213-mom60动量收益率">2.13 MOM60（动量收益率）</h3>
+<div class="hl"><pre><span></span><code>MOM60 = close / close.shift(60) − 1
+</code></pre></div>
+
+<ul>
+<li><code>momentum_tiered</code>（指数专属）：<code>MOM60&gt;0 且 MA20&gt;MA60</code> → 买；<code>MOM60&lt;0</code> → 卖。</li>
+<li>衡量 60 日累计涨幅，捕捉"强者恒强"。</li>
+</ul>
+<hr>
+<h2 id="三趋势状态判定classify_trend">三、趋势状态判定（classify_trend）</h2>
+<blockquote>
+<p>综合多个技术因子输出三类状态：<strong>强势 / 弱势 / 横盘震荡</strong>。
+供轮动/组合模式在买入/卖出决策时过滤（例如避免在"弱势"状态买入）。</p>
+</blockquote>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>强势</td>
+<td><code>MA20&gt;MA60&gt;MA120</code> 且 <code>ADX14≥25</code> 且 <code>+DI&gt;−DI</code> 且 60 日价格斜率&gt;0 且 <code>MACD_DIF&gt;0</code></td>
+</tr>
+<tr>
+<td>弱势</td>
+<td><code>MA20&lt;MA60&lt;MA120</code> 且 <code>ADX14≥25</code> 且 <code>−DI&gt;+DI</code> 且 60 日价格斜率&lt;0 且 <code>MACD_DIF&lt;0</code></td>
+</tr>
+<tr>
+<td>横盘震荡</td>
+<td><code>ADX&lt;25</code> / 均线缠绕(<code>|MA20−MA60|/MA60&lt;3%</code>) / 归一化斜率≈0 / 60 日振幅&lt;1.3 满足任意 2 条</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="四基本面与另类因子quality_value-五维">四、基本面与另类因子（quality_value 五维）</h2>
+<blockquote>
+<p>质价融合策略（<code>quality_value</code>）将五维分位数得分加权融合为综合得分，再做滚动 Z-score 标准化出信号。</p>
+</blockquote>
+<h3 id="41-五维权重">4.1 五维权重</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align: center;">权重</th>
+<th>打分频率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>估值（价值）</td>
+<td style="text-align: center;">0.35</td>
+<td>逐日</td>
+</tr>
+<tr>
+<td>质量</td>
+<td style="text-align: center;">0.30</td>
+<td>公告日 + ffill</td>
+</tr>
+<tr>
+<td>筹码（股东人数）</td>
+<td style="text-align: center;">0.15</td>
+<td>报告期 + ffill</td>
+</tr>
+<tr>
+<td>增减持</td>
+<td style="text-align: center;">0.10</td>
+<td>公告日 + ffill</td>
+</tr>
+<tr>
+<td>波动率（低波异象）</td>
+<td style="text-align: center;">0.10</td>
+<td>逐日</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42-估值维度价值因子">4.2 估值维度（价值因子）</h3>
+<p>按标的类型选择因子及子权重：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>判别</th>
+<th>因子</th>
+<th style="text-align: center;">子权重</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>broad_index</td>
+<td>宽基指数代码/ETF</td>
+<td>pe_ttm, pb</td>
+<td style="text-align: center;">[0.55, 0.45]</td>
+</tr>
+<tr>
+<td>growth</td>
+<td>300/301/688 开头</td>
+<td>ps, pcf</td>
+<td style="text-align: center;">[0.55, 0.45]</td>
+</tr>
+<tr>
+<td>dividend</td>
+<td>默认</td>
+<td>pe_ttm, pb, ps</td>
+<td style="text-align: center;">[0.40, 0.35, 0.25]</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据源：<code>ak.stock_index_pe_lg/pb_lg</code>（指数，乐咕乐股）、<code>ak.stock_value_em</code>（个股，东方财富）、备用 <code>ak.stock_zh_valuation_baidu</code>。
+打分：对每个估值因子，取截至当日的历史序列求当前值分位数；PE/PB/PS/PCF 反向（高=差），收益率类正向。</p>
+<h3 id="43-质量维度质量因子">4.3 质量维度（质量因子）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>因子</th>
+<th>关键词</th>
+<th style="text-align: center;">子权重</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ROE</td>
+<td>净资产收益率</td>
+<td style="text-align: center;">0.30</td>
+<td>positive</td>
+</tr>
+<tr>
+<td>现金流质量</td>
+<td>经营现金净流量与净利润的比率</td>
+<td style="text-align: center;">0.25</td>
+<td>positive</td>
+</tr>
+<tr>
+<td>净利率</td>
+<td>销售净利率</td>
+<td style="text-align: center;">0.20</td>
+<td>positive</td>
+</tr>
+<tr>
+<td>资产负债率</td>
+<td>资产负债率</td>
+<td style="text-align: center;">0.15</td>
+<td>negative</td>
+</tr>
+<tr>
+<td>利润稳定性</td>
+<td>净利润增长率</td>
+<td style="text-align: center;">0.10</td>
+<td>positive</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据源：<code>ak.stock_financial_analysis_indicator</code>。按 <code>announce_date</code> 排序求分位数，再 <code>ffill</code> 到交易日；<code>announce_date</code> 缺失的记录不参与回测打分，不使用 <code>report_date</code> 代替。</p>
+<blockquote>
+<p>注意：<code>ak.stock_financial_analysis_indicator</code> 当前只返回报告期，不直接返回公告日。主数据仓库需要通过公告数据补充 <code>announce_date</code>；未补充的记录在回测中会被跳过，以避免前视偏差。</p>
+</blockquote>
+<h3 id="44-筹码维度股东人数">4.4 筹码维度（股东人数）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>因子</th>
+<th style="text-align: center;">子权重</th>
+<th>打分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>股东人数变化</td>
+<td style="text-align: center;">0.6</td>
+<td>增幅映射：−30%→0.9，0%→0.5，+30%→0.1</td>
+</tr>
+<tr>
+<td>人均持股变化</td>
+<td style="text-align: center;">0.4</td>
+<td>增幅映射：+30%→0.9，0%→0.5，−30%→0.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据源：<code>ak.stock_hold_num_cninfo</code>（近 3 年每半年报告期）。人数减少 → 筹码集中 → 利好。</p>
+<h3 id="45-增减持维度内部人交易">4.5 增减持维度（内部人交易）</h3>
+<ul>
+<li>数据源：<code>ak.stock_shareholder_change_ths</code>。</li>
+<li>每个公告日计算过去 12 个月累计净增持量，sigmoid 对数映射为 0~1 得分；增持 → 利好。</li>
+</ul>
+<h3 id="46-波动率维度低波异象">4.6 波动率维度（低波异象）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>子因子</th>
+<th style="text-align: center;">子权重</th>
+<th>打分方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HV20（20 日年化波动率）</td>
+<td style="text-align: center;">0.40</td>
+<td>分位数，越低越好</td>
+</tr>
+<tr>
+<td>250 日最大回撤</td>
+<td style="text-align: center;">0.35</td>
+<td>回撤幅度映射，越低越好</td>
+</tr>
+<tr>
+<td>ATR14/close（归一化波幅）</td>
+<td style="text-align: center;">0.25</td>
+<td>分位数，越低越好</td>
+</tr>
+</tbody>
+</table></div>
+<p>数据源：行情逐日计算。低波动、低回撤标的长期收益更稳（低波异象）。</p>
+<h3 id="47-加权融合与信号生成滚动-z-score">4.7 加权融合与信号生成（滚动 Z-score）</h3>
+<div class="hl"><pre><span></span><code>combined[i] = Σ(维度得分 × 有效维度权重) / Σ有效权重     # 缺失维度自动按比例重归一化
+combined_smooth = combined.rolling(3).mean()
+z_t = (combined_smooth,t − μ_20) / σ_20
+</code></pre></div>
+
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th style="text-align: center;">信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>z ≥ z_buy (1.0)</code></td>
+<td style="text-align: center;">买 (1)</td>
+</tr>
+<tr>
+<td><code>z ≤ z_sell (−1.0)</code></td>
+<td style="text-align: center;">卖 (-1)</td>
+</tr>
+<tr>
+<td>其余</td>
+<td style="text-align: center;">0 观望</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="五健壮性设计">五、健壮性设计</h2>
+<ol>
+<li><strong>技术指标确定性</strong>：<code>add_all_indicators</code> 纯函数、逐行计算，同输入必同输出（前端数据预热 90 天保证首段指标有效）。</li>
+<li><strong>基本面四重缓存</strong>：估值/财务/股东人数/增减持各自独立缓存，同次运行只请求一次。</li>
+<li><strong>单维度降级</strong>：任一基本面维度缺失时，其余维度独立打分并按有效维度动态重归一化。</li>
+<li><strong>宽基指数豁免</strong>：broad_index 自动跳过筹码与增减持维度（指数无对应数据）。</li>
+<li><strong>数据不足跳过</strong>：估值 &lt;60 条 / 质量 &lt;4 期 → 对应维度置空。</li>
+<li><strong>API 优雅降级</strong>：估值主源失败 → 备用源；各 API 失败 → 对应维度置空。</li>
+<li><strong>空数据安全</strong>：全部维度缺失返回全 0 信号；Z-score 标准差为 0 时取 0 并裁剪到 [−3, 3]。</li>
+</ol>
+<hr>
+<h2 id="六因子与策略对照">六、因子与策略对照</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>主要因子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ma_cross</code></td>
+<td>MA10/MA30 交叉</td>
+</tr>
+<tr>
+<td><code>sg1</code></td>
+<td>MA3/MA10 交叉（严格买入）</td>
+</tr>
+<tr>
+<td><code>sg2</code></td>
+<td>MA5/MA20 交叉（严格买入）</td>
+</tr>
+<tr>
+<td><code>sg3</code></td>
+<td>EMA5/EMA20 交叉（严格买入）</td>
+</tr>
+<tr>
+<td><code>ema_cross</code></td>
+<td>EMA10/EMA30 交叉</td>
+</tr>
+<tr>
+<td><code>macd</code></td>
+<td>DIF/DEA 金叉死叉</td>
+</tr>
+<tr>
+<td><code>rsi</code></td>
+<td>RSI14 超买超卖（30/70）</td>
+</tr>
+<tr>
+<td><code>bollinger</code></td>
+<td>上下轨穿越</td>
+</tr>
+<tr>
+<td><code>kdj</code></td>
+<td>K/D 金叉死叉 + <code>close&gt;MA60</code></td>
+</tr>
+<tr>
+<td><code>quality_value</code></td>
+<td>估值/质量/筹码/增减持/波动五维</td>
+</tr>
+<tr>
+<td><code>hold</code></td>
+<td>无（基准买入持有）</td>
+</tr>
+<tr>
+<td><code>momentum</code>（指数）</td>
+<td>MOM60 + MA20/MA60</td>
+</tr>
+<tr>
+<td><code>volatility</code>（指数）</td>
+<td>HV20 + MA20 + BOLL</td>
+</tr>
+<tr>
+<td><code>breadth</code>（指数）</td>
+<td>涨跌比 + 量比 + MA5</td>
+</tr>
+<tr>
+<td><code>composite</code></td>
+<td>上述策略加权 + 仓位水平 → 平滑 → Z-score</td>
+</tr>
+<tr>
+<td>轮动/组合模式</td>
+<td><code>classify_trend</code>（ADX/DMI/MA 等）用于选股与风控</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="七因子组合实践">七、因子组合实践</h2>
+<p><strong>ADX/DMI 动向指标</strong> ：
+<em>ADX＞25</em>：市场存在明显趋势（单边上涨 / 下跌），DI 交叉信号可信度高
+<em>ADX＜20</em>：无趋势，震荡市，DI 交叉大量假信号，DMI 基本失效
+1. 过滤其他指标信号：RSI/KDJ 金叉，但 ADX＜20，属于震荡噪音，可以降低仓位；ADX＞25，趋势行情，优先跟随趋势。
+2. 识别趋势结束：趋势运行一段时间后 ADX 见顶回落，警惕行情拐点。
+3. 不适合：横盘震荡，ADX 长期低位，DI 来回交叉，信号杂乱。</p>
+<p><em>先用 DMI‑ADX 定环境</em>：
+ADX＞25：存在趋势 → 优先 CCI 突破信号，少用 WR、KDJ 抄顶摸底；
+ADX＜20：震荡环境 → 可用 WR、KDJ、CCI 做高抛低吸，OBV 验证量能。</p>
+<p><strong>WR 威廉指标</strong>：
+和 RSI/KDJ 逻辑相似，但是 WR 反应极度灵敏，毛刺多，反复来回穿越区间。
+WR 进入‑80~‑100 超卖区后向上拐头：反弹机会
+WR 进入0~‑20 超买区后向下拐头：回落风险
+震荡市场，短线择时，只做辅助过滤，极少单独作为主信号，常<code>配合 BOLL、MACD</code> 一起用</p>
+<p><strong>OBV 能量潮</strong>
+<em>顶背离</em>：价格创新高，OBV 不创新高 → 股价在涨，但成交量资金跟不上，上涨动能不足，警惕见顶。
+<em>底背离</em>：价格创新低，OBV 不再创新低 → 股价下跌，但资金悄悄在承接，有见底可能性。
+1. 验证趋势真假：价格涨，OBV 不跟，上涨虚；价格跌，OBV 不创新低，抛压衰竭。
+2. 过滤假突破：K 线向上突破，OBV 没有同步向上突破，大概率假突破。
+3. 适合个股，对权重大盘股效果更好；对高度控盘庄股容易失真。</p>
+<p><em>入场共振</em>：
+震荡市：BOLL 下轨 + CCI＜‑100 + WR 进入‑80~‑100 超卖 + OBV 底背离，反弹胜率提升。
+趋势市：DMI +DI 上穿‑DI + ADX＞25 + CCI 上穿 + 100 + OBV 同步创新高，顺势做多。</p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-quant" target="_blank" rel="noopener noreferrer">stock-quant</a>，原始文件 <code>doc/factor_design.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-quant/blob/main/doc/factor_design.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-quant-deploy-guide/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-quant · 部署安装指导</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-quant-mode-design/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-quant · 分析模式设计</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

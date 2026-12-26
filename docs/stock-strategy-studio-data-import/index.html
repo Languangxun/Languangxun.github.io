@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>股票策略工坊 · 本地行情导入 · 獨白文档终端</title>
+<meta name="description" content="主界面顶部「导入数据」。 - 导入窗口内直接拖入文件/文件夹，或使用选择文件/文件夹、扫描导入文件夹、打开导入文件夹。 - 默认导入文件夹：data/import/。…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-strategy-studio-data-import/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="股票策略工坊 · 本地行情导入">
+<meta property="og:description" content="主界面顶部「导入数据」。 - 导入窗口内直接拖入文件/文件夹，或使用选择文件/文件夹、扫描导入文件夹、打开导入文件夹。 - 默认导入文件夹：data/import/。…">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-strategy-studio-data-import/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SSS · 策略工具</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-05</span> · <span class="mono">2 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">06</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-入口" data-toc="1-入口"><span class="toc-n mono">01</span><span class="toc-t">1. 入口</span></a></li><li class="toc-l2"><a href="#2-复权口径" data-toc="2-复权口径"><span class="toc-n mono">02</span><span class="toc-t">2. 复权口径</span></a></li><li class="toc-l2"><a href="#3-csv-格式" data-toc="3-csv-格式"><span class="toc-n mono">03</span><span class="toc-t">3. CSV 格式</span></a></li><li class="toc-l2"><a href="#4-sqlite-格式" data-toc="4-sqlite-格式"><span class="toc-n mono">04</span><span class="toc-t">4. SQLite 格式</span></a></li><li class="toc-l2"><a href="#5-本地优先规则" data-toc="5-本地优先规则"><span class="toc-n mono">05</span><span class="toc-t">5. 本地优先规则</span></a></li><li class="toc-l2"><a href="#6-常见问题" data-toc="6-常见问题"><span class="toc-n mono">06</span><span class="toc-t">6. 常见问题</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SSS</span><span class="slash">/</span><span class="zh">TOOLS · 策略工具</span>
+        </div>
+        <h1 class="doc-title">股票策略工坊 · 本地行情导入</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-sliders"></use></svg><span class="mono">SSS</span><span class="meta-zh">stock-strategy-studio</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-05</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">2</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2.7</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">06</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">06</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-入口" data-toc="1-入口"><span class="toc-n mono">01</span><span class="toc-t">1. 入口</span></a></li><li class="toc-l2"><a href="#2-复权口径" data-toc="2-复权口径"><span class="toc-n mono">02</span><span class="toc-t">2. 复权口径</span></a></li><li class="toc-l2"><a href="#3-csv-格式" data-toc="3-csv-格式"><span class="toc-n mono">03</span><span class="toc-t">3. CSV 格式</span></a></li><li class="toc-l2"><a href="#4-sqlite-格式" data-toc="4-sqlite-格式"><span class="toc-n mono">04</span><span class="toc-t">4. SQLite 格式</span></a></li><li class="toc-l2"><a href="#5-本地优先规则" data-toc="5-本地优先规则"><span class="toc-n mono">05</span><span class="toc-t">5. 本地优先规则</span></a></li><li class="toc-l2"><a href="#6-常见问题" data-toc="6-常见问题"><span class="toc-n mono">06</span><span class="toc-t">6. 常见问题</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>目标：把 CSV / SQLite 行情快速写入 <code>data/cache.db</code>，供单股与全市场回测优先读取。</p>
+</blockquote>
+<h2 id="1-入口">1. 入口</h2>
+<ul>
+<li>主界面顶部「导入数据」。</li>
+<li>导入窗口内直接拖入文件/文件夹，或使用选择文件/文件夹、扫描导入文件夹、打开导入文件夹。</li>
+<li>默认导入文件夹：<code>data/import/</code>。</li>
+<li>支持多文件、多文件夹、递归扫描。</li>
+</ul>
+<h2 id="2-复权口径">2. 复权口径</h2>
+<ul>
+<li>自动识别：文件名含 <code>qfq</code> / <code>前复权</code> → qfq，<code>hfq</code> / <code>后复权</code> → hfq，<code>raw</code> / <code>不复权</code> → raw。</li>
+<li>文件名没有标记时：CSV 默认 qfq，SQLite 默认 hfq；可在导入窗口手动指定。</li>
+<li>单股回测默认交易复权 qfq；声明 <code>adjust="hfq"</code> 的模型插件使用后复权。两种口径可以分别导入。</li>
+</ul>
+<h2 id="3-csv-格式">3. CSV 格式</h2>
+<p>必需列（中英文均可）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>含义</th>
+<th>可用列名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日期</td>
+<td>date / datetime / trade_date / 日期 / 交易日期</td>
+</tr>
+<tr>
+<td>开盘</td>
+<td>open / 开盘 / 开盘价</td>
+</tr>
+<tr>
+<td>最高</td>
+<td>high / 最高 / 最高价</td>
+</tr>
+<tr>
+<td>最低</td>
+<td>low / 最低 / 最低价</td>
+</tr>
+<tr>
+<td>收盘</td>
+<td>close / 收盘 / 收盘价</td>
+</tr>
+<tr>
+<td>股票代码</td>
+<td>symbol / code / ticker / 股票代码 / 代码（可选）</td>
+</tr>
+<tr>
+<td>成交量</td>
+<td>volume / vol / 成交量（可选）</td>
+</tr>
+<tr>
+<td>成交额</td>
+<td>amount / turnover / 成交额（可选）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>单股票文件没有代码列时，从文件名识别，例如 <code>sz000001_qfq.csv</code>、<code>600519.csv</code>。</li>
+<li>日期支持 <code>YYYY-MM-DD</code> 与 <code>YYYYMMDD</code>。</li>
+<li>编码自动尝试 UTF-8 / GB18030 / GBK。</li>
+</ul>
+<h2 id="4-sqlite-格式">4. SQLite 格式</h2>
+<p>支持以下表结构：</p>
+<ul>
+<li>本项目 <code>bars(symbol, adjust, date, open, high, low, close, volume, amount, ...)</code>。</li>
+<li>常见本地库 <code>daily_bars(code, date, open, high, low, close, vol)</code>。</li>
+<li>其他具有 <code>symbol/code</code>、<code>date</code>、<code>open/high/low/close</code> 的行情表可通过扩展识别。</li>
+</ul>
+<p>导入 SQLite 时优先使用 SQL ATTACH + INSERT 批量复制，避免把整库读入内存。
+源码：<code>core/importer.py</code>。</p>
+<h2 id="5-本地优先规则">5. 本地优先规则</h2>
+<ul>
+<li><code>DataFeed.load_stock()</code> 先查 <code>data/cache.db</code>；缓存覆盖请求区间时直接返回，不发网络请求。</li>
+<li>全市场回测只读本地数据库，不访问 AKShare。</li>
+<li>未覆盖的区间仍可按原有 AKShare 多通道补拉（单股模式）。</li>
+<li>本地股票池筛选 A 股代码：<code>sh60*</code>、<code>sh68*</code>、<code>sz00*</code>、<code>sz30*</code>、<code>bj*</code>，自动排除指数/ETF。</li>
+</ul>
+<h2 id="6-常见问题">6. 常见问题</h2>
+<ul>
+<li>导入后全市场仍为空：检查导入复权口径是否与窗口选择一致；检查最少 K 线设置。</li>
+<li>日期解析失败：确认列名和日期格式，或先用 <code>pandas.to_datetime</code> 清洗。</li>
+<li>同名数据重复导入：使用 UPSERT，以 <code>(symbol, adjust, date)</code> 为主键覆盖。</li>
+<li>导入自己的缓存库：不能选择当前正在使用的 <code>data/cache.db</code>。</li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-strategy-studio" target="_blank" rel="noopener noreferrer">stock-strategy-studio</a>，原始文件 <code>docs/DATA_IMPORT.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-strategy-studio/blob/main/docs/DATA_IMPORT.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-strategy-studio-quant-export/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">股票策略工坊 · 量化与 SSH 自动部署</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-strategy-studio-rust-backtest/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">股票策略工坊 · Rust 回测加速</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

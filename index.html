@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>獨白 · 量化研究与开源文档终端</title>
+<meta name="description" content="獨白（monologue）的文档终端：收录来自 GitHub 公开仓库的量化模型、策略工具、研究报告与投研知识库文档。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="獨白 / monologue">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="獨白 · 量化研究与开源文档终端">
+<meta property="og:description" content="来自 GitHub 公开仓库的量化模型、策略工具、研究报告与投研知识库文档。">
+<meta property="og:url" content="https://languangxun.github.io/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+<link rel="preload" href="/assets/data/site.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body class="app-page">
+<a class="skip-link" href="#view">跳到主要内容</a>
+
+<header class="site-head">
+  <form class="cmdbar" id="cmdForm" autocomplete="off" role="search" aria-label="终端命令栏">
+    <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+    <label class="sr-only" for="cmdInput">输入命令或搜索词</label>
+    <input class="cmd-input" id="cmdInput" name="cmd" type="text" value="TOP" maxlength="64" spellcheck="false" autocapitalize="characters" autocomplete="off" enterkeyhint="go">
+    <span class="block-cursor" aria-hidden="true"></span>
+    <span class="cmd-spacer"></span>
+    <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+    <button class="keycap keycap-go" type="submit">GO</button>
+  </form>
+  <div class="titlebar" id="titlebar">
+    <div class="tb-left">
+      <span class="tb-route mono" id="tbRoute">TOP</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name" id="tbName">概览</span>
+    </div>
+    <div class="tb-right" id="tbNote"><span class="mono">BOOT</span></div>
+  </div>
+</header>
+
+<div class="tape-window" id="tapeWindow" aria-hidden="true">
+  <div class="tape-track" id="tapeTrack"></div>
+</div>
+
+<main class="app-main" id="view" tabindex="-1">
+  <div class="view-loading"><span>&gt; BOOT</span><span class="loading-cursor" aria-hidden="true"></span></div>
+</main>
+
+<nav class="fnbar" aria-label="功能键导航">
+  <div class="fnbar-inner">
+    <a class="fn-item is-active" href="#/top" data-tab="top" aria-current="page">
+      <span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span>
+      <span class="fn-zh">首页</span>
+    </a>
+    <a class="fn-item" href="#/docs" data-tab="docs">
+      <span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span>
+      <span class="fn-zh">文档</span>
+    </a>
+    <a class="fn-item" href="#/ask" data-tab="ask">
+      <span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span>
+      <span class="fn-zh">检索</span>
+    </a>
+    <a class="fn-item" href="#/me" data-tab="me">
+      <span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span>
+      <span class="fn-zh">档案</span>
+    </a>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="max-width:1180px;margin:0 auto;padding:24px 20px;color:#D4D4D4;font-size:14px;line-height:1.8">
+    <p style="color:#FB8B1E;font-family:ui-monospace,Menlo,Consolas,monospace">! JAVASCRIPT REQUIRED</p>
+    <p>本终端需要启用 JavaScript 才能加载文档索引与检索。你也可以直接打开以下文档：</p>
+    <p><a href="/docs/stock-analyzer/" style="color:#FB8B1E">stock-analyzer 文档</a> · <a href="/docs/sm701/" style="color:#FB8B1E">sm701 技术文档</a> · <a href="/docs/sm705-research-report/" style="color:#FB8B1E">sm705 研究报告</a></p>
+  </div>
+</noscript>
+
+<script src="/assets/js/app.js" defer></script>
+</body>
+</html>

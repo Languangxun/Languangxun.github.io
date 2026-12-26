@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-analyzer · 审计报告（2026-12-11） · 獨白文档终端</title>
+<meta name="description" content="这个项目的工程质量水位在个人量化项目里属于上乘：网络层 100% 带 timeout、指数退避 + 抖动、 熔断自愈、多源容灾齐备；SQL 全部参数化、无注入…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-analyzer-audit-20261211/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-analyzer · 审计报告（2026-12-11）">
+<meta property="og:description" content="这个项目的工程质量水位在个人量化项目里属于上乘：网络层 100% 带 timeout、指数退避 + 抖动、 熔断自愈、多源容灾齐备；SQL 全部参数化、无注入…">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-analyzer-audit-20261211/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SAN · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">23 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">32</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-总体结论" data-toc="0-总体结论"><span class="toc-n mono">01</span><span class="toc-t">0. 总体结论</span></a></li><li class="toc-l2"><a href="#1-量化基线本次审计实测" data-toc="1-量化基线本次审计实测"><span class="toc-n mono">02</span><span class="toc-t">1. 量化基线（本次审计实测）</span></a></li><li class="toc-l2"><a href="#2-p0-立即处理安全-阻断级" data-toc="2-p0-立即处理安全-阻断级"><span class="toc-n mono">03</span><span class="toc-t">2. P0 · 立即处理（安全 / 阻断级）</span></a></li><li class="toc-l3"><a href="#p0-1-仓库内明文第三方凭据-个人身份信息已泄露" data-toc="p0-1-仓库内明文第三方凭据-个人身份信息已泄露"><span class="toc-n mono">·</span><span class="toc-t">P0-1 仓库内明文第三方凭据 + 个人身份信息（已泄露）</span></a></li><li class="toc-l3"><a href="#p0-2-唯一的开源合规闸门是假阳性" data-toc="p0-2-唯一的开源合规闸门是假阳性"><span class="toc-n mono">·</span><span class="toc-t">P0-2 唯一的开源合规闸门是假阳性</span></a></li><li class="toc-l3"><a href="#p0-3-实盘账户数据自动外传第三方-llm" data-toc="p0-3-实盘账户数据自动外传第三方-llm"><span class="toc-n mono">·</span><span class="toc-t">P0-3 实盘账户数据自动外传第三方 LLM</span></a></li><li class="toc-l3"><a href="#p0-4-代码实际需要-python-312readme-写-310devcontainer-固定-311" data-toc="p0-4-代码实际需要-python-312readme-写-310devcontainer-固定-311"><span class="toc-n mono">·</span><span class="toc-t">P0-4 代码实际需要 Python 3.12+，README 写 3.10+，devcontainer 固定 3.11</span></a></li><li class="toc-l3"><a href="#p0-5-settingsini-非原子写-读取端静默降级-用户配置静默清零" data-toc="p0-5-settingsini-非原子写-读取端静默降级-用户配置静默清零"><span class="toc-n mono">·</span><span class="toc-t">P0-5 settings.ini 非原子写 + 读取端静默降级 = 用户配置静默清零</span></a></li><li class="toc-l2"><a href="#3-p1-两周内正确性-可信度" data-toc="3-p1-两周内正确性-可信度"><span class="toc-n mono">04</span><span class="toc-t">3. P1 · 两周内（正确性 / 可信度）</span></a></li><li class="toc-l3"><a href="#p1-1-readme-头条回测表与仓库权威报告严重不一致" data-toc="p1-1-readme-头条回测表与仓库权威报告严重不一致"><span class="toc-n mono">·</span><span class="toc-t">P1-1 README 头条回测表与仓库权威报告严重不一致</span></a></li><li class="toc-l3"><a href="#p1-2-build_clipy-的-cli-专属源码只存在于生成物里bootstrap-风险" data-toc="p1-2-build_clipy-的-cli-专属源码只存在于生成物里bootstrap-风险"><span class="toc-n mono">·</span><span class="toc-t">P1-2 build_cli.py 的 CLI 专属源码只存在于生成物里（bootstrap 风险）</span></a></li><li class="toc-l3"><a href="#p1-3-_safe_after-静默丢弃跨线程回调-gui-永久卡在加载中" data-toc="p1-3-_safe_after-静默丢弃跨线程回调-gui-永久卡在加载中"><span class="toc-n mono">·</span><span class="toc-t">P1-3 _safe_after 静默丢弃跨线程回调 → GUI 永久卡在「加载中」</span></a></li><li class="toc-l3"><a href="#p1-4-非美股市场的今天-交易日完全依赖操作系统本地时区" data-toc="p1-4-非美股市场的今天-交易日完全依赖操作系统本地时区"><span class="toc-n mono">·</span><span class="toc-t">P1-4 非美股市场的「今天 / 交易日」完全依赖操作系统本地时区</span></a></li><li class="toc-l3"><a href="#p1-5-94-处数据网络路径静默失败缺数据新鲜度契约" data-toc="p1-5-94-处数据网络路径静默失败缺数据新鲜度契约"><span class="toc-n mono">·</span><span class="toc-t">P1-5 94 处数据/网络路径静默失败，缺「数据新鲜度」契约</span></a></li><li class="toc-l3"><a href="#p1-6-_bg_ex-只有-4-个-worker-承载-33-个后台任务" data-toc="p1-6-_bg_ex-只有-4-个-worker-承载-33-个后台任务"><span class="toc-n mono">·</span><span class="toc-t">P1-6 _BG_EX 只有 4 个 worker 承载 33 个后台任务</span></a></li><li class="toc-l3"><a href="#p1-7-股票池与行业分类都是当前快照缺-point-in-time-维度" data-toc="p1-7-股票池与行业分类都是当前快照缺-point-in-time-维度"><span class="toc-n mono">·</span><span class="toc-t">P1-7 股票池与行业分类都是「当前快照」，缺 point-in-time 维度</span></a></li><li class="toc-l3"><a href="#p1-8-内部基础设施指纹公开" data-toc="p1-8-内部基础设施指纹公开"><span class="toc-n mono">·</span><span class="toc-t">P1-8 内部基础设施指纹公开</span></a></li><li class="toc-l3"><a href="#p1-9-_sina_fq_cache-无-ttl-无上限内存无界增长" data-toc="p1-9-_sina_fq_cache-无-ttl-无上限内存无界增长"><span class="toc-n mono">·</span><span class="toc-t">P1-9 _SINA_FQ_CACHE 无 TTL 无上限，内存无界增长</span></a></li><li class="toc-l3"><a href="#p1-10-长任务没有断点续跑" data-toc="p1-10-长任务没有断点续跑"><span class="toc-n mono">·</span><span class="toc-t">P1-10 长任务没有断点续跑</span></a></li><li class="toc-l2"><a href="#4-p2-一个月内工程化基线" data-toc="4-p2-一个月内工程化基线"><span class="toc-n mono">05</span><span class="toc-t">4. P2 · 一个月内（工程化基线）</span></a></li><li class="toc-l3"><a href="#p2-1-拆分-36k-行单文件已有天然边界" data-toc="p2-1-拆分-36k-行单文件已有天然边界"><span class="toc-n mono">·</span><span class="toc-t">P2-1 拆分 36k 行单文件（已有天然边界）</span></a></li><li class="toc-l3"><a href="#p2-2-补齐工程化基线" data-toc="p2-2-补齐工程化基线"><span class="toc-n mono">·</span><span class="toc-t">P2-2 补齐工程化基线</span></a></li><li class="toc-l3"><a href="#p2-3-测试基线当前-7-个断言-89789-行" data-toc="p2-3-测试基线当前-7-个断言-89789-行"><span class="toc-n mono">·</span><span class="toc-t">P2-3 测试基线（当前 ≈ 7 个断言 / 89,789 行）</span></a></li><li class="toc-l3"><a href="#p2-4-仓库瘦身" data-toc="p2-4-仓库瘦身"><span class="toc-n mono">·</span><span class="toc-t">P2-4 仓库瘦身</span></a></li><li class="toc-l3"><a href="#p2-5-其它" data-toc="p2-5-其它"><span class="toc-n mono">·</span><span class="toc-t">P2-5 其它</span></a></li><li class="toc-l2"><a href="#5-做得好的地方避免误改" data-toc="5-做得好的地方避免误改"><span class="toc-n mono">06</span><span class="toc-t">5. 做得好的地方（避免误改）</span></a></li><li class="toc-l2"><a href="#6-建议执行顺序" data-toc="6-建议执行顺序"><span class="toc-n mono">07</span><span class="toc-t">6. 建议执行顺序</span></a></li><li class="toc-l2"><a href="#附录-a-审计过程中另外核实的几项" data-toc="附录-a-审计过程中另外核实的几项"><span class="toc-n mono">08</span><span class="toc-t">附录 A · 审计过程中另外核实的几项</span></a></li><li class="toc-l3"><a href="#a1-生成物当前是同步的正面结论" data-toc="a1-生成物当前是同步的正面结论"><span class="toc-n mono">·</span><span class="toc-t">A1. 生成物当前是「同步」的（正面结论）</span></a></li><li class="toc-l3"><a href="#a2-分析算法其实有第三套实现" data-toc="a2-分析算法其实有第三套实现"><span class="toc-n mono">·</span><span class="toc-t">A2. 分析算法其实有「第三套实现」</span></a></li><li class="toc-l3"><a href="#a3-顶层死代码很少正面结论" data-toc="a3-顶层死代码很少正面结论"><span class="toc-n mono">·</span><span class="toc-t">A3. 顶层死代码很少（正面结论）</span></a></li><li class="toc-l3"><a href="#a4-其他小项" data-toc="a4-其他小项"><span class="toc-n mono">·</span><span class="toc-t">A4. 其他小项</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SAN</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">stock-analyzer · 审计报告（2026-12-11）</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-chart"></use></svg><span class="mono">SAN</span><span class="meta-zh">stock-analyzer</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">23</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">31.2</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">08</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">32</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-总体结论" data-toc="0-总体结论"><span class="toc-n mono">01</span><span class="toc-t">0. 总体结论</span></a></li><li class="toc-l2"><a href="#1-量化基线本次审计实测" data-toc="1-量化基线本次审计实测"><span class="toc-n mono">02</span><span class="toc-t">1. 量化基线（本次审计实测）</span></a></li><li class="toc-l2"><a href="#2-p0-立即处理安全-阻断级" data-toc="2-p0-立即处理安全-阻断级"><span class="toc-n mono">03</span><span class="toc-t">2. P0 · 立即处理（安全 / 阻断级）</span></a></li><li class="toc-l3"><a href="#p0-1-仓库内明文第三方凭据-个人身份信息已泄露" data-toc="p0-1-仓库内明文第三方凭据-个人身份信息已泄露"><span class="toc-n mono">·</span><span class="toc-t">P0-1 仓库内明文第三方凭据 + 个人身份信息（已泄露）</span></a></li><li class="toc-l3"><a href="#p0-2-唯一的开源合规闸门是假阳性" data-toc="p0-2-唯一的开源合规闸门是假阳性"><span class="toc-n mono">·</span><span class="toc-t">P0-2 唯一的开源合规闸门是假阳性</span></a></li><li class="toc-l3"><a href="#p0-3-实盘账户数据自动外传第三方-llm" data-toc="p0-3-实盘账户数据自动外传第三方-llm"><span class="toc-n mono">·</span><span class="toc-t">P0-3 实盘账户数据自动外传第三方 LLM</span></a></li><li class="toc-l3"><a href="#p0-4-代码实际需要-python-312readme-写-310devcontainer-固定-311" data-toc="p0-4-代码实际需要-python-312readme-写-310devcontainer-固定-311"><span class="toc-n mono">·</span><span class="toc-t">P0-4 代码实际需要 Python 3.12+，README 写 3.10+，devcontainer 固定 3.11</span></a></li><li class="toc-l3"><a href="#p0-5-settingsini-非原子写-读取端静默降级-用户配置静默清零" data-toc="p0-5-settingsini-非原子写-读取端静默降级-用户配置静默清零"><span class="toc-n mono">·</span><span class="toc-t">P0-5 settings.ini 非原子写 + 读取端静默降级 = 用户配置静默清零</span></a></li><li class="toc-l2"><a href="#3-p1-两周内正确性-可信度" data-toc="3-p1-两周内正确性-可信度"><span class="toc-n mono">04</span><span class="toc-t">3. P1 · 两周内（正确性 / 可信度）</span></a></li><li class="toc-l3"><a href="#p1-1-readme-头条回测表与仓库权威报告严重不一致" data-toc="p1-1-readme-头条回测表与仓库权威报告严重不一致"><span class="toc-n mono">·</span><span class="toc-t">P1-1 README 头条回测表与仓库权威报告严重不一致</span></a></li><li class="toc-l3"><a href="#p1-2-build_clipy-的-cli-专属源码只存在于生成物里bootstrap-风险" data-toc="p1-2-build_clipy-的-cli-专属源码只存在于生成物里bootstrap-风险"><span class="toc-n mono">·</span><span class="toc-t">P1-2 build_cli.py 的 CLI 专属源码只存在于生成物里（bootstrap 风险）</span></a></li><li class="toc-l3"><a href="#p1-3-_safe_after-静默丢弃跨线程回调-gui-永久卡在加载中" data-toc="p1-3-_safe_after-静默丢弃跨线程回调-gui-永久卡在加载中"><span class="toc-n mono">·</span><span class="toc-t">P1-3 _safe_after 静默丢弃跨线程回调 → GUI 永久卡在「加载中」</span></a></li><li class="toc-l3"><a href="#p1-4-非美股市场的今天-交易日完全依赖操作系统本地时区" data-toc="p1-4-非美股市场的今天-交易日完全依赖操作系统本地时区"><span class="toc-n mono">·</span><span class="toc-t">P1-4 非美股市场的「今天 / 交易日」完全依赖操作系统本地时区</span></a></li><li class="toc-l3"><a href="#p1-5-94-处数据网络路径静默失败缺数据新鲜度契约" data-toc="p1-5-94-处数据网络路径静默失败缺数据新鲜度契约"><span class="toc-n mono">·</span><span class="toc-t">P1-5 94 处数据/网络路径静默失败，缺「数据新鲜度」契约</span></a></li><li class="toc-l3"><a href="#p1-6-_bg_ex-只有-4-个-worker-承载-33-个后台任务" data-toc="p1-6-_bg_ex-只有-4-个-worker-承载-33-个后台任务"><span class="toc-n mono">·</span><span class="toc-t">P1-6 _BG_EX 只有 4 个 worker 承载 33 个后台任务</span></a></li><li class="toc-l3"><a href="#p1-7-股票池与行业分类都是当前快照缺-point-in-time-维度" data-toc="p1-7-股票池与行业分类都是当前快照缺-point-in-time-维度"><span class="toc-n mono">·</span><span class="toc-t">P1-7 股票池与行业分类都是「当前快照」，缺 point-in-time 维度</span></a></li><li class="toc-l3"><a href="#p1-8-内部基础设施指纹公开" data-toc="p1-8-内部基础设施指纹公开"><span class="toc-n mono">·</span><span class="toc-t">P1-8 内部基础设施指纹公开</span></a></li><li class="toc-l3"><a href="#p1-9-_sina_fq_cache-无-ttl-无上限内存无界增长" data-toc="p1-9-_sina_fq_cache-无-ttl-无上限内存无界增长"><span class="toc-n mono">·</span><span class="toc-t">P1-9 _SINA_FQ_CACHE 无 TTL 无上限，内存无界增长</span></a></li><li class="toc-l3"><a href="#p1-10-长任务没有断点续跑" data-toc="p1-10-长任务没有断点续跑"><span class="toc-n mono">·</span><span class="toc-t">P1-10 长任务没有断点续跑</span></a></li><li class="toc-l2"><a href="#4-p2-一个月内工程化基线" data-toc="4-p2-一个月内工程化基线"><span class="toc-n mono">05</span><span class="toc-t">4. P2 · 一个月内（工程化基线）</span></a></li><li class="toc-l3"><a href="#p2-1-拆分-36k-行单文件已有天然边界" data-toc="p2-1-拆分-36k-行单文件已有天然边界"><span class="toc-n mono">·</span><span class="toc-t">P2-1 拆分 36k 行单文件（已有天然边界）</span></a></li><li class="toc-l3"><a href="#p2-2-补齐工程化基线" data-toc="p2-2-补齐工程化基线"><span class="toc-n mono">·</span><span class="toc-t">P2-2 补齐工程化基线</span></a></li><li class="toc-l3"><a href="#p2-3-测试基线当前-7-个断言-89789-行" data-toc="p2-3-测试基线当前-7-个断言-89789-行"><span class="toc-n mono">·</span><span class="toc-t">P2-3 测试基线（当前 ≈ 7 个断言 / 89,789 行）</span></a></li><li class="toc-l3"><a href="#p2-4-仓库瘦身" data-toc="p2-4-仓库瘦身"><span class="toc-n mono">·</span><span class="toc-t">P2-4 仓库瘦身</span></a></li><li class="toc-l3"><a href="#p2-5-其它" data-toc="p2-5-其它"><span class="toc-n mono">·</span><span class="toc-t">P2-5 其它</span></a></li><li class="toc-l2"><a href="#5-做得好的地方避免误改" data-toc="5-做得好的地方避免误改"><span class="toc-n mono">06</span><span class="toc-t">5. 做得好的地方（避免误改）</span></a></li><li class="toc-l2"><a href="#6-建议执行顺序" data-toc="6-建议执行顺序"><span class="toc-n mono">07</span><span class="toc-t">6. 建议执行顺序</span></a></li><li class="toc-l2"><a href="#附录-a-审计过程中另外核实的几项" data-toc="附录-a-审计过程中另外核实的几项"><span class="toc-n mono">08</span><span class="toc-t">附录 A · 审计过程中另外核实的几项</span></a></li><li class="toc-l3"><a href="#a1-生成物当前是同步的正面结论" data-toc="a1-生成物当前是同步的正面结论"><span class="toc-n mono">·</span><span class="toc-t">A1. 生成物当前是「同步」的（正面结论）</span></a></li><li class="toc-l3"><a href="#a2-分析算法其实有第三套实现" data-toc="a2-分析算法其实有第三套实现"><span class="toc-n mono">·</span><span class="toc-t">A2. 分析算法其实有「第三套实现」</span></a></li><li class="toc-l3"><a href="#a3-顶层死代码很少正面结论" data-toc="a3-顶层死代码很少正面结论"><span class="toc-n mono">·</span><span class="toc-t">A3. 顶层死代码很少（正面结论）</span></a></li><li class="toc-l3"><a href="#a4-其他小项" data-toc="a4-其他小项"><span class="toc-n mono">·</span><span class="toc-t">A4. 其他小项</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <p><code># stock-analyzer 代码审计与改进建议</code></p>
+<blockquote>
+<p>审计对象：<code>Languangxun/stock-analyzer</code> <code>aab5f2f</code>（v7.5.50, 2026-12-06）
+审计方式：全量克隆（39MB）后静态分析 + 动态验证 + 三路并行专项审计
+生成时间：2026-12-09</p>
+</blockquote>
+<hr>
+<h2 id="0-总体结论">0. 总体结论</h2>
+<p>这个项目的<strong>工程质量水位在个人量化项目里属于上乘</strong>：网络层 100% 带 timeout、指数退避 + 抖动、
+熔断自愈、多源容灾齐备；SQL 全部参数化、无注入；SQLite 每次独立连接 + WAL；16 处线程全部
+<code>daemon=True</code>，跨线程 Tk 操作 15/16 经 <code>_safe_after</code> 归一到主线程；<code>except:</code> 裸捕获 0 处；
+README 对过拟合、选择偏差、基准选择、成本口径的自我披露相当坦诚。</p>
+<p>但它有三个层面的问题：</p>
+<ol>
+<li><strong>有已发生的安全事故</strong>：仓库里躺着一条明文 163 邮箱 SMTP 授权码，而仓库自带的合规扫描器
+   对它返回「<svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 开源检查通过」。</li>
+<li><strong>架构债已经到期</strong>：89,789 行 Python、<code>stock_gui.py</code> 单文件 36,513 行、<code>class App</code> 一个类
+   13,995 行 309 个方法、单个设置窗口方法 1,964 行。改动成本正在指数上升。</li>
+<li><strong>量化严谨性还有一块硬伤</strong>：股票池与行业分类都是「当前快照」，没有 point-in-time 维度，
+   幸存者偏差与行业错配会系统性污染板块轮动和同行业样本池。</li>
+</ol>
+<hr>
+<h2 id="1-量化基线本次审计实测">1. 量化基线（本次审计实测）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 总行数</td>
+<td><strong>89,789</strong>（117 个 .py）</td>
+</tr>
+<tr>
+<td><code>stock_gui.py</code></td>
+<td>36,513 行 / 651 个顶层 def+class</td>
+</tr>
+<tr>
+<td><code>stock_predict.py</code></td>
+<td>21,837 行 / 639 个顶层 def+class（<strong>由 build_cli.py 生成</strong>）</td>
+</tr>
+<tr>
+<td>两者同名顶层定义</td>
+<td><strong>631 / 639</strong></td>
+</tr>
+<tr>
+<td>两者逐字节相同行</td>
+<td>21,005 → <strong>96.2%</strong></td>
+</tr>
+<tr>
+<td><code>class App</code></td>
+<td>13,995 行 / 309 方法 / 196 个嵌套闭包</td>
+</tr>
+<tr>
+<td>最大单方法</td>
+<td><code>open_settings</code> <strong>1,964 行</strong>；<code>open_tools</code> 793 行</td>
+</tr>
+<tr>
+<td><code>class Chart(tk.Canvas)</code></td>
+<td>2,850 行</td>
+</tr>
+<tr>
+<td>顶层分节标记</td>
+<td>33 个（已是天然拆分边界）</td>
+</tr>
+<tr>
+<td>git 跟踪</td>
+<td>260 文件 / 31 MB；其中 <code>research/</code> 23 MB（<strong>74%</strong>）、158 文件</td>
+</tr>
+<tr>
+<td>CI / 打包 / lint</td>
+<td><strong>全部不存在</strong>（无 .github/、pyproject.toml、setup.py、lint 配置）</td>
+</tr>
+<tr>
+<td>依赖锁定</td>
+<td><code>numpy&gt;=2.0</code> 式仅下限、无上界、无哈希</td>
+</tr>
+<tr>
+<td>测试</td>
+<td><code>test_settings.py</code>（无断言的 GUI 冒烟脚本）+ <code>test_us235.py</code>（<strong>7 个用例</strong>，仅美股 23/5 时段）。真实断言覆盖 ≈ <strong>7 / 89,789 行</strong></td>
+</tr>
+<tr>
+<td>异常处理</td>
+<td><code>except:</code> 0 处；<code>except Exception</code> <strong>1,029</strong> 处；裸 <code>pass</code> <strong>288</strong> 处</td>
+</tr>
+<tr>
+<td>HTTP 请求点</td>
+<td>全部显式带 timeout（4–120s）</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td><code>sqlite3.connect</code> 23 处；PRAGMA WAL 已开</td>
+</tr>
+<tr>
+<td>线程</td>
+<td><code>threading.Thread</code> 16 处全 <code>daemon=True</code>；<strong>33 个后台任务共用 4 个 worker</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="2-p0-立即处理安全-阻断级">2. P0 · 立即处理（安全 / 阻断级）</h2>
+<h3 id="p0-1-仓库内明文第三方凭据-个人身份信息已泄露">P0-1 仓库内明文第三方凭据 + 个人身份信息（已泄露）</h3>
+<p><code>research/legacy/pi_standalone.py:2641   EMAIL_AUTH_CODE = "&lt;REDACTED-AUTH-CODE&gt;"
+research/legacy/pi_standalone.py:2639   EMAIL_SENDER   = "l***@163.com"
+research/legacy/pi_standalone.py:2642   EMAIL_RECIPIENTS = ("1**********@163.com", "2********@qq.com")
+research/legacy/pi_standalone.py:1002   AUTHOR_EMAIL  = "k***@gmail.com"</code></p>
+<p>163 邮箱授权码等同于邮箱密码。若仍有效，攻击者可<strong>以该邮箱身份向任意收件人发信</strong>
+（钓鱼 / 冒用 / 投递恶意附件），无需任何用户交互。手机号派生邮箱 + QQ 号构成可关联自然人的 PII。
+该文件已被 git 跟踪，暴露时间不可控。</p>
+<p><strong>修法</strong>
+1. <strong>先去 163 后台吊销并重置授权码</strong>（这一步改代码替代不了）；
+2. 代码里默认值改空串，强制走 ini [email] auth_code 或环境变量；收件人列表置空；
+3. git filter-repo / BFG 重写历史清除，force-push 并通知协作者重新克隆；
+4. 整个 <code>research/legacy/pi_standalone.py</code>（4,965 行旧版单体应用）迁出主仓或删除。</p>
+<p><strong>工作量</strong>：S（吊销+改码）/ M（历史重写）</p>
+<hr>
+<h3 id="p0-2-唯一的开源合规闸门是假阳性">P0-2 唯一的开源合规闸门是假阳性</h3>
+<p><code>check_open_source.py:41   KEY_RE = re.compile(r"(?:oc_)?sk[-_][A-Za-z0-9_\-]{16,}")
+check_open_source.py:52   git ls-files -co --exclude-standard     # 只扫工作树/索引，不扫 Git 历史
+build_client_zip.py:153   同一份 key_re</code></p>
+<p><strong>实测（本机已复现）</strong>：</p>
+<p><code>$ python3 check_open_source.py
+扫描 260 个文件（git 跟踪+未忽略）...
+<svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 开源检查通过：无 sm70x 模型/行情库/私有特征，无 API Key 痕迹
+exit code: 0</code></p>
+<p>在 P0-1 明文授权码存在的情况下依然返回绿灯。正则只认 <code>sk-/sk_/oc_sk_</code>，
+不覆盖 163 授权码、<code>ghp_</code>、<code>AKIA</code>、PEM 私钥头、通用高熵串；且无 Git 历史扫描
+（历史里删掉的文件永远扫不到）。仓库无 CI，<code>AGENTS.md:16</code> 只写「提交前手动跑」。</p>
+<p><strong>修法</strong>
+1. <code>KEY_RE</code> 扩为多模式集（sk-/sk_/oc_sk_/ghp_/gho_/github_pat_/AKIA/ASIA/xox*/AIza/ + PEM 私钥头 + 通用高熵串 ≥24 位 base62，排除已知占位符）；
+2. 增加 <code>git log -p --all</code> 历史扫描；
+3. 加 .github/workflows/oss-check.yml（push + PR 阻断）与 pre-commit 钩子；
+4. <code>build_client_zip.py</code> 与 <code>check_open_source.py</code> 抽到公共模块，避免正则漂移。</p>
+<p><strong>工作量</strong>：M / S</p>
+<hr>
+<h3 id="p0-3-实盘账户数据自动外传第三方-llm">P0-3 实盘账户数据自动外传第三方 LLM</h3>
+<p><code>stock_gui.py:19907   _ai_tool_positions()   → 本金 / 现金 / 市值 / 逐笔持仓(代码·名称·数量·成本价·现价·浮动盈亏·当日买入量)
+stock_gui.py:20801   ai_tool_specs()         → 注册为模型可自主调用的 get_positions 工具
+plugins/trade_log.py:1439  _build_prompt()    → 本金 + 现金 + 收益曲线 + 持仓明细 + 近20笔交易 + 前10条交易笔记
+plugins/trade_log.py:366   account_context()
+stock_gui.py:20644 / 20753  RAG 语料含 plugins/_data/trade_notes.json，命中片段原文回给模型
+stock_gui.py:1341          base_url 用户可任意配置</code></p>
+<p>工具描述原文鼓励模型调用：「涉及仓位管理、加减仓建议、风险控制或"我现在持有什么"时调用」。</p>
+<p><strong>已有的缓解（要如实说）</strong>：<code>plugins/trade_log.py:65</code> 的 <code>link_analysis</code> 开关（默认 True）关闭后
+<code>account_context()</code> 返回 <code>available=False</code>，<code>get_positions</code> 降级为「暂无可用持仓数据」。</p>
+<p><strong>但仍不足</strong>：① 开关默认开；② 它被包装成<strong>策略开关</strong>（「参与信号联动（荐股按实盘资金算手数）」），
+用户关掉它期待的是「荐股不算我的钱」，而不是「AI 看不到我持仓」；③ 没有单独的「允许 AI 读取实盘持仓」
+授权开关、没有逐次确认、<code>base_url</code> 可指向任意第三方而数据流向不提示；④ 交易笔记类 RAG 语料默认进上下文。</p>
+<p><strong>修法</strong>
+1. 设置页加<strong>独立开关</strong>「允许 AI 读取实盘持仓 / 交易记录」，默认<strong>关闭</strong>；
+2. 关闭时 <code>get_positions</code> 不注册，或只返回脱敏汇总（总市值区间，不含单票成本价）；
+3. <code>base_url</code> 指向非已知官方域名时弹一次确认并显示目标 host；
+4. 交易笔记默认排除出 RAG 语料，或命中段脱敏；
+5. README / UI 写明「哪些工具会外发什么」的数据流向清单。</p>
+<p><strong>工作量</strong>：M</p>
+<hr>
+<h3 id="p0-4-代码实际需要-python-312readme-写-310devcontainer-固定-311">P0-4 代码实际需要 Python 3.12+，README 写 3.10+，devcontainer 固定 3.11</h3>
+<p><code>stock_gui.py:31540-31541   f-string 表达式跨行（PEP 701）
+stock_gui.py:14520/14522   f"RSI{INDP("RSI_SHORT")}={r6_i:.0f} 超卖"   ← 同引号嵌套
+stock_predict.py:14542/14544   同源（生成物）
+README.md:261              "Python 3.10+（开发环境 3.14）"
+.devcontainer/devcontainer.json:4   "image": "mcr.microsoft.com/devcontainers/python:3.11"</code></p>
+<p><strong>实测</strong>：在 Python 3.11 下 <code>python3 -m py_compile stock_gui.py</code> →
+<code>SyntaxError: unterminated string literal (detected at line 31540)</code>；
+<code>stock_predict.py</code> → <code>SyntaxError: f-string: unmatched '('</code>。
+Debian 12 / Ubuntu 22.04 默认 Python 正是 3.11 / 3.10——用户按 README 装，第一屏就是 SyntaxError，
+<strong>GUI 完全起不来</strong>。项目自己的 devcontainer 也起不来。</p>
+<p><strong>修法</strong>：二选一。推荐 (a) 把这 3 处改成 3.10 兼容写法（中间变量 + 字符串拼接；内层引号换单引号），
+恢复低版本地板；客户端 zip 要在用户机器上跑，地板越低越安全。若选 (b)，则 README/requirements 明确
+requires-python &gt;= 3.12、devcontainer 换 3.12+、<code>build_cli.py</code> 生成阶段加目标版本 ast.parse 校验。
+无论哪种，都要把 <code>py_compile</code> 放进 CI 并跑多版本矩阵。</p>
+<p><strong>工作量</strong>：S</p>
+<hr>
+<h3 id="p0-5-settingsini-非原子写-读取端静默降级-用户配置静默清零">P0-5 settings.ini 非原子写 + 读取端静默降级 = 用户配置静默清零</h3>
+<p>写入端 <strong>9 处</strong>全部是 <code>open(path,"w")</code> 先截断再写，无 tmp+rename：
+<code>stock_gui.py:1247 / 1365 / 3290 / 3511 / 12234 / 23979 / 26653 / 31044 / 35016</code>。
+读取端 <code>_load_ai_providers</code>(1327)、<code>_load_pick_perms</code>(1442)、<code>_load_trade_cfg</code>(796)、
+<code>_load_ind_cfg</code>(908)、<code>_load_market_mode</code>(8085) 解析失败一律 pass。</p>
+<p>对比：项目自己的 JSON 状态文件反而做了原子写（<code>plugins/price_alert.py:38</code>、
+<code>plugins/paper_trading.py:57</code>、<code>backfill_full.py:88</code>、<code>build_cli.py:182</code>）。</p>
+<p><strong>会怎么坏</strong>：用户在设置里保存 API Key / 代理时断电或进程被杀 → ini 被截断成半截 →
+下次启动 <code>configparser.read</code> 抛异常被吞 → <strong>所有 AI Provider（含 Key）、代理、荐股板块权限、
+指标参数、数据源顺序全部回退默认</strong>。界面完全正常，只是「我的配置怎么没了」。</p>
+<p><strong>修法</strong>：抽 <code>_write_ini_atomic(cp)</code>（tmp + os.replace）替换 9 处；读取端解析失败 →
+备份坏文件为 <code>stock_gui.ini.corrupt-&lt;ts&gt;</code> → 载入内置默认 → 启动横幅提示；写成功后回读校验 section 数。</p>
+<p><strong>工作量</strong>：S（约 2 小时）</p>
+<hr>
+<h2 id="3-p1-两周内正确性-可信度">3. P1 · 两周内（正确性 / 可信度）</h2>
+<h3 id="p1-1-readme-头条回测表与仓库权威报告严重不一致">P1-1 README 头条回测表与仓库权威报告严重不一致</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>全A · 激进档</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>Sharpe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>README.md:341 表格（v7.0.1 批次，数据截至 2026-10-23）</td>
+<td>+118.8%</td>
+<td><strong>+21.0%</strong></td>
+<td>-16.8%</td>
+<td><strong>1.22</strong></td>
+</tr>
+<tr>
+<td><code>research/v61_report.md</code>（v7.5.11，数据截至 2026-11-21）</td>
+<td>+24.9%</td>
+<td><strong>+5.5%</strong></td>
+<td>-21.4%</td>
+<td><strong>0.38</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>同口径（全A / 组合相位平均 / 含全部费用）。同一批次内稳健、均衡两档与新报告基本对齐
+（稳健 +4.4%→+4.2%，均衡 +13.4%→+12.8%），<strong>差异集中在激进档</strong>。新报告还给激进档标了
+<strong>超额 -37.3pp（对科创50）</strong>。README 虽有「权威产物：research/v61_report.md」一句，
+但读者第一眼看到的是 +21.0% 年化。</p>
+<p>另外，仓库里最新的权威报告是 v7.5.11（2026-11-22），而代码已到 v7.5.50（2026-12-06）——
+<strong>报告本身也落后 39 个版本</strong>。</p>
+<p><strong>修法</strong>：README 表格由 <code>research/v61_report.md</code> 自动生成，表格里直接标批次版本 + 数据截止日；
+补「超额 vs 科创50/创业板指/上证」三列；CI 里加一条「README 表格与最新报告一致性」检查。</p>
+<hr>
+<h3 id="p1-2-build_clipy-的-cli-专属源码只存在于生成物里bootstrap-风险">P1-2 build_cli.py 的 CLI 专属源码只存在于生成物里（bootstrap 风险）</h3>
+<p><code>build_cli.py:extract_cli_tail()   tail = old_cli_src[old_cli_src.index("def build_payload"):]
+build_cli.py:main()               if not os.path.exists(CLI_PATH): raise SystemExit("缺少 stock_predict.py：
+                                    CLI 专属尾部只能从既有生成物提取")
+build_cli.py                      tail = re.sub(r"\bsca\.", "", tail)   # 对 CLI 自己的源码做文本改写</code></p>
+<p>CLI 尾部（<code>build_payload</code> 之后的全部 CLI 逻辑）<strong>没有独立源文件</strong>，它的唯一副本就在生成的
+<code>stock_predict.py</code> 里。生成脚本反过来依赖生成物才能再生成——这是一条自举链：
+生成物一旦丢失或被误删，CLI 专属代码<strong>不可从仓库恢复</strong>。</p>
+<p>同时锚点切片是纯字符串 <code>src.index()</code>（取首次出现）：
+<code>"# ================= 内嵌缓存层"</code>、<code>"QT_URL = "</code>、<code>"def slice_view"</code>、<code>"# ================= AI 客户端"</code>。
+任何一处锚点被复制或注释掉，切片边界静默偏移。仓库里 <code>reports/代码审查.md:194</code> 记录过
+同类事故（v7.5.33 结束锚改版前会把 GUI 段混进生成物导致 import 期 NameError）。</p>
+<p><strong>修法</strong>（与作者自己在 <code>代码审查.md:196</code> 的想法一致，给出可执行路径）：
+1. 把 CLI 专属尾部抽成独立源文件 <code>cli_main.py</code>，<code>build_cli.py</code> 只做「GUI 算法块 + cli_main」拼接；
+2. 生成后做 ast.parse + <strong>import 冒烟</strong>（<code>--selftest</code> 子命令），而不只是 compile()；
+3. 在生成物头部写 <code># GENERATED FROM stock_gui.py @ &lt;git sha&gt; — DO NOT EDIT</code>，
+   CI 校验该 sha 与当前 HEAD 一致，<strong>杜绝 GUI 改了没重跑导致 CLI 跑旧算法</strong>；
+4. 锚点从裸字符串换成显式的 region / endregion 标记对。</p>
+<hr>
+<h3 id="p1-3-_safe_after-静默丢弃跨线程回调-gui-永久卡在加载中">P1-3 _safe_after 静默丢弃跨线程回调 → GUI 永久卡在「加载中」</h3>
+<p><code>stock_gui.py:24274-24280
+def _safe_after(self, ms, fn):
+    try:
+        if not self.root.winfo_exists(): return
+        self.root.after(ms, fn)
+    except (RuntimeError, tk.TclError):
+        pass</code></p>
+<p>它是 <strong>33 个 <code>_run_bg</code> 后台任务唯一的完成回调通道</strong>。投递失败即<strong>永久丢弃</strong>：用户点【开始分析】
+→ 进度条停在「正在快速加载近期行情...」→ 按钮一直 disabled → 无报错、无超时、无提示，只能杀进程。
+<code>fut.add_done_callback</code>（24692）也没有超时看门狗。</p>
+<p>唯一一处未被归一的跨线程 Tk 调用：<code>stock_gui.py:34519</code>
+<code>win.after(0, lambda: messagebox.showinfo(...))</code>（其余 15 处线程目标都走 <code>_safe_after</code>）——
+用户点【测试源】弹窗可能不出现。</p>
+<p><strong>修法</strong>：改 <code>queue.Queue</code> + 主线程 <code>after(50)</code> 消费循环（Tk 官方推荐的线程安全模式），
+杜绝工作线程碰 Tcl；投递失败在主线程弹一次「后台任务未完成，请重试」；
+给 fut 加 180s 看门狗。34519 那处一并改成 <code>self._safe_after(...)</code>。</p>
+<hr>
+<h3 id="p1-4-非美股市场的今天-交易日完全依赖操作系统本地时区">P1-4 非美股市场的「今天 / 交易日」完全依赖操作系统本地时区</h3>
+<p><code>zoneinfo</code> 全仓只有 3 处，且只用于美东（<code>stock_gui.py:7344</code> <code>ZoneInfo("America/New_York")</code>）。
+加密走 UTC（<code>time.gmtime()</code>）正确。<strong>但 A股 / 港股 / 其它市场全部用本机时区</strong>，
+涉及 20+ 处（1794 / 1833 / 1867 / 2303 / 3637 / 3863 / 4068 / 4321 / 4558 / 4620 / 6776 /
+6821 / 7336 / 7661 / 18878 / 19093 / 20302），<strong>全仓没有一处 Asia/Shanghai</strong>。</p>
+<p>部署到 UTC 服务器 / 容器 / 海外 VPS 时，A股「今天」按 UTC 算，日期整整错一天，
+导致日 K 跨日错位、合成实时 bar 错日、交易日历锚错。加密与美股不受影响。</p>
+<p><strong>修法</strong>：显式市场时区表 {cn: Asia/Shanghai, hk: Asia/Hong_Kong, us: America/New_York, crypto: UTC}，
+逐处替换。<strong>工作量 M</strong>。</p>
+<hr>
+<h3 id="p1-5-94-处数据网络路径静默失败缺数据新鲜度契约">P1-5 94 处数据/网络路径静默失败，缺「数据新鲜度」契约</h3>
+<p>全仓 <code>except Exception</code> 1,029 处、裸 pass 288 处。数据/网络路径上最危险的 10 处：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>问题</th>
+<th>会怎么坏</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stock_gui.py:4019-4052</code> <code>_bf_fetch_one</code></td>
+<td>回退链 4 个源各 except Exception: pass</td>
+<td>全市场回填逐股失败<strong>不留痕</strong>，只知「没补上」不知「为什么」</td>
+</tr>
+<tr>
+<td><code>stock_gui.py:2276</code> <code>_sync_adjust</code></td>
+<td>拉腾讯不复权价失败 → raw_map 空 → 缩放系数不写</td>
+<td><strong>图表价格轴比例失真</strong>，日志只有 debug 级，用户无感</td>
+</tr>
+<tr>
+<td><code>stock_gui.py:18477</code> <code>_ai_http_json</code></td>
+<td>静默</td>
+<td>AI 侧栏失效表现为「AI 没理我」而非「网络失败」</td>
+</tr>
+<tr>
+<td><code>stock_gui.py:3493</code> <code>_probe_kline_url</code></td>
+<td>探测失败 pass</td>
+<td><code>_auto_heal_kline</code>(3516) 据此<strong>改写持久化数据源配置</strong></td>
+</tr>
+<tr>
+<td><code>stock_gui.py:34521</code> <code>_probe_async</code></td>
+<td>包住 messagebox.showinfo 的 after 被吞</td>
+<td>点【测试源】没反应</td>
+</tr>
+<tr>
+<td><code>stock_gui.py:23057</code> <code>_refresh_order_book</code></td>
+<td>失败返回 None</td>
+<td>盘口停在旧数据且<strong>无「数据已过期」标记</strong></td>
+</tr>
+<tr>
+<td><code>stock_gui.py:30165/30174</code> <code>_refresh_data_table</code></td>
+<td>except tk.TclError: return None</td>
+<td>表格停在旧数据，无失败提示</td>
+</tr>
+<tr>
+<td><code>stock_gui.py:26147</code> <code>_auto_refresh</code></td>
+<td>except ValueError: continue</td>
+<td>15 分钟自动重分析静默中断，此后永不更新但界面正常</td>
+</tr>
+<tr>
+<td><code>stock_gui.py:18241</code> <code>_user_drawings_load</code></td>
+<td>FileNotFoundError: return {}</td>
+<td>用户手动画线静默丢失</td>
+</tr>
+<tr>
+<td><code>stock_gui.py:10929</code> <code>load_full_ablation</code></td>
+<td>8MB 切片上限，超限静默回退本地消融</td>
+<td><strong>界面展示的是本地重算口径，与研究留档口径不一致，用户无从察觉</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>修法</strong>（分层，不要求全部抛异常）：
+① 回退链每一级加 <code>flog.warning("源X失败: %s", e)</code>（flog 是已有的数据层 logger，<code>stock_gui.py:120</code>）；
+② 对外可见的失败走统一 <code>_notify_degraded(what, err)</code> → 状态栏黄色标记 + 计数；
+③ <strong>建立「数据新鲜度」契约</strong>：每个数据面板带 <code>as_of</code> 时间戳，降级到缓存时必须显示该时间戳。
+这三条能把本报告里所有「静默」变成「可见」，投入产出比最高。</p>
+<hr>
+<h3 id="p1-6-_bg_ex-只有-4-个-worker-承载-33-个后台任务">P1-6 _BG_EX 只有 4 个 worker 承载 33 个后台任务</h3>
+<p><code>stock_gui.py:250    _BG_EX = ThreadPoolExecutor(max_workers=4, thread_name_prefix="bg")
+stock_gui.py:24679  _run_bg() 的 33 个调用点全部 submit 到这 4 个 worker</code></p>
+<p>用户连点几个分钟级任务（全A研究 / 三档回测 / 荐股回测）就占满 4 个 worker，
+之后点【开始分析】只能排到队尾——表现为「点了没反应」。更糟的是<strong>没有取消机制</strong>，
+卡住的全A回测只能杀进程。</p>
+<p><strong>修法</strong>：拆成交互池 <code>_UI_EX</code>（≥4）与研究池 <code>_RESEARCH_EX</code>（≥2）；同 key 任务去重复用 future；
+长任务加取消令牌（按钮变「停止」）；排队时状态栏显示「排队中（第 N 位）」。</p>
+<hr>
+<h3 id="p1-7-股票池与行业分类都是当前快照缺-point-in-time-维度">P1-7 股票池与行业分类都是「当前快照」，缺 point-in-time 维度</h3>
+<p>`
+backtests/backtest_strategy_ablation.py:135  load_stocks()
+  → SELECT DISTINCT code FROM daily_bars          # 只含库里有的、也就是「现在还活着」的代码
+  → SELECT code, industry FROM stocks             # 每只股票只有 1 个当前行业</p>
+<p>stock_predict.py:1082-1086   CREATE TABLE stocks(code, name, industry, mktcap, tier, updated, turnover, pe, pb)
+   —— 无 list_date / delist_date / is_st 历史字段</p>
+<p>stock_predict.py:4994        industry_peers()  WHERE industry=?      # 同行业样本池用「当前行业」回溯历史
+stock_predict.py:12615       _sig_sector_rot()                        # 板块轮动用「当前行业」分组算行业动量
+stock_predict.py:2051        if "退" in (name or "")                  # 用「当前名称」回溯判退市/ST
+`</p>
+<p>三个后果：
+1. <strong>幸存者偏差</strong>：退市股不在库 → 全期回测的标的池是「活到今天的股票」；
+2. <strong>行业错配</strong>：去年在银行、今年改行到半导体的股票，整段历史都被归到今天的行业；
+   板块轮动的行业分组与同行业样本池都建立在这个错误分类上；
+3. <strong>ST/退市识别靠当前名称回溯</strong>——README 自己也承认「按现名回溯会误伤非ST历史段」。</p>
+<p><strong>修法</strong>
+- <code>stocks</code> 表加 <code>list_date</code>、<code>delist_date</code>，行业表加 <code>valid_from/valid_to</code> 做 SCD2；
+- 回测标的池改为「在区间内至少有一根 K 线」的时点集合，退市股按最后收盘价了结（引擎已支持）；
+- 行业维度改为按 <code>valid_from &lt;= date &lt; valid_to</code> 取当时行业；
+- ST 状态用历史名称表，不用当前名回溯。</p>
+<hr>
+<h3 id="p1-8-内部基础设施指纹公开">P1-8 内部基础设施指纹公开</h3>
+<p><code>stock_predict.py:239 / 515      QUANT_URL / ABLATION_URL = "https://&lt;quant-host&gt;"
+external/sm701_cloud.py:45      DEFAULT_URL = "https://&lt;quant-host&gt;/platform"
+stock_predict.py:21023-21025    PUSH_HOST 默认 "&lt;lan-host&gt;"，PUSH_USER 默认 "&lt;lan-user&gt;"
+扩散面：README.md / ARCHITECTURE.md / CHANGELOG.md 共 10 处</code></p>
+<p>tailnet 子域与内网 IP 属于可枚举的个人基础设施指纹，公开仓库示例应使用占位符。
+<strong>更实际的问题</strong>：OSS 用户的默认配置指向作者的私人主机，用户一旦填 sm701 云 Key，
+股票代码与付费 Key 会被 POST 到第三方主机。</p>
+<p><strong>修法</strong>：代码默认值改空 + 首次启动引导填写；文档统一替换为占位符；
+<code>PUSH_HOST</code> 无默认值必须显式配；加 pre-commit 钩子扫描新增行的 <em>.ts.net / 192.168.</em>。</p>
+<hr>
+<h3 id="p1-9-_sina_fq_cache-无-ttl-无上限内存无界增长">P1-9 _SINA_FQ_CACHE 无 TTL 无上限，内存无界增长</h3>
+<p><code>stock_gui.py:2137</code> <code>_SINA_FQ_CACHE = {}</code>，<code>2147</code> 命中判断只有 <code>if full in _SINA_FQ_CACHE</code>，
+<strong>无 TTL、无容量上限</strong>。对比同类缓存都有上限（<code>_ROWS_CACHE_MAX = 128</code>、<code>_TDX_XDXR_CACHE</code> 4000）。
+每只分析过的股票都塞一份复权因子事件表（数百到上千条），全市场回填 7,400 只 ≈ <strong>数百 MB 常驻</strong>，
+且因子表几乎不变、命中率 100%，永不淘汰。<strong>修法</strong>：加 24h TTL + 4000 条 LRU。<strong>S</strong></p>
+<hr>
+<h3 id="p1-10-长任务没有断点续跑">P1-10 长任务没有断点续跑</h3>
+<p>全仓 state.json / checkpoint / resume 只命中 <code>backfill_full.py</code> 的 6 处。
+GUI 侧的全A研究、三档回测、荐股回测、本地消融、ETF 同步、代码表刷新<strong>都没有状态文件</strong>——
+跑 40 分钟在第 35 分钟被 Ctrl-C，已完成的 800 只预测全丢。</p>
+<p><strong>修法</strong>：抽通用 <code>JobState</code>（复用 <code>backfill_full.py:88</code> 的原子写模式），按分块粒度落 checkpoint，
+启动时提示「继续上次进度？」。<strong>L</strong></p>
+<hr>
+<h2 id="4-p2-一个月内工程化基线">4. P2 · 一个月内（工程化基线）</h2>
+<h3 id="p2-1-拆分-36k-行单文件已有天然边界">P2-1 拆分 36k 行单文件（已有天然边界）</h3>
+<p><code>stock_gui.py</code> 已有 33 个 <code># ================= X =================</code> 分节标记，可直接按它切：</p>
+<p><code>sa/
+  cache/     # 59 内嵌缓存层 · 1894 日K增量缓存 · 2075 多源日K获取 · 2553 TDX源
+  data/      # 2942 K线源链配置 · 3893 深历史回填 · 4212 数据清洗 · 4357 代码表 · 5004 基本面
+  market/    # 6782 分时线 · 7109 多市场 · 8098 指标计算
+  signal/    # 9484 荐股 · 10728 消融引擎 · 11256 外部策略 · 13447 分析 · 16681 异动相似
+  research/  # 14795 v4 ML引擎 · 16385 组合策略引擎
+  ai/        # 18304 AI客户端 · 18554 联网检索 · 19838 AI工具取数 · 20617 RAG · 35162 AI Agent
+  ui/        # 18299 Chart · 21325 App · 21238 AppSplash
+  cli/       # CLI 专属（从生成物迁出，见 P1-2）</code></p>
+<p><code>class App</code>（13,995 行 / 309 方法）按「页面」拆成 Panel 类：<code>SettingsPanel</code>（现在是 1,964 行的
+<code>open_settings</code>）、<code>ToolsPanel</code>（793 行）、<code>ChartPanel</code>、<code>AISidebar</code>、<code>WatchlistPanel</code>。
+建议<strong>先拆 <code>open_settings</code></strong>——它一个方法顶 1,964 行，是布局类 bug 的高发区
+（如 v7.5.48「设置底部按钮栏先 pack（避免被高大内容挤掉，保存并应用不可见）」）。
+<strong>工作量 L，分 4 批，每批保持可运行。</strong></p>
+<h3 id="p2-2-补齐工程化基线">P2-2 补齐工程化基线</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>缺失</th>
+<th>补什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无 CI</td>
+<td>.github/workflows/：ci.yml（ruff + pytest + py_compile 多版本矩阵 3.10/3.11/3.12/3.14）、oss-check.yml、build-drift.yml（校验生成物与 HEAD 的 sha 一致）</td>
+</tr>
+<tr>
+<td>无打包</td>
+<td>pyproject.toml（requires-python、entry points、package-data）</td>
+</tr>
+<tr>
+<td>依赖未锁</td>
+<td>pip-compile --generate-hashes 出 requirements.lock；关闭项写 == 或加上界</td>
+</tr>
+<tr>
+<td>无 lint</td>
+<td>ruff.toml（先只开 F/E9，禁大规模重排）</td>
+</tr>
+<tr>
+<td>无测试</td>
+<td>见 P2-3</td>
+</tr>
+<tr>
+<td>无密钥管理</td>
+<td><code>api_key_source</code> 已存在（<code>stock_predict.py:1283</code>），扩展 keyring 后端；ini 写入后 chmod 0600</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="p2-3-测试基线当前-7-个断言-89789-行">P2-3 测试基线（当前 ≈ 7 个断言 / 89,789 行）</h3>
+<p>优先级最高的 10 个补测点：
+<code>_allow_today_bar</code>(1888)、<code>_market_today</code>(7305)、<code>_us_235_open</code>、<code>_limit_pct</code>(2051)、
+复权换算 <code>adjust()</code>、<code>pick_allowed</code>(1500)、<code>industry_peers</code>(4994)、
+三档组合引擎买卖撮合与费用、<code>_sig_sector_rot</code>(12615)、<code>_probe_kline_url</code>(3493)。
+另加 <code>build_cli.py --selftest</code>（生成物 import 冒烟）。</p>
+<h3 id="p2-4-仓库瘦身">P2-4 仓库瘦身</h3>
+<p><code>research/</code> 23 MB / 158 文件 = <strong>跟踪体积的 74%</strong>，其中 <code>research/v4_factors.json</code> 单文件 10 MB。
+这些是<strong>可由脚本重跑的生成物</strong>，应迁到 Release 资产（项目本来就有 <code>upload_research_release.py</code>），
+仓库只留 README / ARCHITECTURE / CHANGELOG 与最新一版报告。预期跟踪体积从 31 MB 降到 ~5 MB。</p>
+<h3 id="p2-5-其它">P2-5 其它</h3>
+<ul>
+<li><strong>HTTP 连接复用</strong>：<code>stock_gui.py:1610 _open_url</code> 每次新建连接，盘中 3 秒轮询每次都付 TCP+TLS 握手 → 换 requests.Session 或 urllib3.PoolManager，保留现有熔断语义（M）</li>
+<li><strong>代理旁路 deadline 单调延展</strong>：<code>1587 _mark_proxy_dead</code> 每次 time.time()+120，并发失败时被不断推后 → 改为 first_fail + 120（S）</li>
+<li><strong>代理死亡判定过宽</strong>：<code>1622</code> 仅按错误串含 refused 触发，<strong>目标服务器</strong>拒连也会误标代理死亡 120s（S）</li>
+<li><strong>.gitignore 补漏</strong>：实测 foo.db、foo.sqlite、research/test.db、notes.ini、secrets.json <strong>均未被忽略</strong>（只忽略了具名的 stock_cache<em>.db）→ 加 <em>.db、</em>.db-</em>、<em>.sqlite</em>、*.ini（除模板）（S）</li>
+<li><strong>LICENSE 署名不一致</strong>：<code>LICENSE:1</code> 为 Copyright (C) 2026 monologue-github，仓库却是 Languangxun/stock-analyzer；<code>stock_web.py:654</code> 也仍指向 monologue-github/stock-analyzer → 补 Fork 来源与致谢（S）</li>
+<li><strong>缺 THIRD_PARTY_LICENSES / NOTICE</strong>：AGPL-3.0 分发需附第三方许可文本。依赖面干净（numpy/pandas/scipy/scikit-learn = BSD-3-Clause，lightgbm = MIT，akshare = MIT），无 GPL 传染（S）</li>
+<li><strong>stock_web.py 公网无鉴权</strong>：<code>1698 --bind</code> 默认 127.0.0.1（安全），但帮助文本引导「公网部署请显式指定 0.0.0.0」，而 do_GET(1604-1692) 无任何 token → 公网模式强制 --token，否则拒绝启动（S）</li>
+<li><strong>external/sm701_ext.py 按绝对路径动态 import</strong>：<code>568-580</code> 对 lgbm_train_backtest.py 做 spec_from_file_location + exec_module，路径无白名单；目录来自 SM70_DIR 环境变量 / 桌面 glob(sm70*) / ini → 校验路径在白名单目录内 + 文件属主 + 非 group-writable，或对目标文件做 SHA-256 固定（M）</li>
+<li><strong>远端命令注入（低概率）</strong>：<code>stock_predict.py:21034</code> <code>ssh target f"mkdir -p {inbox_dir}"</code> 交给远端 shell 解析 → 参数化传递 + 白名单字符校验（S）</li>
+</ul>
+<hr>
+<h2 id="5-做得好的地方避免误改">5. 做得好的地方（避免误改）</h2>
+<p>这几项是审计中假设存在、实测<strong>不存在</strong>的问题，明确记录以免后续无谓返工：</p>
+<ol>
+<li><strong>没有任何缺 timeout 的请求点</strong>：<code>stock_gui.py</code> 全部请求点（39 处 <code>_http_get</code> + 5 处 <code>http_get</code> +
+   <code>_ai_http_json</code>）与 <code>socket.create_connection</code>（TDX 7709）均显式传 timeout（4–120s）；
+   全仓其余文件同样带 timeout。</li>
+<li><strong>无 SQL 注入</strong>：25 处非字面量 SQL 逐个核查，f-string 只拼常量生成的占位符列表与硬编码表名元组，
+   用户数据全部走参数绑定。</li>
+<li><strong>无裸 except:</strong>（0 处），全部指名异常类型。</li>
+<li><strong>跨线程 Tk 操作基本规范</strong>：16 个线程目标中 15 个的 Tk 调用 100% 经 <code>_safe_after</code> 归一（仅 P1-3 那 1 处例外）。</li>
+<li><strong>无共享 SQLite 连接跨线程</strong>：<code>_cx()</code> 每次新建连接，<code>check_same_thread</code> 默认 True 反而是正确的保护；
+   173 处 <code>db_conn()</code> 均为短事务。</li>
+<li><strong>重试与退避完备</strong>：指数退避 + ±25% 抖动、限流类错误（429/501/502/503/504）最多重试 1 次即切源、
+   全局最小请求间隔 0.16s + 节流锁。</li>
+<li><strong>熔断 / 自愈 / 多源容灾设计合理</strong>：<code>_SRC_CB</code> 熔断器、离线快速失败、软失败（该股无数据）vs
+   硬失败（网络故障）区分——全灭才触发自愈 / AI 找源。</li>
+<li><strong>大 JSON 处理得当</strong>：600MB 的消融留档未整文件 json.load，而是行扫建偏移索引 + seek + raw_decode 按股取。</li>
+<li><strong>成本模型真实</strong>：滑点 0.1%/边、佣金万 2.5（最低 5 元）、印花税卖出 1‰、过户费、整手、涨跌停、
+   停牌、退市全约束；信号 T-1 → T 日收盘成交。</li>
+<li><strong>量化自述诚实</strong>：README「已知局限」15 条主动交代过拟合、选择偏差、基准选择、样本长度、
+    ETF 口径偏差、荐股权限过滤未启用等，并给出过拟合自检与回测复核报告。</li>
+</ol>
+<hr>
+<h2 id="6-建议执行顺序">6. 建议执行顺序</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th>内容</th>
+<th>预计工作量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第 1 批（当天）</strong></td>
+<td>P0-1 吊销凭据 + 改码 · P0-2 修扫描器 + CI 闸门 · P0-4 修 3 处 f-string 或改文档 + devcontainer · P0-5 ini 原子写 · P1-3 那 1 行 _safe_after</td>
+<td>&lt; 1 天</td>
+</tr>
+<tr>
+<td><strong>第 2 批（一周）</strong></td>
+<td>P0-3 AI 外传开关 · P1-1 README 表格对齐 + CI 一致性检查 · P1-2 CLI 尾部迁出 + 生成物 sha 校验 · P1-5 前 10 处降级加日志 + as_of 契约</td>
+<td>3–5 天</td>
+</tr>
+<tr>
+<td><strong>第 3 批（两周）</strong></td>
+<td>P1-4 显式市场时区 · P1-6 线程池拆分 + 取消 · P1-7 point-in-time 股票池与行业 · P1-8 内网指纹清理 · P1-9 缓存上限</td>
+<td>5–8 天</td>
+</tr>
+<tr>
+<td><strong>第 4 批（一个月）</strong></td>
+<td>P2-1 拆包（4 批迭代）· P2-2 CI/打包/lint/锁依赖 · P2-3 测试基线 · P2-4 仓库瘦身 · P2-5 其它</td>
+<td>2–4 周</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>度量建议</strong>：在 <code>_http_get</code> 入口挂 per-source 计数器（请求数 / 失败数 / P95 延迟 / 重试数），
+并在设置里加「数据健康度」面板（各源最近成功时间、缓存覆盖率、最近一次降级原因）。
+这能把本报告里所有的「静默」变成「可见」，是投入产出比最高的一项。</p>
+<hr>
+<h2 id="附录-a-审计过程中另外核实的几项">附录 A · 审计过程中另外核实的几项</h2>
+<h3 id="a1-生成物当前是同步的正面结论">A1. 生成物当前是「同步」的（正面结论）</h3>
+<p>以 <code>aab5f2f</code> 为准重新执行 <code>python3 build_cli.py</code>，生成物与仓库中的 <code>stock_predict.py</code>
+<strong>diff 为 0</strong>——即当前 HEAD 上 GUI 与 CLI 算法确实同源，没有漂移。
+但这是<strong>靠流程保证</strong>的（<code>AGENTS.md</code> 要求改完算法必须重跑），没有任何自动化校验。
+一旦有人漏跑，CLI 会静默跑旧算法而 GUI 是新的，两者数字对不上且无人察觉。
+<strong>建议加一条 CI 校验（生成物头部写 git sha，CI 比对）</strong>——这是投入产出比最高的一条工程化改动。</p>
+<h3 id="a2-分析算法其实有第三套实现">A2. 分析算法其实有「第三套实现」</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>实现</th>
+<th>位置</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GUI</td>
+<td><code>stock_gui.py</code>（唯一算法源）</td>
+<td>完整：L1/L2/L3 三级池 + 熔断 + 三档引擎 + sm701</td>
+</tr>
+<tr>
+<td>CLI</td>
+<td><code>stock_predict.py</code>（build_cli.py 生成）</td>
+<td>与 GUI 同源（当前 diff=0）</td>
+</tr>
+<tr>
+<td>Web</td>
+<td><code>stock_web.py:1264 analyze_server()</code></td>
+<td><strong>独立的弱化实现</strong>：只有 L1 自身历史、无三级池、无熔断（<code>ARCHITECTURE.md:1673</code> 已诚实标注）</td>
+</tr>
+</tbody>
+</table></div>
+<p>Web 端是刻意简化的，问题不在于「弱」，而在于<strong>它与 GUI 同名同功能却是另一套算法</strong>，
+文档里必须始终标注「弱化版」，否则用户对比网页端与桌面端会得到无法解释的差异。</p>
+<h3 id="a3-顶层死代码很少正面结论">A3. 顶层死代码很少（正面结论）</h3>
+<p>对全仓 117 个 .py + 文档做标识符引用统计，<strong>顶层仅有 6 个符号定义后从未被调用</strong>：
+<code>_ind_ctx_market</code>、<code>_chd_cross_dn</code>、<code>_ai_prompt_hash</code>、<code>_ai_date_ok</code>、
+<code>ai_session_load</code>、<code>ai_session_save</code>。对一个近 9 万行的项目，这个比例很低，说明
+历史演进过程中没有堆积大量废代码——这一点明显优于同类项目。</p>
+<h3 id="a4-其他小项">A4. 其他小项</h3>
+<ul>
+<li><strong><code>load_stocks</code> 的 N+1 查询</strong>（<code>backtests/backtest_strategy_ablation.py:135</code>）：
+  对 ~7,594 个代码逐个开一次 SQLite 连接查一次（<code>db_conn()</code> 每次新建连接），
+  单条 SQL 用窗口函数一次取完可从约 8s 降到 1s 内。索引已有（<code>idx_bars_code</code>），瓶颈在连接开销。</li>
+<li><strong><code>SELECT DISTINCT code FROM daily_bars</code> 全表扫描</strong>（<code>stock_gui.py:5283 / 16648 / 16651 / 16659</code>）：
+  单股分析时做全表 DISTINCT，随库增长（已 1961 万根）变慢；改带 code 前缀条件或加覆盖索引。</li>
+<li><strong>连接复用</strong>：<code>_open_url</code> 每次新建连接，盘中 3 秒轮询每次付一次 TCP+TLS 握手；
+  换 <code>requests.Session</code> 后延迟与被上游限速的概率都会下降。</li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-analyzer" target="_blank" rel="noopener noreferrer">stock-analyzer</a>，原始文件 <code>reports/audit_20261211.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-analyzer/blob/main/reports/audit_20261211.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-analyzer-adjust-check/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-analyzer · 复权体检</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-analyzer-v61-report/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-analyzer · v6.1.x 回测报告（full）</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

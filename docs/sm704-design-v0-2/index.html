@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm704 · 方案 v0.2 · 獨白文档终端</title>
+<meta name="description" content="用 Qwen3.5-0.8B / 2B 做“看图 → 判断当前趋势 → 输出画线工具调用”的专用 VLM：">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm704-design-v0-2/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm704 · 方案 v0.2">
+<meta property="og:description" content="用 Qwen3.5-0.8B / 2B 做“看图 → 判断当前趋势 → 输出画线工具调用”的专用 VLM：">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm704-design-v0-2/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM704 · 量化模型</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">27 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">66</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-一句话方案" data-toc="0-一句话方案"><span class="toc-n mono">01</span><span class="toc-t">0. 一句话方案</span></a></li><li class="toc-l2"><a href="#1-现状约束与可复用资产" data-toc="1-现状约束与可复用资产"><span class="toc-n mono">02</span><span class="toc-t">1. 现状、约束与可复用资产</span></a></li><li class="toc-l3"><a href="#11-本机实测" data-toc="11-本机实测"><span class="toc-n mono">·</span><span class="toc-t">1.1 本机实测</span></a></li><li class="toc-l3"><a href="#12-已有资产直接复用" data-toc="12-已有资产直接复用"><span class="toc-n mono">·</span><span class="toc-t">1.2 已有资产（直接复用）</span></a></li><li class="toc-l3"><a href="#13-结论" data-toc="13-结论"><span class="toc-n mono">·</span><span class="toc-t">1.3 结论</span></a></li><li class="toc-l2"><a href="#2-目标与非目标" data-toc="2-目标与非目标"><span class="toc-n mono">03</span><span class="toc-t">2. 目标与非目标</span></a></li><li class="toc-l3"><a href="#21-任务定义" data-toc="21-任务定义"><span class="toc-n mono">·</span><span class="toc-t">2.1 任务定义</span></a></li><li class="toc-l3"><a href="#22-成功标准v1" data-toc="22-成功标准v1"><span class="toc-n mono">·</span><span class="toc-t">2.2 成功标准（v1）</span></a></li><li class="toc-l3"><a href="#23-非目标明确不做" data-toc="23-非目标明确不做"><span class="toc-n mono">·</span><span class="toc-t">2.3 非目标（明确不做）</span></a></li><li class="toc-l2"><a href="#3-总体架构" data-toc="3-总体架构"><span class="toc-n mono">04</span><span class="toc-t">3. 总体架构</span></a></li><li class="toc-l3"><a href="#31-与-deepseek-r1-的对应关系" data-toc="31-与-deepseek-r1-的对应关系"><span class="toc-n mono">·</span><span class="toc-t">3.1 与 DeepSeek-R1 的对应关系</span></a></li><li class="toc-l2"><a href="#4-模型选型" data-toc="4-模型选型"><span class="toc-n mono">05</span><span class="toc-t">4. 模型选型</span></a></li><li class="toc-l3"><a href="#41-候选对比" data-toc="41-候选对比"><span class="toc-n mono">·</span><span class="toc-t">4.1 候选对比</span></a></li><li class="toc-l3"><a href="#42-决策" data-toc="42-决策"><span class="toc-n mono">·</span><span class="toc-t">4.2 决策</span></a></li><li class="toc-l3"><a href="#43-本机共享显存账" data-toc="43-本机共享显存账"><span class="toc-n mono">·</span><span class="toc-t">4.3 本机共享显存账</span></a></li><li class="toc-l2"><a href="#5-数据与图表管线" data-toc="5-数据与图表管线"><span class="toc-n mono">06</span><span class="toc-t">5. 数据与图表管线</span></a></li><li class="toc-l3"><a href="#51-行情数据" data-toc="51-行情数据"><span class="toc-n mono">·</span><span class="toc-t">5.1 行情数据</span></a></li><li class="toc-l3"><a href="#52-渲染" data-toc="52-渲染"><span class="toc-n mono">·</span><span class="toc-t">5.2 渲染</span></a></li><li class="toc-l3"><a href="#53-程序化标准答案" data-toc="53-程序化标准答案"><span class="toc-n mono">·</span><span class="toc-t">5.3 程序化“标准答案”</span></a></li><li class="toc-l3"><a href="#54-数据格式" data-toc="54-数据格式"><span class="toc-n mono">·</span><span class="toc-t">5.4 数据格式</span></a></li><li class="toc-l2"><a href="#6-可验证奖励核心" data-toc="6-可验证奖励核心"><span class="toc-n mono">07</span><span class="toc-t">6. 可验证奖励（核心）</span></a></li><li class="toc-l3"><a href="#61-为什么能-rl" data-toc="61-为什么能-rl"><span class="toc-n mono">·</span><span class="toc-t">6.1 为什么能 RL</span></a></li><li class="toc-l3"><a href="#62-坐标与容差" data-toc="62-坐标与容差"><span class="toc-n mono">·</span><span class="toc-t">6.2 坐标与容差</span></a></li><li class="toc-l3"><a href="#63-奖励表" data-toc="63-奖励表"><span class="toc-n mono">·</span><span class="toc-t">6.3 奖励表</span></a></li><li class="toc-l3"><a href="#64-防作弊" data-toc="64-防作弊"><span class="toc-n mono">·</span><span class="toc-t">6.4 防“作弊”</span></a></li><li class="toc-l3"><a href="#65-已落地" data-toc="65-已落地"><span class="toc-n mono">·</span><span class="toc-t">6.5 已落地</span></a></li><li class="toc-l2"><a href="#7-教师蒸馏" data-toc="7-教师蒸馏"><span class="toc-n mono">08</span><span class="toc-t">7. 教师蒸馏</span></a></li><li class="toc-l3"><a href="#71-教师必须是-vlm" data-toc="71-教师必须是-vlm"><span class="toc-n mono">·</span><span class="toc-t">7.1 教师必须是 VLM</span></a></li><li class="toc-l3"><a href="#72-两阶段蒸馏" data-toc="72-两阶段蒸馏"><span class="toc-n mono">·</span><span class="toc-t">7.2 两阶段蒸馏</span></a></li><li class="toc-l3"><a href="#73-prompt-草案" data-toc="73-prompt-草案"><span class="toc-n mono">·</span><span class="toc-t">7.3 Prompt 草案</span></a></li><li class="toc-l3"><a href="#74-成本与缓存" data-toc="74-成本与缓存"><span class="toc-n mono">·</span><span class="toc-t">7.4 成本与缓存</span></a></li><li class="toc-l3"><a href="#75-数据配比" data-toc="75-数据配比"><span class="toc-n mono">·</span><span class="toc-t">7.5 数据配比</span></a></li><li class="toc-l3"><a href="#76-rag-语料已落地" data-toc="76-rag-语料已落地"><span class="toc-n mono">·</span><span class="toc-t">7.6 RAG 语料（已落地）</span></a></li><li class="toc-l2"><a href="#8-训练配方" data-toc="8-训练配方"><span class="toc-n mono">09</span><span class="toc-t">8. 训练配方</span></a></li><li class="toc-l3"><a href="#81-stage-0基线" data-toc="81-stage-0基线"><span class="toc-n mono">·</span><span class="toc-t">8.1 Stage 0：基线</span></a></li><li class="toc-l3"><a href="#82-stage-1sft-冷启动" data-toc="82-stage-1sft-冷启动"><span class="toc-n mono">·</span><span class="toc-t">8.2 Stage 1：SFT 冷启动</span></a></li><li class="toc-l3"><a href="#83-stage-2grpo-star" data-toc="83-stage-2grpo-star"><span class="toc-n mono">·</span><span class="toc-t">8.3 Stage 2：GRPO / STaR</span></a></li><li class="toc-l3"><a href="#84-可选2b-08b-蒸馏" data-toc="84-可选2b-08b-蒸馏"><span class="toc-n mono">·</span><span class="toc-t">8.4 可选：2B → 0.8B 蒸馏</span></a></li><li class="toc-l3"><a href="#85-训练阶段汇总" data-toc="85-训练阶段汇总"><span class="toc-n mono">·</span><span class="toc-t">8.5 训练阶段汇总</span></a></li><li class="toc-l3"><a href="#86-工程注意" data-toc="86-工程注意"><span class="toc-n mono">·</span><span class="toc-t">8.6 工程注意</span></a></li><li class="toc-l2"><a href="#9-工具协议与推理闭环" data-toc="9-工具协议与推理闭环"><span class="toc-n mono">10</span><span class="toc-t">9. 工具协议与推理闭环</span></a></li><li class="toc-l3"><a href="#91-工具表" data-toc="91-工具表"><span class="toc-n mono">·</span><span class="toc-t">9.1 工具表</span></a></li><li class="toc-l3"><a href="#92-执行器" data-toc="92-执行器"><span class="toc-n mono">·</span><span class="toc-t">9.2 执行器</span></a></li><li class="toc-l3"><a href="#93-prompt-模板" data-toc="93-prompt-模板"><span class="toc-n mono">·</span><span class="toc-t">9.3 Prompt 模板</span></a></li><li class="toc-l3"><a href="#94-安全与合规" data-toc="94-安全与合规"><span class="toc-n mono">·</span><span class="toc-t">9.4 安全与合规</span></a></li><li class="toc-l2"><a href="#10-评测" data-toc="10-评测"><span class="toc-n mono">11</span><span class="toc-t">10. 评测</span></a></li><li class="toc-l3"><a href="#101-测试集" data-toc="101-测试集"><span class="toc-n mono">·</span><span class="toc-t">10.1 测试集</span></a></li><li class="toc-l3"><a href="#102-指标" data-toc="102-指标"><span class="toc-n mono">·</span><span class="toc-t">10.2 指标</span></a></li><li class="toc-l3"><a href="#103-基线" data-toc="103-基线"><span class="toc-n mono">·</span><span class="toc-t">10.3 基线</span></a></li><li class="toc-l3"><a href="#104-验收-go-no-go" data-toc="104-验收-go-no-go"><span class="toc-n mono">·</span><span class="toc-t">10.4 验收 / Go-No-Go</span></a></li><li class="toc-l2"><a href="#11-本机部署intel-iris-xe-共享显存" data-toc="11-本机部署intel-iris-xe-共享显存"><span class="toc-n mono">12</span><span class="toc-t">11. 本机部署（Intel Iris Xe 共享显存）</span></a></li><li class="toc-l3"><a href="#111-已验证的-vulkan-路径" data-toc="111-已验证的-vulkan-路径"><span class="toc-n mono">·</span><span class="toc-t">11.1 已验证的 Vulkan 路径</span></a></li><li class="toc-l3"><a href="#112-导出与量化" data-toc="112-导出与量化"><span class="toc-n mono">·</span><span class="toc-t">11.2 导出与量化</span></a></li><li class="toc-l3"><a href="#113-模型导入" data-toc="113-模型导入"><span class="toc-n mono">·</span><span class="toc-t">11.3 模型导入</span></a></li><li class="toc-l3"><a href="#114-预期速度估算需实测" data-toc="114-预期速度估算需实测"><span class="toc-n mono">·</span><span class="toc-t">11.4 预期速度（估算，需实测）</span></a></li><li class="toc-l3"><a href="#115-web-demo" data-toc="115-web-demo"><span class="toc-n mono">·</span><span class="toc-t">11.5 Web Demo</span></a></li><li class="toc-l2"><a href="#12-计划与预算" data-toc="12-计划与预算"><span class="toc-n mono">13</span><span class="toc-t">12. 计划与预算</span></a></li><li class="toc-l3"><a href="#121-里程碑6-周兼职节奏" data-toc="121-里程碑6-周兼职节奏"><span class="toc-n mono">·</span><span class="toc-t">12.1 里程碑（6 周，兼职节奏）</span></a></li><li class="toc-l3"><a href="#122-预算" data-toc="122-预算"><span class="toc-n mono">·</span><span class="toc-t">12.2 预算</span></a></li><li class="toc-l2"><a href="#13-风险与对策" data-toc="13-风险与对策"><span class="toc-n mono">14</span><span class="toc-t">13. 风险与对策</span></a></li><li class="toc-l2"><a href="#14-待确认问题" data-toc="14-待确认问题"><span class="toc-n mono">15</span><span class="toc-t">14. 待确认问题</span></a></li><li class="toc-l2"><a href="#15-交付物" data-toc="15-交付物"><span class="toc-n mono">16</span><span class="toc-t">15. 交付物</span></a></li><li class="toc-l2"><a href="#附录-ajson-schema草案" data-toc="附录-ajson-schema草案"><span class="toc-n mono">17</span><span class="toc-t">附录 A：JSON Schema（草案）</span></a></li><li class="toc-l2"><a href="#附录-b奖励伪代码" data-toc="附录-b奖励伪代码"><span class="toc-n mono">18</span><span class="toc-t">附录 B：奖励伪代码</span></a></li><li class="toc-l2"><a href="#附录-c本机硬件审计2026-12-11" data-toc="附录-c本机硬件审计2026-12-11"><span class="toc-n mono">19</span><span class="toc-t">附录 C：本机硬件审计（2026-12-11）</span></a></li><li class="toc-l2"><a href="#附录-d参考" data-toc="附录-d参考"><span class="toc-n mono">20</span><span class="toc-t">附录 D：参考</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM704</span><span class="slash">/</span><span class="zh">MODEL · 量化模型</span>
+        </div>
+        <h1 class="doc-title">sm704 · 方案 v0.2</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-candles"></use></svg><span class="mono">SM704</span><span class="meta-zh">sm704</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">27</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">38.3</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">20</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">66</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-一句话方案" data-toc="0-一句话方案"><span class="toc-n mono">01</span><span class="toc-t">0. 一句话方案</span></a></li><li class="toc-l2"><a href="#1-现状约束与可复用资产" data-toc="1-现状约束与可复用资产"><span class="toc-n mono">02</span><span class="toc-t">1. 现状、约束与可复用资产</span></a></li><li class="toc-l3"><a href="#11-本机实测" data-toc="11-本机实测"><span class="toc-n mono">·</span><span class="toc-t">1.1 本机实测</span></a></li><li class="toc-l3"><a href="#12-已有资产直接复用" data-toc="12-已有资产直接复用"><span class="toc-n mono">·</span><span class="toc-t">1.2 已有资产（直接复用）</span></a></li><li class="toc-l3"><a href="#13-结论" data-toc="13-结论"><span class="toc-n mono">·</span><span class="toc-t">1.3 结论</span></a></li><li class="toc-l2"><a href="#2-目标与非目标" data-toc="2-目标与非目标"><span class="toc-n mono">03</span><span class="toc-t">2. 目标与非目标</span></a></li><li class="toc-l3"><a href="#21-任务定义" data-toc="21-任务定义"><span class="toc-n mono">·</span><span class="toc-t">2.1 任务定义</span></a></li><li class="toc-l3"><a href="#22-成功标准v1" data-toc="22-成功标准v1"><span class="toc-n mono">·</span><span class="toc-t">2.2 成功标准（v1）</span></a></li><li class="toc-l3"><a href="#23-非目标明确不做" data-toc="23-非目标明确不做"><span class="toc-n mono">·</span><span class="toc-t">2.3 非目标（明确不做）</span></a></li><li class="toc-l2"><a href="#3-总体架构" data-toc="3-总体架构"><span class="toc-n mono">04</span><span class="toc-t">3. 总体架构</span></a></li><li class="toc-l3"><a href="#31-与-deepseek-r1-的对应关系" data-toc="31-与-deepseek-r1-的对应关系"><span class="toc-n mono">·</span><span class="toc-t">3.1 与 DeepSeek-R1 的对应关系</span></a></li><li class="toc-l2"><a href="#4-模型选型" data-toc="4-模型选型"><span class="toc-n mono">05</span><span class="toc-t">4. 模型选型</span></a></li><li class="toc-l3"><a href="#41-候选对比" data-toc="41-候选对比"><span class="toc-n mono">·</span><span class="toc-t">4.1 候选对比</span></a></li><li class="toc-l3"><a href="#42-决策" data-toc="42-决策"><span class="toc-n mono">·</span><span class="toc-t">4.2 决策</span></a></li><li class="toc-l3"><a href="#43-本机共享显存账" data-toc="43-本机共享显存账"><span class="toc-n mono">·</span><span class="toc-t">4.3 本机共享显存账</span></a></li><li class="toc-l2"><a href="#5-数据与图表管线" data-toc="5-数据与图表管线"><span class="toc-n mono">06</span><span class="toc-t">5. 数据与图表管线</span></a></li><li class="toc-l3"><a href="#51-行情数据" data-toc="51-行情数据"><span class="toc-n mono">·</span><span class="toc-t">5.1 行情数据</span></a></li><li class="toc-l3"><a href="#52-渲染" data-toc="52-渲染"><span class="toc-n mono">·</span><span class="toc-t">5.2 渲染</span></a></li><li class="toc-l3"><a href="#53-程序化标准答案" data-toc="53-程序化标准答案"><span class="toc-n mono">·</span><span class="toc-t">5.3 程序化“标准答案”</span></a></li><li class="toc-l3"><a href="#54-数据格式" data-toc="54-数据格式"><span class="toc-n mono">·</span><span class="toc-t">5.4 数据格式</span></a></li><li class="toc-l2"><a href="#6-可验证奖励核心" data-toc="6-可验证奖励核心"><span class="toc-n mono">07</span><span class="toc-t">6. 可验证奖励（核心）</span></a></li><li class="toc-l3"><a href="#61-为什么能-rl" data-toc="61-为什么能-rl"><span class="toc-n mono">·</span><span class="toc-t">6.1 为什么能 RL</span></a></li><li class="toc-l3"><a href="#62-坐标与容差" data-toc="62-坐标与容差"><span class="toc-n mono">·</span><span class="toc-t">6.2 坐标与容差</span></a></li><li class="toc-l3"><a href="#63-奖励表" data-toc="63-奖励表"><span class="toc-n mono">·</span><span class="toc-t">6.3 奖励表</span></a></li><li class="toc-l3"><a href="#64-防作弊" data-toc="64-防作弊"><span class="toc-n mono">·</span><span class="toc-t">6.4 防“作弊”</span></a></li><li class="toc-l3"><a href="#65-已落地" data-toc="65-已落地"><span class="toc-n mono">·</span><span class="toc-t">6.5 已落地</span></a></li><li class="toc-l2"><a href="#7-教师蒸馏" data-toc="7-教师蒸馏"><span class="toc-n mono">08</span><span class="toc-t">7. 教师蒸馏</span></a></li><li class="toc-l3"><a href="#71-教师必须是-vlm" data-toc="71-教师必须是-vlm"><span class="toc-n mono">·</span><span class="toc-t">7.1 教师必须是 VLM</span></a></li><li class="toc-l3"><a href="#72-两阶段蒸馏" data-toc="72-两阶段蒸馏"><span class="toc-n mono">·</span><span class="toc-t">7.2 两阶段蒸馏</span></a></li><li class="toc-l3"><a href="#73-prompt-草案" data-toc="73-prompt-草案"><span class="toc-n mono">·</span><span class="toc-t">7.3 Prompt 草案</span></a></li><li class="toc-l3"><a href="#74-成本与缓存" data-toc="74-成本与缓存"><span class="toc-n mono">·</span><span class="toc-t">7.4 成本与缓存</span></a></li><li class="toc-l3"><a href="#75-数据配比" data-toc="75-数据配比"><span class="toc-n mono">·</span><span class="toc-t">7.5 数据配比</span></a></li><li class="toc-l3"><a href="#76-rag-语料已落地" data-toc="76-rag-语料已落地"><span class="toc-n mono">·</span><span class="toc-t">7.6 RAG 语料（已落地）</span></a></li><li class="toc-l2"><a href="#8-训练配方" data-toc="8-训练配方"><span class="toc-n mono">09</span><span class="toc-t">8. 训练配方</span></a></li><li class="toc-l3"><a href="#81-stage-0基线" data-toc="81-stage-0基线"><span class="toc-n mono">·</span><span class="toc-t">8.1 Stage 0：基线</span></a></li><li class="toc-l3"><a href="#82-stage-1sft-冷启动" data-toc="82-stage-1sft-冷启动"><span class="toc-n mono">·</span><span class="toc-t">8.2 Stage 1：SFT 冷启动</span></a></li><li class="toc-l3"><a href="#83-stage-2grpo-star" data-toc="83-stage-2grpo-star"><span class="toc-n mono">·</span><span class="toc-t">8.3 Stage 2：GRPO / STaR</span></a></li><li class="toc-l3"><a href="#84-可选2b-08b-蒸馏" data-toc="84-可选2b-08b-蒸馏"><span class="toc-n mono">·</span><span class="toc-t">8.4 可选：2B → 0.8B 蒸馏</span></a></li><li class="toc-l3"><a href="#85-训练阶段汇总" data-toc="85-训练阶段汇总"><span class="toc-n mono">·</span><span class="toc-t">8.5 训练阶段汇总</span></a></li><li class="toc-l3"><a href="#86-工程注意" data-toc="86-工程注意"><span class="toc-n mono">·</span><span class="toc-t">8.6 工程注意</span></a></li><li class="toc-l2"><a href="#9-工具协议与推理闭环" data-toc="9-工具协议与推理闭环"><span class="toc-n mono">10</span><span class="toc-t">9. 工具协议与推理闭环</span></a></li><li class="toc-l3"><a href="#91-工具表" data-toc="91-工具表"><span class="toc-n mono">·</span><span class="toc-t">9.1 工具表</span></a></li><li class="toc-l3"><a href="#92-执行器" data-toc="92-执行器"><span class="toc-n mono">·</span><span class="toc-t">9.2 执行器</span></a></li><li class="toc-l3"><a href="#93-prompt-模板" data-toc="93-prompt-模板"><span class="toc-n mono">·</span><span class="toc-t">9.3 Prompt 模板</span></a></li><li class="toc-l3"><a href="#94-安全与合规" data-toc="94-安全与合规"><span class="toc-n mono">·</span><span class="toc-t">9.4 安全与合规</span></a></li><li class="toc-l2"><a href="#10-评测" data-toc="10-评测"><span class="toc-n mono">11</span><span class="toc-t">10. 评测</span></a></li><li class="toc-l3"><a href="#101-测试集" data-toc="101-测试集"><span class="toc-n mono">·</span><span class="toc-t">10.1 测试集</span></a></li><li class="toc-l3"><a href="#102-指标" data-toc="102-指标"><span class="toc-n mono">·</span><span class="toc-t">10.2 指标</span></a></li><li class="toc-l3"><a href="#103-基线" data-toc="103-基线"><span class="toc-n mono">·</span><span class="toc-t">10.3 基线</span></a></li><li class="toc-l3"><a href="#104-验收-go-no-go" data-toc="104-验收-go-no-go"><span class="toc-n mono">·</span><span class="toc-t">10.4 验收 / Go-No-Go</span></a></li><li class="toc-l2"><a href="#11-本机部署intel-iris-xe-共享显存" data-toc="11-本机部署intel-iris-xe-共享显存"><span class="toc-n mono">12</span><span class="toc-t">11. 本机部署（Intel Iris Xe 共享显存）</span></a></li><li class="toc-l3"><a href="#111-已验证的-vulkan-路径" data-toc="111-已验证的-vulkan-路径"><span class="toc-n mono">·</span><span class="toc-t">11.1 已验证的 Vulkan 路径</span></a></li><li class="toc-l3"><a href="#112-导出与量化" data-toc="112-导出与量化"><span class="toc-n mono">·</span><span class="toc-t">11.2 导出与量化</span></a></li><li class="toc-l3"><a href="#113-模型导入" data-toc="113-模型导入"><span class="toc-n mono">·</span><span class="toc-t">11.3 模型导入</span></a></li><li class="toc-l3"><a href="#114-预期速度估算需实测" data-toc="114-预期速度估算需实测"><span class="toc-n mono">·</span><span class="toc-t">11.4 预期速度（估算，需实测）</span></a></li><li class="toc-l3"><a href="#115-web-demo" data-toc="115-web-demo"><span class="toc-n mono">·</span><span class="toc-t">11.5 Web Demo</span></a></li><li class="toc-l2"><a href="#12-计划与预算" data-toc="12-计划与预算"><span class="toc-n mono">13</span><span class="toc-t">12. 计划与预算</span></a></li><li class="toc-l3"><a href="#121-里程碑6-周兼职节奏" data-toc="121-里程碑6-周兼职节奏"><span class="toc-n mono">·</span><span class="toc-t">12.1 里程碑（6 周，兼职节奏）</span></a></li><li class="toc-l3"><a href="#122-预算" data-toc="122-预算"><span class="toc-n mono">·</span><span class="toc-t">12.2 预算</span></a></li><li class="toc-l2"><a href="#13-风险与对策" data-toc="13-风险与对策"><span class="toc-n mono">14</span><span class="toc-t">13. 风险与对策</span></a></li><li class="toc-l2"><a href="#14-待确认问题" data-toc="14-待确认问题"><span class="toc-n mono">15</span><span class="toc-t">14. 待确认问题</span></a></li><li class="toc-l2"><a href="#15-交付物" data-toc="15-交付物"><span class="toc-n mono">16</span><span class="toc-t">15. 交付物</span></a></li><li class="toc-l2"><a href="#附录-ajson-schema草案" data-toc="附录-ajson-schema草案"><span class="toc-n mono">17</span><span class="toc-t">附录 A：JSON Schema（草案）</span></a></li><li class="toc-l2"><a href="#附录-b奖励伪代码" data-toc="附录-b奖励伪代码"><span class="toc-n mono">18</span><span class="toc-t">附录 B：奖励伪代码</span></a></li><li class="toc-l2"><a href="#附录-c本机硬件审计2026-12-11" data-toc="附录-c本机硬件审计2026-12-11"><span class="toc-n mono">19</span><span class="toc-t">附录 C：本机硬件审计（2026-12-11）</span></a></li><li class="toc-l2"><a href="#附录-d参考" data-toc="附录-d参考"><span class="toc-n mono">20</span><span class="toc-t">附录 D：参考</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>K 线图像分析 + 画线工具调用的专用视觉语言模型（VLM）微调
+日期：2026-12-11 · 状态：方案待确认</p>
+<p><strong>v0.2 修订</strong>：本机改用 <strong>Intel Iris Xe 共享显存</strong>（Ollama Vulkan 已实测
+100% GPU，共享 11.1GB、可用 5.8GB），主部署模型改为 <strong>Qwen3.5-2B</strong>，
+0.8B 作为速度兜底；市场只做 <strong>A股/美股/加密日线</strong>；v1 只做 <strong>自有渲染图</strong>；
+新增 <strong>公开网页 RAG 语料 + 教师 API 代码</strong>（见 <code>rag/README.md</code>、<code>scripts/</code>）。
+教师已用 <strong>MiniMax-M4</strong> 实测：可看图、可输出合法 JSON；批量可换
+<strong>MiniMax-M3.1-Flash</strong> 降成本。</p>
+</blockquote>
+<hr>
+<h2 id="0-一句话方案">0. 一句话方案</h2>
+<p>用 <strong>Qwen3.5-0.8B / 2B</strong> 做“看图 → 判断当前趋势 → 输出画线工具调用”的专用 VLM：</p>
+<ol>
+<li>从行情库渲染 K 线图，用 OHLCV <strong>程序化生成 pivot / trendline / 支撑压力</strong>标准答案；</li>
+<li>用教师 VLM 蒸馏出自然语言分析和画线轨迹，经 verifier 过滤、坐标回贴到标准答案；</li>
+<li>先 SFT 冷启动，再用 <strong>GRPO（可验证几何奖励）</strong> 让模型自己探索，STaR 作为稳定兜底；</li>
+<li>云端 3090 训练，导出 GGUF，本机 Intel Iris Xe 共享显存跑 2B Q4，
+   0.8B 作为速度兜底。</li>
+</ol>
+<p>这条路线对应 DeepSeek-R1 的三件套：<strong>冷启动 SFT → 可验证奖励 RL → 拒绝采样</strong>。
+“给答案”落在教师蒸馏和 hint curriculum 上；“自己探究”落在 GRPO 的无答案 rollout 上。</p>
+<hr>
+<h2 id="1-现状约束与可复用资产">1. 现状、约束与可复用资产</h2>
+<h3 id="11-本机实测">1.1 本机实测</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>实测</th>
+<th>对方案的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td>i7-1165G7，4C/8T</td>
+<td>能跑 0.8B GGUF CPU 推理，速度一般</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>14GB（检查时空闲 7.9GB）</td>
+<td>可加载 2B/0.8B GGUF；训练不行</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td><strong>Intel Iris Xe（TGL GT2）</strong> + MX350 2GB</td>
+<td>用 Intel iGPU 共享显存；Ollama Vulkan 已实测 100% GPU</td>
+</tr>
+<tr>
+<td>显存</td>
+<td>Intel iGPU 共享 11.1GB，实测可用 5.8GB</td>
+<td>2B Q4 + mmproj + KV 约 3–4GB，能跑；4B 可试但慢</td>
+</tr>
+<tr>
+<td>驱动</td>
+<td>MX350 的 NVML 仍不匹配</td>
+<td>不再依赖 MX350；Intel i915 + Vulkan 正常</td>
+</tr>
+<tr>
+<td>磁盘</td>
+<td>83GB 可用</td>
+<td>图片 3–5GB、模型 2–3GB，够用</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.14.4</td>
+<td>太新，数据管线用 3.11/3.12 venv</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12-已有资产直接复用">1.2 已有资产（直接复用）</h3>
+<ul>
+<li><code>../sm703/data/market.db</code>：库内含 A股/港股/美股/期货/加密五市场日线，约 4.8GB；
+  本项目只用其中 A股/美股/加密日线；</li>
+<li><code>../sm703</code>：教师调用、预算控制、云训练打包、NexGPU 3090 实机记录、GGUF 流程；</li>
+<li><code>../train_data_maker</code>：高对比 K 线风格、指标口径、窗口切分思路；</li>
+<li><code>../sm703/train/NEXGPU_NOTES.md</code>：3090 镜像、PyTorch、ModelScope 下载等坑。</li>
+</ul>
+<h3 id="13-结论">1.3 结论</h3>
+<ul>
+<li><strong>本机部署目标是 2B 级 VLM</strong>（Intel iGPU 共享显存），0.8B 作为速度兜底；
+  4B 只做对比，不作为 v1 目标。</li>
+<li>训练全部在云端；本机只做数据、教师 API 调用、评测、量化和最终推理。</li>
+<li>不要在本机跑 QLoRA / GRPO；14GB 内存不够训练，iGPU 也不适合反向传播。</li>
+</ul>
+<hr>
+<h2 id="2-目标与非目标">2. 目标与非目标</h2>
+<h3 id="21-任务定义">2.1 任务定义</h3>
+<p>输入：一张 K 线图（日线为主，后续 4h/1h），图里只有 K 线、均线、成交量等，
+不显示代码、名称、日期。</p>
+<p>输出：严格 JSON，包含：</p>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"analysis"</span><span class="p">:</span><span class="w"> </span><span class="s2">"价格沿 20 日均线上行，最近两个低点抬高，处于上升通道；下方 0.78 附近有支撑，上方 0.42 附近有前高压力。"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"trend"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"direction"</span><span class="p">:</span><span class="w"> </span><span class="s2">"up"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"strength"</span><span class="p">:</span><span class="w"> </span><span class="s2">"medium"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"structure"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HH/HL"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"support"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.78</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"resistance"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.42</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"calls"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"draw_trendline"</span><span class="p">,</span><span class="w"> </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x1"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.12</span><span class="p">,</span><span class="w"> </span><span class="nt">"y1"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.72</span><span class="p">,</span><span class="w"> </span><span class="nt">"x2"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.86</span><span class="p">,</span><span class="w"> </span><span class="nt">"y2"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.46</span><span class="p">,</span><span class="w"> </span><span class="nt">"extend"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"support"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"draw_horizontal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.42</span><span class="p">,</span><span class="w"> </span><span class="nt">"x1"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span><span class="w"> </span><span class="nt">"x2"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"压力"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mark_pivot"</span><span class="p">,</span><span class="w"> </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.34</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.69</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HL"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"annotate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.56</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.08</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"上升通道"</span><span class="p">}}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>坐标统一用<strong>图像归一化坐标</strong>：<code>x,y ∈ [0,1]</code>，原点左上，y 向下。渲染器/执行器
+负责映射到像素；如果图来自我们自己的渲染器，还可反查价格与 bar index。</p>
+<p>输入契约：v1 以 1024×768 为准；<code>stock_predict</code> 端如果输出其他比例，用
+letterbox 补边（不拉伸）到 1024×768，并保留变换参数；执行端用
+<code>src/sm704/image.py</code> 的 <code>map_point_to_original()</code> 把归一化坐标映射回原图。</p>
+<h3 id="22-成功标准v1">2.2 成功标准（v1）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON 合法 / schema 通过</td>
+<td style="text-align: right;">≥ 99%</td>
+</tr>
+<tr>
+<td>趋势三分类 macro-F1</td>
+<td style="text-align: right;">≥ 0.60（高置信子集 ≥ 0.70）</td>
+</tr>
+<tr>
+<td>趋势线命中率（至少一条关键线）</td>
+<td style="text-align: right;">≥ 0.60</td>
+</tr>
+<tr>
+<td>支撑/压力命中率</td>
+<td style="text-align: right;">≥ 0.65</td>
+</tr>
+<tr>
+<td>工具执行成功率</td>
+<td style="text-align: right;">≥ 99%</td>
+</tr>
+<tr>
+<td>画线合理性（在图内、不穿轴、不荒谬）</td>
+<td style="text-align: right;">≥ 95%</td>
+</tr>
+<tr>
+<td>人工可用性（1–5 分）</td>
+<td style="text-align: right;">≥ 3.5</td>
+</tr>
+<tr>
+<td>本机 2B 单图延迟</td>
+<td style="text-align: right;">≤ 90s（0.8B 兜底 ≤ 60s）</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些是 v1 目标，不是承诺；pilot 后按实际数据校准。</p>
+<h3 id="23-非目标明确不做">2.3 非目标（明确不做）</h3>
+<ul>
+<li>不做买卖信号、仓位、收益预测、回测；不构成投资建议。</li>
+<li>不做实时行情 / 自动交易。</li>
+<li>v1 <strong>只支持自有渲染图</strong>（stock_predict / 本项目渲染器）；预测端如需处理
+  不同照片比例，用 letterbox 补边到 1024×768，不拉伸。任意截图（同花顺、
+  TradingView）的坐标轴 OCR 与价格反推放到 v2。</li>
+<li>不做多面板、多周期联立、复杂形态（头肩顶、三角形）的全自动识别；
+  v1 聚焦趋势线、水平支撑压力、pivot、通道。</li>
+<li>不承诺超过经典算法（ZigZag / 趋势线拟合）的几何精度；模型价值在
+  <strong>端到端看图 + 解释 + 工具调用</strong>，不是替代算法。</li>
+</ul>
+<hr>
+<h2 id="3-总体架构">3. 总体架构</h2>
+<div class="hl"><pre><span></span><code>market.db ──► 图表渲染器 ──► PNG + metadata（像素/价格映射、OHLCV）
+                  │
+                  ├──► 程序化标注：pivot / trendline / channel / S-R / trend label
+                  │
+                  └──► 教师 VLM（Qwen3.5-122B / Qwen3-VL-235B / Gemini）
+                            │  自由分析 + 画线 JSON
+                            ▼
+                       verifier 打分 / 坐标回贴 / 答案条件重写
+                            │
+                            ▼
+                  SFT 数据（analysis + GT-repaired calls）
+                            │
+                            ▼
+              Qwen3.5-2B/0.8B QLoRA SFT（云端 3090）
+                            │
+                            ▼
+          GRPO（几何可验证奖励） / STaR（拒绝采样兜底）
+                            │
+                            ▼
+              评测 ──► 合并/量化 ──► GGUF ──► 本机 llama.cpp
+                                              └──► Web Demo（上传→画线）
+</code></pre></div>
+
+<h3 id="31-与-deepseek-r1-的对应关系">3.1 与 DeepSeek-R1 的对应关系</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>R1 组件</th>
+<th>本项目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>冷启动 SFT（R1-Distill 数据）</td>
+<td>教师 VLM 生成分析 + 程序化 GT 回贴后的 SFT 数据</td>
+</tr>
+<tr>
+<td>可验证奖励 RL（R1-Zero / GRPO）</td>
+<td>趋势标签、线几何、S/R、pivot、格式的规则奖励</td>
+</tr>
+<tr>
+<td>拒绝采样</td>
+<td>教师/策略采样 N 条，verifier 过滤，保留高分轨迹</td>
+</tr>
+<tr>
+<td>“给答案”</td>
+<td>教师看到算法 GT 后写分析；RL 早期加 trend hint，后期撤掉</td>
+</tr>
+<tr>
+<td>“自己探究”</td>
+<td>RL rollout 只给图，不给 GT；模型自己产生分析和画线</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>重要判断</strong>：0.8B 从零做 R1-Zero 式纯 RL 几乎必然崩；必须先 SFT 冷启动。
+这也是 R1 论文的结论，不是偷懒。</p>
+<hr>
+<h2 id="4-模型选型">4. 模型选型</h2>
+<h3 id="41-候选对比">4.1 候选对比</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">参数</th>
+<th style="text-align: right;">GGUF Q4 + mmproj</th>
+<th>本机 Intel iGPU</th>
+<th style="text-align: right;">MMMU</th>
+<th style="text-align: right;">RefCOCO</th>
+<th style="text-align: right;">OCRBench</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qwen3.5-2B</strong></td>
+<td style="text-align: right;">2B</td>
+<td style="text-align: right;">1.28 + 0.67 = <strong>1.95GB</strong></td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 加 KV 约 3–4GB，共享 5.8GB 够</td>
+<td style="text-align: right;">64.2</td>
+<td style="text-align: right;">84.8</td>
+<td style="text-align: right;">84.5</td>
+<td><strong>主部署</strong></td>
+</tr>
+<tr>
+<td><strong>Qwen3.5-0.8B</strong></td>
+<td style="text-align: right;">0.8B</td>
+<td style="text-align: right;">0.53 + 0.20 = <strong>0.73GB</strong></td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 很快</td>
+<td style="text-align: right;">49.0</td>
+<td style="text-align: right;">79.3</td>
+<td style="text-align: right;">74.5</td>
+<td><strong>速度兜底</strong></td>
+</tr>
+<tr>
+<td>Qwen3.5-4B</td>
+<td style="text-align: right;">4B</td>
+<td style="text-align: right;">约 2.5 + 0.7 = <strong>3.2GB</strong></td>
+<td><svg class="bi bi-warn bi-warn" aria-hidden="true"><use href="/assets/img/icons.svg#i-warn"></use></svg> 加 KV 约 4.5–5.5GB，能塞但慢</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>可选对比</td>
+</tr>
+<tr>
+<td>Qwen3-VL-2B</td>
+<td style="text-align: right;">2B</td>
+<td style="text-align: right;">约 1.2 + 0.4</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 备选</td>
+<td style="text-align: right;">61.4</td>
+<td style="text-align: right;">84.8</td>
+<td style="text-align: right;">79.2</td>
+<td>备选（生态成熟）</td>
+</tr>
+<tr>
+<td>InternVL3.5-1B</td>
+<td style="text-align: right;">1B</td>
+<td style="text-align: right;">约 0.6 + 0.2</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 可能</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>备选（中文/工具调用待验证）</td>
+</tr>
+<tr>
+<td>SmolVLM2-2.2B</td>
+<td style="text-align: right;">2.2B</td>
+<td style="text-align: right;">约 1.3 + 0.4</td>
+<td><svg class="bi bi-warn bi-warn" aria-hidden="true"><use href="/assets/img/icons.svg#i-warn"></use></svg></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td>不推荐（偏旧）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>尺寸来自 Hugging Face 上 <code>unsloth/Qwen3.5-*-GGUF</code> 的实际文件；视觉 benchmark
+来自 Qwen3.5 官方模型卡（thinking / non-thinking 两列取非思考值）。
+Qwen3.5-0.8B/2B/4B 均为 Apache 2.0，原生 image-text-to-text，支持 tool call parser。
+Intel iGPU 的 5.8GB 是 Ollama Vulkan 实测可用值；模型+KV 建议不超过 5GB。</p>
+</blockquote>
+<h3 id="42-决策">4.2 决策</h3>
+<ul>
+<li><strong>训练 2B 为主，0.8B 为速度兜底，4B 只做对比</strong>：同一套数据/奖励；
+  本机部署先 2B Q4，若单图 &gt;90s 再换 0.8B。</li>
+<li><strong>本机走 Intel Iris Xe 共享显存</strong>：Ollama 0.40 Vulkan 已实测 100% GPU；
+  启动必须同时设 <code>OLLAMA_VULKAN=1</code> 和 <code>OLLAMA_IGPU_ENABLE=1</code>。</li>
+<li><strong>2B 的 Q4+mmproj 约 1.95GB</strong>，加 4k KV 约 1–2GB，总 3–4GB；
+  5.8GB 可用共享显存能跑，但不要开大上下文/大图片。</li>
+<li><strong>备选 Qwen3-VL-2B</strong>：如果 Qwen3.5 的 QLoRA/GRPO 工具链在第 1 周烟测失败，
+  退回 Qwen3-VL-2B（生态成熟）；本机仍可走 Intel Vulkan。</li>
+<li><strong>不选 8B</strong>：共享显存 + 带宽都不够；4B 只做质量对比，不作为 v1 目标。</li>
+<li><strong>不选纯视觉模型（Florence-2 / CLIP）</strong>：它们能做检测/描述，但不会
+  自然语言推理 + 工具调用；本任务需要 VLM。</li>
+</ul>
+<h3 id="43-本机共享显存账">4.3 本机共享显存账</h3>
+<p>Ollama Vulkan 实测（2026-12-11，sm703 1.5B 文本模型）：Intel Iris Xe 共享
+11.1GB、可用 5.8GB；29/29 层卸载，<code>ollama ps</code> 显示 <strong>100% GPU</strong>。
+以下是模型 + KV 的估算，需用 Qwen3.5-2B 实机再测：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th style="text-align: right;">权重</th>
+<th style="text-align: right;">mmproj</th>
+<th style="text-align: right;">KV/开销</th>
+<th style="text-align: right;">合计</th>
+<th>5.8GB 结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.8B Q4_K_M</td>
+<td style="text-align: right;">0.53GB</td>
+<td style="text-align: right;">0.20GB</td>
+<td style="text-align: right;">0.3–0.5GB</td>
+<td style="text-align: right;">1.0–1.2GB</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 很稳</td>
+</tr>
+<tr>
+<td>2B Q4_K_M</td>
+<td style="text-align: right;">1.28GB</td>
+<td style="text-align: right;">0.67GB</td>
+<td style="text-align: right;">1.0–2.0GB</td>
+<td style="text-align: right;">3.0–4.0GB</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 主目标</td>
+</tr>
+<tr>
+<td>2B Q5_K_M</td>
+<td style="text-align: right;">1.44GB</td>
+<td style="text-align: right;">0.67GB</td>
+<td style="text-align: right;">1.0–2.0GB</td>
+<td style="text-align: right;">3.2–4.2GB</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 可试</td>
+</tr>
+<tr>
+<td>4B Q4_K_M</td>
+<td style="text-align: right;">2.5GB</td>
+<td style="text-align: right;">0.67GB</td>
+<td style="text-align: right;">1.5–2.5GB</td>
+<td style="text-align: right;">4.7–5.7GB</td>
+<td><svg class="bi bi-warn bi-warn" aria-hidden="true"><use href="/assets/img/icons.svg#i-warn"></use></svg> 极限/偏慢</td>
+</tr>
+<tr>
+<td>4B Q5_K_M</td>
+<td style="text-align: right;">2.9GB</td>
+<td style="text-align: right;">0.67GB</td>
+<td style="text-align: right;">1.5–2.5GB</td>
+<td style="text-align: right;">5.1–6.1GB</td>
+<td><svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 容易溢出</td>
+</tr>
+</tbody>
+</table></div>
+<p>本机图片输入建议先缩到 <strong>768×576</strong>（训练时用 1024×768 + 多分辨率增强），
+控制视觉 token 和 KV 占用。上下文 4096 足够（单图 + 300–500 输出 token）。</p>
+<hr>
+<h2 id="5-数据与图表管线">5. 数据与图表管线</h2>
+<h3 id="51-行情数据">5.1 行情数据</h3>
+<ul>
+<li>来源：<code>../sm703/data/market.db</code>（只读）；本项目只用
+  <strong>A股 <code>daily_bars</code> / 美股 <code>us_daily_qfq</code> / 加密 <code>crypto_daily</code></strong> 三市场日线，
+  港股/期货暂不使用；</li>
+<li>图表窗口：90 根 bar，截至 <code>t</code> 收盘；指标预热 60 根，窗口内数值全有效；</li>
+<li>时间切分（防止未来泄漏）：</li>
+<li>train：2018-01-01 – 2024-12-31</li>
+<li>val：2025-01-01 – 2025-12-31</li>
+<li>test：2026-01-01 – 2026-11-20</li>
+<li>切分边界留 90 根 bar embargo；同一标的相邻窗口不跨 split；</li>
+<li>规模：train 30k、val 3k、test 3k；v1 <strong>只使用自有渲染图</strong>，不收集真实截图；
+  真实截图测试放到 v2（需要坐标轴 OCR / 比例适配）。</li>
+</ul>
+<h3 id="52-渲染">5.2 渲染</h3>
+<ul>
+<li>尺寸：1024×768（训练）；768×576 / 896×672（本机/增强）；</li>
+<li>主图：K 线 + MA5/10/20/60（可开关）+ 成交量副图；不显示日期/代码/名称；</li>
+<li>横轴：<code>1…90</code> 或纯刻度，不暴露真实日期；</li>
+<li>高对比主题，参考 <code>train_data_maker</code>：纯黑底 + 白字 + 亮黄强调；</li>
+<li>6 种风格（训练增强，不是 6 个模型）：</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>背景</th>
+<th>涨跌色</th>
+<th>指标</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>黑</td>
+<td>红涨/绿跌</td>
+<td>MA + VOL</td>
+<td>主风格</td>
+</tr>
+<tr>
+<td>2</td>
+<td>白</td>
+<td>绿涨/红跌</td>
+<td>MA + VOL</td>
+<td>美股习惯</td>
+</tr>
+<tr>
+<td>3</td>
+<td>黑</td>
+<td>红/绿</td>
+<td>无 MA，有 VOL</td>
+<td>防依赖均线</td>
+</tr>
+<tr>
+<td>4</td>
+<td>深蓝</td>
+<td>青/橙</td>
+<td>无 VOL</td>
+<td>防依赖成交量</td>
+</tr>
+<tr>
+<td>5</td>
+<td>灰白</td>
+<td>蓝/红</td>
+<td>仅 K 线</td>
+<td>极简/难例</td>
+</tr>
+<tr>
+<td>6</td>
+<td>真实截图风格</td>
+<td>不定</td>
+<td>不定</td>
+<td>v2 预留，不参与 v1</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>增强：多分辨率、JPEG 70–95、轻微模糊/亮度/对比度、网格密度变化；
+  <strong>不做旋转/裁剪</strong>（会破坏坐标），v2 再做带 metadata 的裁剪；</li>
+<li>每张图存 <code>metadata.json</code>：图像尺寸、plot bbox、bar→x、price→y、OHLCV、
+  pivots、GT 线、可接受线集合、趋势标签/置信度。</li>
+</ul>
+<h3 id="53-程序化标准答案">5.3 程序化“标准答案”</h3>
+<p>这是整个方案的核心：答案不靠人标，靠行情数据算。</p>
+<h4 id="1-pivot-zigzag">(1) Pivot / ZigZag</h4>
+<ul>
+<li>先算 ATR14；</li>
+<li>用 ATR 阈值 ZigZag（<code>k=2.5–3.0</code>）找交替高低点；</li>
+<li>只保留在 <code>t</code> 之前已确认的 pivot（确认需要后续 bar，但不晚于 <code>t</code>）；</li>
+<li>过滤：相邻 pivot 至少 5 根 bar；pivot 到窗口边缘至少 3 根；</li>
+<li>标注 <code>HH/HL/LH/LL</code>（相对上一个同类 pivot）。</li>
+</ul>
+<h4 id="2-趋势标签">(2) 趋势标签</h4>
+<p>“当前趋势”定义为最近 60 根 bar 的已确认结构，不是预测未来：</p>
+<ul>
+<li>结构法：最近两个高点、两个低点同时抬高 → <code>up</code>；同时降低 → <code>down</code>；
+  其余 → <code>range</code>；</li>
+<li>辅助法：EMA20 斜率、EMA20/60 相对位置、ADX(14)、线性回归斜率 t 值；</li>
+<li>三票表决（结构 / 均线 / 回归），一致 → 高置信；两票 → 中置信；
+  分裂 → <code>range</code> 或低置信；</li>
+<li>强度：ADX + 斜率 + 通道宽度 → <code>weak/medium/strong</code>；</li>
+<li>只把<strong>高置信</strong>样本用于 RL；SFT 可用中置信但降权。</li>
+</ul>
+<h4 id="3-趋势线">(3) 趋势线</h4>
+<ul>
+<li>上升：用最近 3 个 Higher Low 两两连线，候选线按以下分数选：</li>
+<li>触碰：pivot low 到线距离 ≤ 0.4×ATR 记一次；</li>
+<li>违背：收盘跌破线 &gt; 0.6×ATR 扣分；</li>
+<li>新近性：越近的 pivot 权重越高；</li>
+<li>斜率必须为正；</li>
+<li>下降：对称，用 Lower High；</li>
+<li>震荡：不强行画斜线，画水平支撑/压力；</li>
+<li>保留 <strong>top-3 可接受线</strong>（分数接近最优的合理替代），供 verifier 取最优匹配；</li>
+<li>通道：过对侧 pivot 作平行线，作为可选的第二条线。</li>
+</ul>
+<h4 id="4-支撑-压力">(4) 支撑 / 压力</h4>
+<ul>
+<li>对 pivot 价格做 DBSCAN 聚类（<code>eps=0.6×ATR</code>）；</li>
+<li>分数 = 触碰次数 + 新近性 + pivot 处成交量；</li>
+<li>取最近收盘价下方最强的 1–2 个支撑、上方最强的 1–2 个压力；</li>
+<li>输出为水平线或窄带（zone）。</li>
+</ul>
+<h4 id="5-难点与处理">(5) 难点与处理</h4>
+<ul>
+<li>趋势线天然有歧义：用“可接受集合 + 容差”，不要求唯一；</li>
+<li>标签噪声：高置信过滤 + 200 张人工抽查 + 报告置信区间；</li>
+<li>极端行情：涨跌停/插针/停牌，渲染时保留缺口，不强行修补。</li>
+</ul>
+<h3 id="54-数据格式">5.4 数据格式</h3>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"a_sh600000_20240115_90"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"image"</span><span class="p">:</span><span class="w"> </span><span class="s2">"charts/a/sh600000_20240115.png"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="s2">"charts/a/sh600000_20240115.json"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"prompt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"分析这张日线K线图的当前趋势，并调用工具画线。只输出JSON。"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"target"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"analysis"</span><span class="p">:</span><span class="w"> </span><span class="s2">"……"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"trend"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"direction"</span><span class="p">:</span><span class="w"> </span><span class="s2">"up"</span><span class="p">,</span><span class="w"> </span><span class="nt">"strength"</span><span class="p">:</span><span class="w"> </span><span class="s2">"medium"</span><span class="p">,</span><span class="w"> </span><span class="nt">"structure"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HH/HL"</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"calls"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"gt"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"trend"</span><span class="p">:</span><span class="w"> </span><span class="s2">"up"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.86</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"pivots"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">    </span><span class="nt">"acceptable_lines"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">    </span><span class="nt">"sr_zones"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li>图片存 <code>outputs/charts/</code>（不入库）；JSONL 存 <code>outputs/train.jsonl</code>；</li>
+<li>30k 张 1024×768 PNG 约 3–5GB；可转 JPEG 降到 1.5–2GB。</li>
+</ul>
+<hr>
+<h2 id="6-可验证奖励核心">6. 可验证奖励（核心）</h2>
+<h3 id="61-为什么能-rl">6.1 为什么能 RL</h3>
+<p>普通“看图说话”没有唯一答案，难以给奖励；K 线画线可以：</p>
+<ul>
+<li>行情数据能算出 pivot、趋势线、支撑压力；</li>
+<li>画线是几何对象，可以算距离、角度、覆盖率；</li>
+<li>趋势标签是离散类别，可以算准确率；</li>
+<li>格式/工具调用是规则，可以 0/1 判定。</li>
+</ul>
+<p>教师只负责<strong>语言风格和难例分析</strong>，不负责定义真理；真理来自行情数据。
+这样 RL 奖励不依赖 LLM judge，也不会被教师的坐标幻觉带偏。</p>
+<h3 id="62-坐标与容差">6.2 坐标与容差</h3>
+<ul>
+<li>坐标：归一化 <code>[0,1]</code>，原点左上；图像对角线 <code>D=sqrt(W²+H²)</code>；</li>
+<li>趋势线：</li>
+<li>点到线平均距离 ≤ <strong>1.0% D</strong> 算命中；</li>
+<li>角度误差 ≤ <strong>5°</strong>；</li>
+<li>端点到最近 GT 端点 ≤ <strong>1.5% D</strong>；</li>
+<li>x 覆盖重叠 ≥ 60%；</li>
+<li>水平线：y 误差 ≤ <strong>1.5% 图高</strong>；x 覆盖 ≥ 60%；</li>
+<li>pivot：距离 ≤ <strong>2.0% D</strong>，且类型（HH/HL/LH/LL）一致；</li>
+<li>允许“更长的线”：只要覆盖 GT 区间且不违背价格，不惩罚延伸。</li>
+</ul>
+<h3 id="63-奖励表">6.3 奖励表</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th style="text-align: right;">权重</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>趋势方向</td>
+<td style="text-align: right;">0.25</td>
+<td>完全正确 1；up/down 与 range 相邻 0.3；相反 0</td>
+</tr>
+<tr>
+<td>趋势线几何</td>
+<td style="text-align: right;">0.30</td>
+<td>距离/角度/端点/覆盖加权；匈牙利匹配；多余线/缺关键线扣分</td>
+</tr>
+<tr>
+<td>支撑压力</td>
+<td style="text-align: right;">0.15</td>
+<td>y 误差 + x 覆盖；匹配到最近 S/R zone</td>
+</tr>
+<tr>
+<td>Pivot/结构</td>
+<td style="text-align: right;">0.10</td>
+<td>最近 pivot 距离 + 类型；结构标签</td>
+</tr>
+<tr>
+<td>格式/合法性</td>
+<td style="text-align: right;">0.10</td>
+<td>JSON、schema、坐标范围、工具名、≤6 条</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td style="text-align: right;">0.10</td>
+<td>趋势与线方向/支撑压力位置不矛盾</td>
+</tr>
+</tbody>
+</table></div>
+<p>趋势线单条得分：</p>
+<div class="hl"><pre><span></span><code>r_line = 0.40 * exp(-d / (0.01D))
+       + 0.20 * exp(-Δθ / 5°)
+       + 0.20 * exp(-e / (0.02D))
+       + 0.20 * coverage
+</code></pre></div>
+
+<ul>
+<li><code>d</code>：预测线采样 32 点，到最近可接受 GT 线的平均垂直距离；</li>
+<li><code>Δθ</code>：与最佳 GT 线的夹角；</li>
+<li><code>e</code>：两端点到 GT 线端点的平均距离；</li>
+<li><code>coverage</code>：x 区间 IoU；</li>
+<li>用匈牙利算法把预测线匹配到 GT 线，最大化总奖励；</li>
+<li>超过 6 条线、重复线、画到坐标轴外、竖直线：扣分或判 0。</li>
+</ul>
+<h3 id="64-防作弊">6.4 防“作弊”</h3>
+<ul>
+<li>不奖励“画得多”：线数上限 6，多余扣分；</li>
+<li>不奖励“画得长”：只要求覆盖关键区间，乱延伸扣分；</li>
+<li>不奖励“文字漂亮”：文本不做 LLM judge，只查长度/格式/是否含关键方向词；
+  语言质量由 SFT 教师数据负责；</li>
+<li>不让模型只输出 <code>range</code> 逃避：类别平衡 + range 也要给水平线；</li>
+<li>测试集按时间切分，真人抽查 200 张，防止奖励过拟合。</li>
+</ul>
+<h3 id="65-已落地">6.5 已落地</h3>
+<ul>
+<li><code>src/sm704/verifier.py</code>：趋势/线/水平线/pivot/格式/一致性奖励；</li>
+<li><code>src/sm704/repair.py</code>：教师坐标回贴到 GT 线/zone/pivot，趋势强制对齐 GT；</li>
+<li><code>scripts/repair_teacher.py</code>：教师 raw → SFT 数据（按 reward 过滤）；</li>
+<li><code>tests/test_verifier.py</code> / <code>tests/test_repair.py</code>：固定样例核对。</li>
+</ul>
+<hr>
+<h2 id="7-教师蒸馏">7. 教师蒸馏</h2>
+<h3 id="71-教师必须是-vlm">7.1 教师必须是 VLM</h3>
+<p><strong>关键提醒</strong>：sm703 里的 DeepSeek V4.1 Flash 是按文本教师接入的；它是否支持
+图像输入需要先确认，不能直接假设。本项目教师必须是视觉语言模型（VLM）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>教师</th>
+<th>获取方式</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MiniMax-M4</strong></td>
+<td>API（已验证）</td>
+<td>可看图、JSON 稳、推理强；适合 pilot/难例</td>
+<td>输出 reasoning 多；CNY 5/20 per 1M</td>
+</tr>
+<tr>
+<td><strong>MiniMax-M3.1-Flash</strong></td>
+<td>API（已验证）</td>
+<td>可看图；便宜（CNY 1/4），适合 20k 批量</td>
+<td>质量略低，reasoning 偏长</td>
+</tr>
+<tr>
+<td>Qwen3.5-122B-A10B</td>
+<td>API / 多卡自托管</td>
+<td>中文强、视觉强、同家族</td>
+<td>API 成本/限流</td>
+</tr>
+<tr>
+<td>Qwen3-VL-235B-A22B</td>
+<td>API / 多卡</td>
+<td>视觉 grounding 强</td>
+<td>体量大、成本高</td>
+</tr>
+<tr>
+<td>Gemini 2.5/3 Pro</td>
+<td>API</td>
+<td>推理强、图表理解好</td>
+<td>网络/合规/成本</td>
+</tr>
+<tr>
+<td>Qwen3.5-35B-A3B</td>
+<td>3090 4-bit 自托管</td>
+<td>无按次费用</td>
+<td>20k 张太慢，不适合全量</td>
+</tr>
+</tbody>
+</table></div>
+<p>建议：<strong>MiniMax-M4 跑 500 张 pilot + 难例；MiniMax-M3.1-Flash 跑 20k 批量</strong>；
+Qwen/Gemini 作为备选。MiniMax-M4 是 reasoning 模型：
+<code>thinking.type=disabled</code> 会被拒绝，用 <code>reasoning_effort=low</code>，<code>max_tokens≥4096</code>；
+否则 reasoning 会吃满 token，content 为空。</p>
+<h3 id="72-两阶段蒸馏">7.2 两阶段蒸馏</h3>
+<p><strong>Pass 1：自由分析（不给答案）</strong></p>
+<ul>
+<li>输入：图 + “这是日线 K 线图，请分析当前趋势并画线，输出 JSON”；</li>
+<li>输出：教师自己的 analysis + calls；</li>
+<li>用 verifier 打分，记录“教师与算法 GT 的一致性”。</li>
+</ul>
+<p><strong>Pass 2：答案条件重写（给答案）</strong></p>
+<ul>
+<li>把算法 GT 摘要给教师：</li>
+<li>趋势：up/down/range；结构：HH/HL；</li>
+<li>关键支撑/压力；</li>
+<li>可接受趋势线端点（像素/归一化坐标）；</li>
+<li>要求教师“基于图，写一段与算法结论一致的分析，并输出画线调用”；</li>
+<li>坐标不直接信教师：把教师线的端点<strong>回贴</strong>到最近的 GT 可接受线/关键 pivot；</li>
+<li>如果教师趋势与 GT 冲突，重试或丢弃；不要制造矛盾标签。</li>
+</ul>
+<p>这样得到的 SFT 目标：<strong>教师风格的分析 + 算法级准确的坐标</strong>。
+这正是“给答案，让模型自己探究”的第一步：学生看到的是图和答案，学习“如何从图走到答案”。</p>
+<p>代码路径：<code>scripts/generate_teacher.py</code> 生成 raw → <code>scripts/repair_teacher.py</code>
+做坐标回贴/reward 过滤 → <code>outputs/teacher_sft.jsonl</code>。</p>
+<h3 id="73-prompt-草案">7.3 Prompt 草案</h3>
+<div class="hl"><pre><span></span><code>你是专业的 K 线形态分析师。图中是一段日线 K 线（不显示代码/日期）。
+任务：
+1) 判断当前趋势（up/down/range）、强度、结构（HH/HL/LH/LL）；
+2) 指出 1–2 个关键支撑、1–2 个关键压力；
+3) 用最多 6 个工具调用画线/标注。
+
+坐标规则：x,y 为图像归一化坐标，[0,1]，原点左上。
+工具：draw_trendline / draw_horizontal / draw_zone / draw_channel /
+      mark_pivot / annotate。
+只输出 JSON，不要 markdown，不要解释 JSON 之外的内容。
+analysis 用中文，2–4 句，不超过 120 字。
+</code></pre></div>
+
+<h3 id="74-成本与缓存">7.4 成本与缓存</h3>
+<p>按 MiniMax 官方价（2026-12，人民币/百万 token）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">输入</th>
+<th style="text-align: right;">输出</th>
+<th style="text-align: right;">20k 张估算（2.2k in + 1.5k out）</th>
+<th style="text-align: right;">500 张 pilot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MiniMax-M4</td>
+<td style="text-align: right;">¥5</td>
+<td style="text-align: right;">¥20</td>
+<td style="text-align: right;">约 <strong>¥820（≈$114）</strong></td>
+<td style="text-align: right;">约 <strong>¥21（≈$3）</strong></td>
+</tr>
+<tr>
+<td>MiniMax-M3.1-Flash</td>
+<td style="text-align: right;">¥1</td>
+<td style="text-align: right;">¥4</td>
+<td style="text-align: right;">约 <strong>¥164（≈$23）</strong></td>
+<td style="text-align: right;">约 <strong>¥4（≈$0.6）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>实际 4 张 smoke：M4 单张约 3.3k tokens，单张约 ¥0.05；</li>
+<li>建议：pilot 500 用 M4；20k 批量用 M3.1-Flash；难例 10–20% 再回 M4；</li>
+<li>以图片 hash 缓存到 <code>outputs/teacher_cache/</code>；重跑跳过；</li>
+<li>并发 4–8；失败重试 2 次；预算上限 <code>--budget</code>；</li>
+<li>M4 必须 <code>reasoning_effort=low</code> + <code>max_tokens≥4096</code>，否则 reasoning 吃满、
+  content 为空；<code>thinking.type=disabled</code> 不被允许；</li>
+<li>429：指数退避 + <code>SM704_TEACHER_MIN_INTERVAL=2.0</code>，workers 2–3，不要 6 并发；</li>
+<li>402 Payment Required：余额/额度不足，客户端不重试并停止批次，充值后继续。</li>
+</ul>
+<h3 id="75-数据配比">7.5 数据配比</h3>
+<ul>
+<li>70% 教师 + GT 回贴（自然语言好）；</li>
+<li>20% 算法 GT + 模板化分析（便宜、覆盖全）；</li>
+<li>10% 难例/震荡/冲突（range、假突破、缺口）；</li>
+<li>类别平衡：up/down/range 各约 1/3；按标的/日期去重，避免相邻窗口泄漏。</li>
+</ul>
+<h3 id="76-rag-语料已落地">7.6 RAG 语料（已落地）</h3>
+<p>教师侧加一层<strong>本地 BM25 RAG</strong>，只用公开材料做术语/形态定义参考：</p>
+<ul>
+<li>语料：47 篇、源文本约 471 万字符、10,106 chunks；</li>
+<li>Wikipedia EN/ZH（CC BY-SA 4.0）</li>
+<li>Project Gutenberg 公版书 6 本</li>
+<li>Internet Archive 公版书 3 本（Wyckoff / Hamilton / Carret）</li>
+<li>arXiv 摘要 10 篇</li>
+<li>TA-Lib / stockstats 文档</li>
+<li><strong>不是 LLM 生成</strong>：<code>scripts/fetch_rag_corpus.py</code> 从网页/公版书抓取；
+  不用教师 API 造语料；</li>
+<li>检索：中文查询自动补英文术语（趋势线→trend line、支撑→support 等），
+  top-4 且每个文档最多一个 chunk，避免同页重复；</li>
+<li>教师 prompt 里只放“参考资料摘录”，并要求以图为准、不要照抄；</li>
+<li>学生模型推理不依赖 RAG/API（知识蒸馏进权重）；</li>
+<li>命令见 <code>rag/README.md</code>：
+  <code>python3 scripts/build_rag_index.py</code> / <code>python3 scripts/query_rag.py "..."</code>。</li>
+</ul>
+<hr>
+<h2 id="8-训练配方">8. 训练配方</h2>
+<h3 id="81-stage-0基线">8.1 Stage 0：基线</h3>
+<ul>
+<li>用 0.8B / 2B 零样本跑 200 张 test 图；</li>
+<li>记录 JSON 合法率、趋势 F1、线命中率、延迟；</li>
+<li>目的：证明微调有增益，而不是“本来就会”。</li>
+</ul>
+<h3 id="82-stage-1sft-冷启动">8.2 Stage 1：SFT 冷启动</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据</td>
+<td>15k 教师+GT，1k val</td>
+</tr>
+<tr>
+<td>模型</td>
+<td>Qwen3.5-2B 主 / 0.8B 兜底（post-trained）</td>
+</tr>
+<tr>
+<td>微调</td>
+<td>QLoRA 4-bit NF4，LoRA r=32，alpha=64，dropout 0.05</td>
+</tr>
+<tr>
+<td>目标模块</td>
+<td>LLM 全部 linear + vision merger；<strong>先冻结 vision encoder</strong></td>
+</tr>
+<tr>
+<td>序列</td>
+<td>max_seq_len 4096；图片 1024×768（训练）/ 多分辨率增强</td>
+</tr>
+<tr>
+<td>batch</td>
+<td>1–2 / GPU，grad accum 8–16</td>
+</tr>
+<tr>
+<td>LR</td>
+<td>1e-4（LoRA），cosine，warmup 3%</td>
+</tr>
+<tr>
+<td>epoch</td>
+<td>2；早停看 val loss + 自动指标</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>RTX 3090 24GB；0.8B 约 2–3h，2B 约 4–5h</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>adapter + merged_16bit + GGUF</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>loss 只算 assistant 部分；image token / prompt 全部 mask；</li>
+<li>不训练长 CoT：analysis 控制在 2–4 句；需要“思考”时另开 thinking 模式；</li>
+<li>如果 0.8B 欠拟合：先加数据/epoch，再解冻 vision 最后 2 层，最后才换 2B。</li>
+</ul>
+<h3 id="83-stage-2grpo-star">8.3 Stage 2：GRPO / STaR</h3>
+<p><strong>GRPO 目标配置</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始化</td>
+<td>SFT 模型</td>
+</tr>
+<tr>
+<td>prompts</td>
+<td>3k 高置信 + 20% 难例</td>
+</tr>
+<tr>
+<td>rollout</td>
+<td>G=8，temperature 0.9，top_p 0.95，max_new_tokens 512</td>
+</tr>
+<tr>
+<td>奖励</td>
+<td>§6.3，group normalize</td>
+</tr>
+<tr>
+<td>LR</td>
+<td>1e-6 – 2e-6</td>
+</tr>
+<tr>
+<td>KL</td>
+<td>0.02（reference = SFT）</td>
+</tr>
+<tr>
+<td>batch</td>
+<td>8 prompts/step（64 序列）</td>
+</tr>
+<tr>
+<td>epoch</td>
+<td>1–2</td>
+</tr>
+<tr>
+<td>框架</td>
+<td>ms-swift GRPO（优先）/ TRL GRPO / verl；vLLM 做 rollout</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>3090 24GB（0.8B 可，2B 紧）；不够用 4090/A100</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>0.8B 约 3–5h；2B 约 8–12h</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Hint curriculum（“给答案”的工程实现）</strong></p>
+<ul>
+<li>前 20% steps：50% 概率在 prompt 里加 <code>[参考] 结构=up</code>（只给趋势，不给坐标）；</li>
+<li>后 80%：完全撤掉 hint；</li>
+<li>推理永远不给 hint；</li>
+<li>目的：早期降低探索难度，后期让模型独立；如果发现依赖 hint，直接取消。</li>
+</ul>
+<p><strong>STaR 兜底（强烈建议先跑）</strong></p>
+<ul>
+<li>对每个 prompt 采样 8 条，verifier 打分；</li>
+<li>保留分数 ≥0.8 的 1–2 条，加入 SFT 数据；</li>
+<li>若全组都低于阈值，取 top-1，且只保留“JSON 合法 + 趋势正确”的样本；</li>
+<li>重新 SFT 1 epoch；重复 2–3 轮；</li>
+<li>优点：比 GRPO 稳，适合 0.8B；缺点：探索多样性不如 RL。</li>
+<li>建议顺序：SFT → STaR 1 轮 → GRPO；如果 GRPO 崩，回退 STaR。</li>
+</ul>
+<h3 id="84-可选2b-08b-蒸馏">8.4 可选：2B → 0.8B 蒸馏</h3>
+<p>如果 0.8B 单独训练到瓶颈：</p>
+<ul>
+<li>用 2B SFT/RL 模型在 20k 无标注图上生成；</li>
+<li>verifier 过滤 + GT 回贴；</li>
+<li>用这批数据再 SFT 0.8B（sequence-level KD）；</li>
+<li>成本低，可能比直接 RL 0.8B 更稳。</li>
+</ul>
+<h3 id="85-训练阶段汇总">8.5 训练阶段汇总</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>模型</th>
+<th>数据</th>
+<th>GPU</th>
+<th style="text-align: right;">预计</th>
+<th style="text-align: right;">费用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SFT-2B</td>
+<td>Qwen3.5-2B</td>
+<td>15k</td>
+<td>3090</td>
+<td style="text-align: right;">4–5h</td>
+<td style="text-align: right;">$0.8–1.0</td>
+</tr>
+<tr>
+<td>SFT-0.8B</td>
+<td>Qwen3.5-0.8B</td>
+<td>15k</td>
+<td>3090</td>
+<td style="text-align: right;">2–3h</td>
+<td style="text-align: right;">$0.4–0.6</td>
+</tr>
+<tr>
+<td>GRPO-2B</td>
+<td>2B</td>
+<td>3k×8</td>
+<td>3090/4090</td>
+<td style="text-align: right;">8–12h</td>
+<td style="text-align: right;">$1.5–6</td>
+</tr>
+<tr>
+<td>STaR/GRPO-0.8B</td>
+<td>0.8B</td>
+<td>3k×8</td>
+<td>3090</td>
+<td style="text-align: right;">3–5h</td>
+<td style="text-align: right;">$0.6–1.0</td>
+</tr>
+<tr>
+<td>量化/评测</td>
+<td>—</td>
+<td>—</td>
+<td>本机/3090</td>
+<td style="text-align: right;">1–2h</td>
+<td style="text-align: right;">$0.2–0.4</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="86-工程注意">8.6 工程注意</h3>
+<ul>
+<li>Qwen3.5 是混合架构（Gated DeltaNet + Gated Attention），<strong>第 1 周先做 20 步烟测</strong>；</li>
+<li>确认 ms-swift / Unsloth / TRL 对 Qwen3.5 VL + QLoRA + GRPO 的实际支持；</li>
+<li>不支持就降级：Qwen3-VL-2B（生态成熟）或 HF + PEFT 手写训练循环；</li>
+<li>图片 token 多，先降分辨率/序列长度，再降 batch；不要一上来 OOM 调半天；</li>
+<li>云端下载用阿里云 PyPI + ModelScope（见 sm703 NEXGPU_NOTES），别直连 HF；</li>
+<li>训练完立刻下载 adapter/merged/GGUF 并销毁实例，避免存储费。</li>
+</ul>
+<hr>
+<h2 id="9-工具协议与推理闭环">9. 工具协议与推理闭环</h2>
+<h3 id="91-工具表">9.1 工具表</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>tool</th>
+<th>args</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>draw_trendline</code></td>
+<td><code>x1,y1,x2,y2,extend,role</code></td>
+<td>趋势线/通道线；role=support/resistance</td>
+</tr>
+<tr>
+<td><code>draw_horizontal</code></td>
+<td><code>y,x1,x2,label</code></td>
+<td>水平支撑/压力</td>
+</tr>
+<tr>
+<td><code>draw_zone</code></td>
+<td><code>y1,y2,x1,x2,label</code></td>
+<td>支撑/压力带</td>
+</tr>
+<tr>
+<td><code>draw_channel</code></td>
+<td><code>x1,y1,x2,y2,offset</code></td>
+<td>通道（可选）</td>
+</tr>
+<tr>
+<td><code>mark_pivot</code></td>
+<td><code>x,y,kind</code></td>
+<td>HH/HL/LH/LL</td>
+</tr>
+<tr>
+<td><code>annotate</code></td>
+<td><code>x,y,text</code></td>
+<td>文字标注</td>
+</tr>
+<tr>
+<td><code>clear</code></td>
+<td>—</td>
+<td>清空（可选）</td>
+</tr>
+</tbody>
+</table></div>
+<p>约束：最多 6 个调用；坐标必须在 <code>[0,1]</code>；线不能退化（长度 &lt; 5% 图宽）；
+水平/垂直线只允许用 <code>draw_horizontal</code> 等专用工具；不画到坐标轴外；文字 ≤12 字。</p>
+<h3 id="92-执行器">9.2 执行器</h3>
+<div class="hl"><pre><span></span><code>模型 JSON → 解析/校验 → 归一化坐标 × 图像尺寸 → SVG/Canvas 覆盖层
+         → 可选吸附：若来自自有渲染器，端点吸附到最近 bar 的 high/low
+         → 展示 analysis + 图
+</code></pre></div>
+
+<ul>
+<li>吸附只在“有 metadata”时启用，容差 1.5% D；用户上传的截图不吸附；</li>
+<li>Web Demo 支持上传、示例图、清空、导出 PNG；</li>
+<li>v2 可做“画完再让模型看一眼自检”，v1 不做（0.8B 容易越改越糟）。</li>
+</ul>
+<h3 id="93-prompt-模板">9.3 Prompt 模板</h3>
+<div class="hl"><pre><span></span><code>System:
+你是 K 线形态分析助手。只输出合法 JSON；不构成投资建议。
+
+User:
+[image]
+这是 {timeframe} K 线图。分析当前趋势，指出关键支撑/压力，
+并用最多 6 个工具调用画线。坐标用 [0,1] 归一化，原点左上。
+输出字段：analysis, trend{direction,strength,structure,support,resistance}, calls[]。
+</code></pre></div>
+
+<h3 id="94-安全与合规">9.4 安全与合规</h3>
+<ul>
+<li>输出加免责声明；不出现“买入/卖出/目标价/仓位”；</li>
+<li>不预测收益，不做个股推荐；</li>
+<li>本地推理，图片不上传（教师蒸馏阶段除外，且图已去代码/日期）。</li>
+</ul>
+<hr>
+<h2 id="10-评测">10. 评测</h2>
+<h3 id="101-测试集">10.1 测试集</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>集合</th>
+<th style="text-align: right;">规模</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>合成 test（时间外推）</td>
+<td style="text-align: right;">3k</td>
+<td>主指标</td>
+</tr>
+<tr>
+<td>高置信子集</td>
+<td style="text-align: right;">1k</td>
+<td>看模型上限</td>
+</tr>
+<tr>
+<td>难例（range/冲突/缺口）</td>
+<td style="text-align: right;">500</td>
+<td>稳健性</td>
+</tr>
+<tr>
+<td>风格/尺寸 OOD（自有渲染器）</td>
+<td style="text-align: right;">500</td>
+<td>换主题、换分辨率、换指标开关</td>
+</tr>
+<tr>
+<td>真实截图</td>
+<td style="text-align: right;">v2</td>
+<td>v1 不做；需要时先加坐标轴校准</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="102-指标">10.2 指标</h3>
+<ul>
+<li>趋势：accuracy、macro-F1、混淆矩阵；</li>
+<li>结构：HH/HL/LH/LL 准确率；</li>
+<li>趋势线：命中率（r_line ≥0.6）、平均距离/角度误差、多余线比例；</li>
+<li>S/R：命中率、y 误差、覆盖率；</li>
+<li>Pivot：命中率/类型准确率；</li>
+<li>工具：JSON 合法率、schema 通过率、执行成功率；</li>
+<li>一致性：趋势与线方向矛盾率；</li>
+<li>延迟：本机 2B / 0.8B 单图 P50/P95；</li>
+<li>人工：100 张 × 3 人，1–5 分，盲评 SFT/RL/教师。</li>
+</ul>
+<h3 id="103-基线">10.3 基线</h3>
+<ul>
+<li>零样本 Qwen3.5-0.8B / 2B；</li>
+<li>教师 VLM（上限参考）；</li>
+<li>纯算法 ZigZag + 规则（几何上限，不给语言）；</li>
+<li>SFT vs SFT+STaR vs SFT+GRPO。</li>
+</ul>
+<h3 id="104-验收-go-no-go">10.4 验收 / Go-No-Go</h3>
+<p>SFT 后先看：</p>
+<ul>
+<li>2B（主目标）：趋势 F1 ≥0.55、线命中 ≥0.45 → 继续 RL；</li>
+<li>0.8B（速度兜底）：达到 2B 的 90% 以内就保留，否则只作为低配；</li>
+<li>若 2B 明显不达标 → 收窄任务（只画 1 条线 + 趋势），或改“候选线选择”
+  混合方案（算法给 3 条候选，模型选并解释）；</li>
+<li>若 2B 达标但本机 Intel GPU 单图 &gt;90s → 降 0.8B 或缩图片/输出。</li>
+</ul>
+<hr>
+<h2 id="11-本机部署intel-iris-xe-共享显存">11. 本机部署（Intel Iris Xe 共享显存）</h2>
+<h3 id="111-已验证的-vulkan-路径">11.1 已验证的 Vulkan 路径</h3>
+<p>2026-12-11 实测（Ollama 0.40.11）：</p>
+<div class="hl"><pre><span></span><code><span class="nv">OLLAMA_VULKAN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OLLAMA_IGPU_ENABLE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>ollama<span class="w"> </span>serve
+ollama<span class="w"> </span>run<span class="w"> </span>sm703<span class="w"> </span><span class="s2">"你好"</span>
+ollama<span class="w"> </span>ps
+<span class="c1"># NAME ... PROCESSOR</span>
+<span class="c1"># sm703 ... 100% GPU</span>
+</code></pre></div>
+
+<p>日志确认：</p>
+<div class="hl"><pre><span></span><code>inference compute ... library=Vulkan ... description="Intel(R) Iris(R) Xe Graphics (TGL GT2)"
+... total="11.1 GiB" available="5.8 GiB"
+load_tensors: offloaded 29/29 layers to GPU
+</code></pre></div>
+
+<p><strong>关键坑</strong>：只设 <code>OLLAMA_VULKAN=1</code> 不够，Ollama 会
+<code>dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1</code>；
+必须同时设 <code>OLLAMA_IGPU_ENABLE=1</code>。MX350 的 <code>nvidia-smi</code> 报错不再阻塞；
+不要用 NVIDIA 驱动状态判断本机能不能跑。</p>
+<h3 id="112-导出与量化">11.2 导出与量化</h3>
+<div class="hl"><pre><span></span><code>LoRA adapter → merge_16bit → GGUF
+  ├── 2B Q4_K_M（1.28GB）+ mmproj-F16（0.67GB）  ← 本机主目标
+  ├── 0.8B Q4_K_M（0.53GB）+ mmproj-F16（0.20GB）← 速度兜底
+  ├── 2B Q5_K_M（1.44GB）+ mmproj-F16（0.67GB）  ← 画质优先，可试
+  └── AWQ/GPTQ（可选，云端 vLLM 评测）
+</code></pre></div>
+
+<h3 id="113-模型导入">11.3 模型导入</h3>
+<p>优先用 Ollama 直接导入 GGUF；如果视觉 projector 导入失败，改用
+llama.cpp Vulkan（<code>-DGGML_VULKAN=ON</code>）：</p>
+<div class="hl"><pre><span></span><code><span class="c1"># 方式 A：Ollama（若支持 FROM gguf + mmproj）</span>
+ollama<span class="w"> </span>create<span class="w"> </span>sm704<span class="w"> </span>-f<span class="w"> </span>deploy/Modelfile
+ollama<span class="w"> </span>run<span class="w"> </span>sm704
+
+<span class="c1"># 方式 B：llama.cpp Vulkan</span>
+llama-server<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-m<span class="w"> </span>Qwen3.5-2B-Q4_K_M.gguf<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--mmproj<span class="w"> </span>mmproj-F16.gguf<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-ngl<span class="w"> </span><span class="m">99</span><span class="w"> </span>-c<span class="w"> </span><span class="m">4096</span><span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span>
+</code></pre></div>
+
+<ul>
+<li>上下文 4096；图片客户端先缩到 768×576；</li>
+<li>模型 + KV 建议不超过 5GB；OOM 时降到 Q4_K_S / 2048 上下文 / 640×480；</li>
+<li>不要开 32k 上下文；视觉 token 会吃显存。</li>
+</ul>
+<h3 id="114-预期速度估算需实测">11.4 预期速度（估算，需实测）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th style="text-align: right;">生成速度</th>
+<th style="text-align: right;">单图总延迟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2B Q4，Intel Vulkan</td>
+<td style="text-align: right;">2–8 tok/s</td>
+<td style="text-align: right;">30–90s</td>
+</tr>
+<tr>
+<td>0.8B Q4，Intel Vulkan</td>
+<td style="text-align: right;">8–20 tok/s</td>
+<td style="text-align: right;">10–45s</td>
+</tr>
+<tr>
+<td>2B Q4，CPU 4C（兜底）</td>
+<td style="text-align: right;">1–3 tok/s</td>
+<td style="text-align: right;">2–5min</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果太慢：输出只保留 JSON（不要长 analysis）、图片 640×480、max_new_tokens 256；
+仍不够就部署 0.8B。</p>
+<h3 id="115-web-demo">11.5 Web Demo</h3>
+<ul>
+<li>FastAPI + 原生 HTML/JS（或轻量 Canvas/SVG）；</li>
+<li>上传图 → 调本地 OpenAI 兼容接口 → 解析 JSON → 画覆盖层；</li>
+<li>左侧分析、右侧图；支持清空/导出；</li>
+<li>不做账号、不上传云端；纯本地。</li>
+</ul>
+<hr>
+<h2 id="12-计划与预算">12. 计划与预算</h2>
+<h3 id="121-里程碑6-周兼职节奏">12.1 里程碑（6 周，兼职节奏）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>周</th>
+<th>交付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1</td>
+<td>仓库骨架、数据加载、渲染器、pivot/trendline/S-R GT、verifier；500 张 pilot；零样本基线</td>
+</tr>
+<tr>
+<td>W2</td>
+<td>教师 pilot 500；SFT 5k；云端 20 步烟测；SFT baseline 评测</td>
+</tr>
+<tr>
+<td>W3</td>
+<td>教师全量 20k；SFT 2B 主模型 + 0.8B 兜底；自动评测 + 错误分析</td>
+</tr>
+<tr>
+<td>W4</td>
+<td>STaR / GRPO；奖励调参；对比评测</td>
+</tr>
+<tr>
+<td>W5</td>
+<td>量化、GGUF、本机 Intel Vulkan、Web Demo；风格/尺寸 OOD 测试</td>
+</tr>
+<tr>
+<td>W6</td>
+<td>人工评测、Model Card、报告、迭代/收尾</td>
+</tr>
+</tbody>
+</table></div>
+<p>全职可压到 3–4 周。</p>
+<h3 id="122-预算">12.2 预算</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th style="text-align: right;">估算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>教师 API（20k 图）</td>
+<td style="text-align: right;">$23（M3.1-Flash）– $114（M4）</td>
+</tr>
+<tr>
+<td>云 GPU（3090，约 20–25h）</td>
+<td style="text-align: right;">$4–6</td>
+</tr>
+<tr>
+<td>云存储/流量</td>
+<td style="text-align: right;">$2–5</td>
+</tr>
+<tr>
+<td>意外/重跑</td>
+<td style="text-align: right;">$10–20</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td style="text-align: right;"><strong>$40–145</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>先花 $3–5 用 M4 做 500 张 pilot，确认质量后批量用 M3.1-Flash，难例再回 M4。</p>
+<hr>
+<h2 id="13-风险与对策">13. 风险与对策</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>风险</th>
+<th>概率</th>
+<th>影响</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2B 画线/坐标精度不足</td>
+<td>高</td>
+<td>高</td>
+<td>先 SFT/STaR；0.8B 只做速度兜底；4B 对比；收窄输出</td>
+</tr>
+<tr>
+<td>趋势线歧义导致奖励误判</td>
+<td>高</td>
+<td>中</td>
+<td>top-k 可接受线 + 容差 + 人工抽查</td>
+</tr>
+<tr>
+<td>教师坐标幻觉</td>
+<td>高</td>
+<td>中</td>
+<td>坐标回贴 GT；教师只负责语言；verifier 过滤</td>
+</tr>
+<tr>
+<td>GRPO 不稳定/奖励塌缩</td>
+<td>中</td>
+<td>中</td>
+<td>冷启动 SFT；STaR 兜底；KL/小 LR；hint curriculum</td>
+</tr>
+<tr>
+<td>Qwen3.5 工具链不支持 QLoRA/GRPO</td>
+<td>中</td>
+<td>高</td>
+<td>第 1 周烟测；降级 Qwen3-VL-2B / HF+PEFT</td>
+</tr>
+<tr>
+<td>Intel iGPU 速度/共享内存不达预期</td>
+<td>中</td>
+<td>中</td>
+<td>2B→0.8B；降分辨率/上下文；llama.cpp Vulkan 兜底</td>
+</tr>
+<tr>
+<td>真实截图域外崩</td>
+<td>中</td>
+<td>中</td>
+<td>v1 明确不做；v2 加坐标轴校准 + 真实截图训练</td>
+</tr>
+<tr>
+<td>过拟合渲染风格</td>
+<td>中</td>
+<td>中</td>
+<td>6 风格 + 多分辨率 + 隐藏代码/日期</td>
+</tr>
+<tr>
+<td>本机 Ollama 不启用 iGPU</td>
+<td>中</td>
+<td>中</td>
+<td>必须 <code>OLLAMA_VULKAN=1 OLLAMA_IGPU_ENABLE=1</code>；用 <code>ollama ps</code> 验证</td>
+</tr>
+<tr>
+<td>成本超预算</td>
+<td>低</td>
+<td>低</td>
+<td>pilot + 缓存 + <code>--budget</code> 上限</td>
+</tr>
+<tr>
+<td>合规/误导</td>
+<td>中</td>
+<td>高</td>
+<td>免责声明；不输出买卖信号；不承诺收益</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="14-待确认问题">14. 待确认问题</h2>
+<ol>
+<li><strong>周期</strong>：A股/美股/加密<strong>日线</strong>已确认；4h/1h 是否 v2 再加？</li>
+<li><strong>输入</strong>：v1 只做自有渲染图已确认；<code>stock_predict</code> 端按 letterbox 补边到
+   1024×768（不拉伸）是否可行？</li>
+<li><strong>输出语言</strong>：中文分析 + 英文 JSON 字段，是否可以？</li>
+<li><strong>教师批量模型/预算</strong>：pilot 用 M4、批量用 M3.1-Flash（约 $23）是否可以？
+   还是全量 M4（约 $114）？</li>
+<li><strong>本机延迟容忍</strong>：2B 单图 30–90s 是否可接受？还是必须 &lt;30s（那就先上 0.8B）？</li>
+<li><strong>画线范围</strong>：趋势线 + 水平支撑压力 + pivot 标记是否够？通道/形态
+   （三角、头肩）是否 v1 就要？</li>
+<li><strong>“给答案”的含义</strong>：是“教师给答案做蒸馏”即可，还是希望训练时把
+   趋势答案作为 hint 喂给模型（本方案两者都留了，可调比例）？</li>
+</ol>
+<hr>
+<h2 id="15-交付物">15. 交付物</h2>
+<ul>
+<li>代码：数据/渲染/GT/verifier、SFT、GRPO/STaR、评测、Web Demo；</li>
+<li>数据：30k 图 + JSONL + GT metadata（不含行情库）；</li>
+<li>模型：2B 主模型 + 0.8B 兜底的 LoRA、merged、GGUF Q4/Q5 + mmproj；</li>
+<li>报告：自动评测、人工评测、错误分析、Model Card；</li>
+<li>文档：README、方案、AGENTS、CHANGELOG、云训练说明。</li>
+</ul>
+<hr>
+<h2 id="附录-ajson-schema草案">附录 A：JSON Schema（草案）</h2>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"object"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"analysis"</span><span class="p">,</span><span class="w"> </span><span class="s2">"trend"</span><span class="p">,</span><span class="w"> </span><span class="s2">"calls"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"analysis"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"string"</span><span class="p">,</span><span class="w"> </span><span class="nt">"minLength"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nt">"maxLength"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"trend"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"object"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"direction"</span><span class="p">,</span><span class="w"> </span><span class="s2">"strength"</span><span class="p">,</span><span class="w"> </span><span class="s2">"structure"</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"direction"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"enum"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"up"</span><span class="p">,</span><span class="w"> </span><span class="s2">"down"</span><span class="p">,</span><span class="w"> </span><span class="s2">"range"</span><span class="p">]},</span>
+<span class="w">        </span><span class="nt">"strength"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"enum"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"weak"</span><span class="p">,</span><span class="w"> </span><span class="s2">"medium"</span><span class="p">,</span><span class="w"> </span><span class="s2">"strong"</span><span class="p">]},</span>
+<span class="w">        </span><span class="nt">"structure"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"enum"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"HH/HL"</span><span class="p">,</span><span class="w"> </span><span class="s2">"LH/LL"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mixed"</span><span class="p">,</span><span class="w"> </span><span class="s2">"unclear"</span><span class="p">]},</span>
+<span class="w">        </span><span class="nt">"support"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="s2">"null"</span><span class="p">],</span><span class="w"> </span><span class="nt">"minimum"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"maximum"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">        </span><span class="nt">"resistance"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"number"</span><span class="p">,</span><span class="w"> </span><span class="s2">"null"</span><span class="p">],</span><span class="w"> </span><span class="nt">"minimum"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"maximum"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"calls"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"array"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"maxItems"</span><span class="p">:</span><span class="w"> </span><span class="mi">6</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"items"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"object"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"tool"</span><span class="p">,</span><span class="w"> </span><span class="s2">"args"</span><span class="p">],</span>
+<span class="w">        </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"enum"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"draw_trendline"</span><span class="p">,</span><span class="w"> </span><span class="s2">"draw_horizontal"</span><span class="p">,</span><span class="w"> </span><span class="s2">"draw_zone"</span><span class="p">,</span><span class="w"> </span><span class="s2">"draw_channel"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mark_pivot"</span><span class="p">,</span><span class="w"> </span><span class="s2">"annotate"</span><span class="p">]},</span>
+<span class="w">          </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"object"</span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="附录-b奖励伪代码">附录 B：奖励伪代码</h2>
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">reward</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">gt</span><span class="p">,</span> <span class="n">W</span><span class="p">,</span> <span class="n">H</span><span class="p">):</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="p">(</span><span class="n">W</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">H</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mf">0.5</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">parse_ok</span><span class="p">(</span><span class="n">pred</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+
+    <span class="n">r_trend</span> <span class="o">=</span> <span class="n">trend_score</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">trend</span><span class="o">.</span><span class="n">direction</span><span class="p">,</span> <span class="n">gt</span><span class="o">.</span><span class="n">trend</span><span class="p">)</span>       <span class="c1"># 0 / 0.3 / 1</span>
+    <span class="n">r_lines</span> <span class="o">=</span> <span class="n">match_lines</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">calls</span><span class="p">,</span> <span class="n">gt</span><span class="o">.</span><span class="n">acceptable_lines</span><span class="p">,</span> <span class="n">D</span><span class="p">)</span>    <span class="c1"># 0..1</span>
+    <span class="n">r_sr</span>    <span class="o">=</span> <span class="n">match_sr</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">calls</span><span class="p">,</span> <span class="n">gt</span><span class="o">.</span><span class="n">sr_zones</span><span class="p">,</span> <span class="n">H</span><span class="p">)</span>               <span class="c1"># 0..1</span>
+    <span class="n">r_pivot</span> <span class="o">=</span> <span class="n">match_pivots</span><span class="p">(</span><span class="n">pred</span><span class="o">.</span><span class="n">calls</span><span class="p">,</span> <span class="n">gt</span><span class="o">.</span><span class="n">pivots</span><span class="p">,</span> <span class="n">D</span><span class="p">)</span>             <span class="c1"># 0..1</span>
+    <span class="n">r_fmt</span>   <span class="o">=</span> <span class="n">format_score</span><span class="p">(</span><span class="n">pred</span><span class="p">)</span>                                 <span class="c1"># 0..1</span>
+    <span class="n">r_cons</span>  <span class="o">=</span> <span class="n">consistency_score</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">gt</span><span class="p">)</span>                        <span class="c1"># 0..1</span>
+
+    <span class="k">return</span> <span class="p">(</span><span class="mf">0.25</span> <span class="o">*</span> <span class="n">r_trend</span> <span class="o">+</span> <span class="mf">0.30</span> <span class="o">*</span> <span class="n">r_lines</span> <span class="o">+</span> <span class="mf">0.15</span> <span class="o">*</span> <span class="n">r_sr</span> <span class="o">+</span>
+            <span class="mf">0.10</span> <span class="o">*</span> <span class="n">r_pivot</span> <span class="o">+</span> <span class="mf">0.10</span> <span class="o">*</span> <span class="n">r_fmt</span> <span class="o">+</span> <span class="mf">0.10</span> <span class="o">*</span> <span class="n">r_cons</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="附录-c本机硬件审计2026-12-11">附录 C：本机硬件审计（2026-12-11）</h2>
+<div class="hl"><pre><span></span><code>CPU: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz, 4C/8T
+RAM: 14Gi total, 7.9Gi available
+GPU: Intel Iris Xe (TGL GT2), i915, Vulkan (shared 11.1GiB, ~5.8GiB free)
+GPU: NVIDIA GP107M [GeForce MX350], 2GB (driver mismatch; not used)
+Ollama: 0.40.11, bundled Vulkan backend, verified 100% GPU with
+        OLLAMA_VULKAN=1 OLLAMA_IGPU_ENABLE=1
+Disk: 468G total, 83G available
+Python: 3.14.4 (use 3.11/3.12 venv for data pipeline)
+</code></pre></div>
+
+<h2 id="附录-d参考">附录 D：参考</h2>
+<ul>
+<li>Qwen3.5 模型卡（Qwen/Qwen3.5-0.8B, Qwen/Qwen3.5-2B）</li>
+<li>Qwen3-VL 模型卡（备选）</li>
+<li>DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via RL</li>
+<li>DeepSeekMath: GRPO</li>
+<li>ms-swift / TRL / Unsloth / llama.cpp 文档</li>
+<li>sm703 云训练实机记录：<code>../sm703/train/NEXGPU_NOTES.md</code></li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm704" target="_blank" rel="noopener noreferrer">sm704</a>，原始文件 <code>方案.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm704/blob/master/%E6%96%B9%E6%A1%88.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm704-technical/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm704 · 技术文档</span></a>
+        <a class="pn-link pn-next" href="/docs/sm704-status/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm704 · 恢复与预算封存状态</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

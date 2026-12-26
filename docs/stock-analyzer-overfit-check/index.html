@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-analyzer · 过拟合自检 · 獨白文档终端</title>
+<meta name="description" content="以及研究脚本 backtests/backtest_strategy_ablation.py（同口径）。…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-analyzer-overfit-check/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-analyzer · 过拟合自检">
+<meta property="og:description" content="以及研究脚本 backtests/backtest_strategy_ablation.py（同口径）。…">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-analyzer-overfit-check/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SAN · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">5 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">09</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一已修复验证段参与选型门槛数据泄漏中高" data-toc="一已修复验证段参与选型门槛数据泄漏中高"><span class="toc-n mono">01</span><span class="toc-t">一、已修复：验证段参与选型门槛（数据泄漏，中高）</span></a></li><li class="toc-l2"><a href="#二已确认无前视的路径核查通过" data-toc="二已确认无前视的路径核查通过"><span class="toc-n mono">02</span><span class="toc-t">二、已确认无前视的路径（核查通过）</span></a></li><li class="toc-l2"><a href="#三已知但保留的偏差不能完全消除已在-ui文档标注" data-toc="三已知但保留的偏差不能完全消除已在-ui文档标注"><span class="toc-n mono">03</span><span class="toc-t">三、已知但保留的偏差（不能完全消除，已在 UI/文档标注）</span></a></li><li class="toc-l2"><a href="#四复核方法" data-toc="四复核方法"><span class="toc-n mono">04</span><span class="toc-t">四、复核方法</span></a></li><li class="toc-l2"><a href="#五结论" data-toc="五结论"><span class="toc-n mono">05</span><span class="toc-t">五、结论</span></a></li><li class="toc-l2"><a href="#二轮复检v615-热修⑦2026-09-26-晚" data-toc="二轮复检v615-热修⑦2026-09-26-晚"><span class="toc-n mono">06</span><span class="toc-t">二轮复检（v6.1.5 热修⑦，2026-09-26 晚）</span></a></li><li class="toc-l2"><a href="#六新修复项与过拟合关系" data-toc="六新修复项与过拟合关系"><span class="toc-n mono">07</span><span class="toc-t">六、新修复项与过拟合关系</span></a></li><li class="toc-l2"><a href="#七二轮复检结果重跑后" data-toc="七二轮复检结果重跑后"><span class="toc-n mono">08</span><span class="toc-t">七、二轮复检结果（重跑后）</span></a></li><li class="toc-l2"><a href="#八仍保留的偏差不变" data-toc="八仍保留的偏差不变"><span class="toc-n mono">09</span><span class="toc-t">八、仍保留的偏差（不变）</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SAN</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">stock-analyzer · 过拟合自检</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-chart"></use></svg><span class="mono">SAN</span><span class="meta-zh">stock-analyzer</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">5</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">6.0</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">09</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">09</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一已修复验证段参与选型门槛数据泄漏中高" data-toc="一已修复验证段参与选型门槛数据泄漏中高"><span class="toc-n mono">01</span><span class="toc-t">一、已修复：验证段参与选型门槛（数据泄漏，中高）</span></a></li><li class="toc-l2"><a href="#二已确认无前视的路径核查通过" data-toc="二已确认无前视的路径核查通过"><span class="toc-n mono">02</span><span class="toc-t">二、已确认无前视的路径（核查通过）</span></a></li><li class="toc-l2"><a href="#三已知但保留的偏差不能完全消除已在-ui文档标注" data-toc="三已知但保留的偏差不能完全消除已在-ui文档标注"><span class="toc-n mono">03</span><span class="toc-t">三、已知但保留的偏差（不能完全消除，已在 UI/文档标注）</span></a></li><li class="toc-l2"><a href="#四复核方法" data-toc="四复核方法"><span class="toc-n mono">04</span><span class="toc-t">四、复核方法</span></a></li><li class="toc-l2"><a href="#五结论" data-toc="五结论"><span class="toc-n mono">05</span><span class="toc-t">五、结论</span></a></li><li class="toc-l2"><a href="#二轮复检v615-热修⑦2026-09-26-晚" data-toc="二轮复检v615-热修⑦2026-09-26-晚"><span class="toc-n mono">06</span><span class="toc-t">二轮复检（v6.1.5 热修⑦，2026-09-26 晚）</span></a></li><li class="toc-l2"><a href="#六新修复项与过拟合关系" data-toc="六新修复项与过拟合关系"><span class="toc-n mono">07</span><span class="toc-t">六、新修复项与过拟合关系</span></a></li><li class="toc-l2"><a href="#七二轮复检结果重跑后" data-toc="七二轮复检结果重跑后"><span class="toc-n mono">08</span><span class="toc-t">七、二轮复检结果（重跑后）</span></a></li><li class="toc-l2"><a href="#八仍保留的偏差不变" data-toc="八仍保留的偏差不变"><span class="toc-n mono">09</span><span class="toc-t">八、仍保留的偏差（不变）</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <p>范围：GUI 单股分析链路（消融选型 → 策略缓存 → 信号 → 回测 → 预测/置信度），
+以及研究脚本 <code>backtests/backtest_strategy_ablation.py</code>（同口径）。逐项核对
+「是否使用了未来数据 / 是否在同一数据上做选择与评估 / 是否存在多重比较」。</p>
+<h2 id="一已修复验证段参与选型门槛数据泄漏中高">一、已修复：验证段参与选型门槛（数据泄漏，中高）</h2>
+<ul>
+<li>位置：<code>run_ablation._eval_task</code> → <code>_ablation_recent(rows, sigs, rp, n)</code>
+  （研究脚本同）。</li>
+<li>问题：消融窗口 <code>ABL_BARS=1000</code>，验证段为最后 <code>max(200, n//4)=250</code> 根
+  （split=750）。<code>_ablation_recent</code> 取「截至最新 250 根」——<strong>恰好就是验证段</strong>；
+  <code>pick_ablation_consistent</code> 又在近端子窗上按 Calmar/PF/胜率/年化 rank 取
+  前 25% 作为一致性门槛。等于用验证段做候选筛选，验证段指标（工具→信号胜率
+  里的「验证」行）偏乐观；候选约 30 个/档，多次比较会进一步放大选择偏差。</li>
+<li>修复：近端子窗改为取<strong>训练段末尾</strong>（<code>_ablation_recent(..., split, ...)</code>，
+  即 split 前 250 根），选型（含门槛）只用 split 之前的数据，验证段完全留出。
+  GUI 与 <code>backtest_strategy_ablation.py</code> 同步；<code>RECENT_ABL_BARS</code> 注释更新。</li>
+<li>影响：部分个股的选中策略会变化（门槛窗口从 750~1000 移到 500~750），
+  策略缓存 5 日内仍沿用旧选型，属预期；重跑消融即生效。</li>
+</ul>
+<h2 id="二已确认无前视的路径核查通过">二、已确认无前视的路径（核查通过）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_sig_l1_pattern</code></td>
+<td>距离样本窗口 <code>k+W &lt;= i-W</code>，次日出清结果 <code>j+1 &lt;= i-W+1 &lt; i</code>，仅用信号日及以前数据 <svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+<tr>
+<td><code>_composite_signals</code> / <code>_composite_precompute</code></td>
+<td>指标均为因果 EMA/MA/滚动量；筹码 <code>chip_snapshots</code> 用评估窗之前热身、网格不含未来价 <svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+<tr>
+<td><code>_bt_events</code> / <code>_bt_simulate</code></td>
+<td>T 日收盘信号→T+1 成交；止损用 T-1 ATR；无当日盘中-收盘偷价 <svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+<tr>
+<td>三档推荐</td>
+<td>只用训练集 Calmar（<code>_tc</code>），验证集仅报告 <svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+<tr>
+<td>调仓/定时刷新</td>
+<td>信号重算用截至当前 rows，预测只用历史样本的前向收益 <svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="三已知但保留的偏差不能完全消除已在-ui文档标注">三、已知但保留的偏差（不能完全消除，已在 UI/文档标注）</h2>
+<ol>
+<li><strong>全局权重与阈值是同一批全A数据上调的</strong>（<code>IND_W</code>、<code>SIGNAL_SCORE_SELL</code>、
+   <code>BUY_TH</code> 等）。单股选型叠加全局调参属"双重使用数据"，靠横截面 rank 加权、
+   交易活跃度下限（<code>_MIN_TR=8</code>）和 5 日策略缓存缓解，但绝对收益水平仍偏乐观。</li>
+<li><strong>策略缓存 5 日（<code>STRAT_TTL</code>）</strong>：同一只股票以重叠窗口反复选型，
+   缓存期内指标是样本内结果；报告已标注"缓存至…"。</li>
+<li><strong>置信度是样本质量启发式</strong>（<code>_calculate_confidence</code>：样本数/相似度方差/
+   权重/层级完整性），<strong>不是命中率校准值</strong>；不应解读为"70% 概率正确"。
+   建议展示口径理解为"样本质量分"。</li>
+<li><strong>研究回测的 75/25 分段</strong>：验证段只做报告、不参与选型（修复后成立），
+   但研究脚本的多股票汇总仍受"全市场窗口重合"影响，跨股票不独立。</li>
+</ol>
+<h2 id="四复核方法">四、复核方法</h2>
+<ul>
+<li>代码走查：上述函数逐个核对索引窗口与执行时点；</li>
+<li>快速对照：对同一批股票，分别用「截至 ver-1」与「含验证段」重算选型，
+  修复后选型仅依赖 split 前数据（本次未跑全库 A/B，建议下次全样本回测时
+  对比 <code>pick_notes</code> 分布确认）。</li>
+<li>复现：<code>python backtests/backtest_strategy_ablation.py --limit 200</code>。</li>
+</ul>
+<h2 id="五结论">五、结论</h2>
+<p>唯一明确的<strong>泄漏</strong>是"验证段充当近端门槛"，已在 GUI + 研究脚本同步修复；
+其余为统计上不可完全消除的样本内偏置，已在展示层/文档提示。历史回测数值
+（README 第三节）在修复后应重跑一次以获得干净口径（本报告不包含重跑）。</p>
+<hr>
+<h2 id="二轮复检v615-热修⑦2026-09-26-晚">二轮复检（v6.1.5 热修⑦，2026-09-26 晚）</h2>
+<p>触发：修复「设置不生效」（遗留行 <code>W_WINDOW, TOPK = 10, 10</code> 覆盖 ini，界面显示
+W=20 实际跑 10）与「样本窗口重叠」（去重间隔 <code>W//2</code> → 相邻样本窗口重叠一半）后复检。</p>
+<h2 id="六新修复项与过拟合关系">六、新修复项与过拟合关系</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>性质</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>W_WINDOW/TOPK</code> 与 CFG 同步</td>
+<td><strong>口径一致性</strong>（原参数失效）</td>
+<td>修复前消融/选型实际跑 W=10，而界面与文档按 W=20；现两者一致，并按 W=20 重跑消融→三档选型→每只股导出</td>
+</tr>
+<tr>
+<td>样本去重间隔 <code>W//2 → W</code></td>
+<td><strong>伪重复（pseudo-replication）</strong></td>
+<td>原相邻样本窗口重叠 50%，同一次行情事件被当成多个独立样本计入融合权重与置信度样本数；现窗口互不重叠（不足才逐级放宽）</td>
+</tr>
+<tr>
+<td>漏斗一致性（候选≥最终）</td>
+<td>参数有效性</td>
+<td>防止「候选 10 / 最终 30」这类取不满的配置</td>
+</tr>
+<tr>
+<td><code>calc_chips</code> 桶数 120→360</td>
+<td>仅展示</td>
+<td>不进入信号/回测路径（信号引擎桶数未动）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="七二轮复检结果重跑后">七、二轮复检结果（重跑后）</h2>
+<ul>
+<li>消融（W=20 口径）：<code>research/ablation_v6.1.5_20260926_210106/</code>（7178 只有效）。</li>
+<li>每只股三档导出（新选型）：<code>research/perstock_backtest_v6.1.5_20260926_214714/</code>
+  （6897 只 × 3 档 = 20691 行）。</li>
+<li>复检数字与首轮一致 → <strong>赢家诅咒结论稳健</strong>：</li>
+<li>全期中位：保守 +43.4% / 稳健 +52.2% / 激进 +55.2%（正收益 93~95%）</li>
+<li>训练段中位：+43.7% / +53.1% / +56.6%（正 96~98%）</li>
+<li><strong>验证段中位：-0.8% / -0.7% / -0.8%（正收益仅 46%）</strong></li>
+<li>结论：逐股"从 ~30 个候选挑最好"在留出段归零；三档横截面对比请只看
+  「验证段收益%」。此结论在修正 W 口径、修正样本重叠后均成立。</li>
+</ul>
+<h2 id="八仍保留的偏差不变">八、仍保留的偏差（不变）</h2>
+<ol>
+<li>全局权重/阈值同批数据调参（<code>IND_W</code>、<code>BUY_TH</code> 等）；</li>
+<li>策略缓存 5 日（重叠窗口反复选型）；</li>
+<li>置信度=样本质量启发式（非命中率校准）——样本窗口重叠修复后，
+   其"样本数"含义更干净，但评分本身仍未与命中率映射；</li>
+<li>研究回测跨股票窗口重合、不独立。</li>
+</ol>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-analyzer" target="_blank" rel="noopener noreferrer">stock-analyzer</a>，原始文件 <code>reports/GUI过拟合自检.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-analyzer/blob/main/reports/GUI%E8%BF%87%E6%8B%9F%E5%90%88%E8%87%AA%E6%A3%80.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-analyzer-backtest-review/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-analyzer · 回测复核报告</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-analyzer-data-report/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-analyzer · 数据异常报告</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

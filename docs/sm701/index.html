@@ -1,0 +1,2176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm701 · 股市预测模型技术文档 · 獨白文档终端</title>
+<meta name="description" content="A 股日频上涨概率预测：LightGBM 横截面选股 + TCN 时序形态，多周期概率校准与前视偏差审计。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm701/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm701 · 股市预测模型技术文档">
+<meta property="og:description" content="A 股日频上涨概率预测：LightGBM 横截面选股 + TCN 时序形态，多周期概率校准与前视偏差审计。">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm701/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM701 · 量化模型</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">52 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">64</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-可视化结果总览" data-toc="0-可视化结果总览"><span class="toc-n mono">01</span><span class="toc-t">0. 可视化结果总览</span></a></li><li class="toc-l2"><a href="#1-总体流程" data-toc="1-总体流程"><span class="toc-n mono">02</span><span class="toc-t">1. 总体流程</span></a></li><li class="toc-l2"><a href="#2-数据层" data-toc="2-数据层"><span class="toc-n mono">03</span><span class="toc-t">2. 数据层</span></a></li><li class="toc-l3"><a href="#21-行情与代码表" data-toc="21-行情与代码表"><span class="toc-n mono">·</span><span class="toc-t">2.1 行情与代码表</span></a></li><li class="toc-l3"><a href="#22-基本面历史全量fund_-前缀" data-toc="22-基本面历史全量fund_-前缀"><span class="toc-n mono">·</span><span class="toc-t">2.2 基本面（历史全量，fund_ 前缀）</span></a></li><li class="toc-l3"><a href="#23-资金-事件-宏观" data-toc="23-资金-事件-宏观"><span class="toc-n mono">·</span><span class="toc-t">2.3 资金 / 事件 / 宏观</span></a></li><li class="toc-l3"><a href="#24-复权口径" data-toc="24-复权口径"><span class="toc-n mono">·</span><span class="toc-t">2.4 复权口径</span></a></li><li class="toc-l2"><a href="#3-数据抓取脚本" data-toc="3-数据抓取脚本"><span class="toc-n mono">04</span><span class="toc-t">3. 数据抓取脚本</span></a></li><li class="toc-l2"><a href="#4-数据清洗" data-toc="4-数据清洗"><span class="toc-n mono">05</span><span class="toc-t">4. 数据清洗</span></a></li><li class="toc-l2"><a href="#5-特征工程" data-toc="5-特征工程"><span class="toc-n mono">06</span><span class="toc-t">5. 特征工程</span></a></li><li class="toc-l3"><a href="#51-tech40-列个股价量技术指标" data-toc="51-tech40-列个股价量技术指标"><span class="toc-n mono">·</span><span class="toc-t">5.1 tech（40 列）：个股价量技术指标</span></a></li><li class="toc-l3"><a href="#52-pattern19-列k-线形态" data-toc="52-pattern19-列k-线形态"><span class="toc-n mono">·</span><span class="toc-t">5.2 pattern（19 列）：K 线形态</span></a></li><li class="toc-l3"><a href="#53-market28-列大盘" data-toc="53-market28-列大盘"><span class="toc-n mono">·</span><span class="toc-t">5.3 market（28 列）：大盘</span></a></li><li class="toc-l3"><a href="#54-industry10-列行业" data-toc="54-industry10-列行业"><span class="toc-n mono">·</span><span class="toc-t">5.4 industry（10 列）：行业</span></a></li><li class="toc-l3"><a href="#55-fund29-列基本面" data-toc="55-fund29-列基本面"><span class="toc-n mono">·</span><span class="toc-t">5.5 fund（29 列）：基本面</span></a></li><li class="toc-l3"><a href="#56-flow7-列资金流" data-toc="56-flow7-列资金流"><span class="toc-n mono">·</span><span class="toc-t">5.6 flow（7 列）：资金流</span></a></li><li class="toc-l3"><a href="#57-margin6-列两融" data-toc="57-margin6-列两融"><span class="toc-n mono">·</span><span class="toc-t">5.7 margin（6 列）：两融</span></a></li><li class="toc-l3"><a href="#58-lhb12-列龙虎榜" data-toc="58-lhb12-列龙虎榜"><span class="toc-n mono">·</span><span class="toc-t">5.8 lhb（12 列）：龙虎榜</span></a></li><li class="toc-l3"><a href="#59-events4-列业绩事件" data-toc="59-events4-列业绩事件"><span class="toc-n mono">·</span><span class="toc-t">5.9 events（4 列）：业绩事件</span></a></li><li class="toc-l3"><a href="#510-pit-对齐总表" data-toc="510-pit-对齐总表"><span class="toc-n mono">·</span><span class="toc-t">5.10 PIT 对齐总表</span></a></li><li class="toc-l3"><a href="#511-micro31-列价量微观结构-行为金融因子2026-12-05" data-toc="511-micro31-列价量微观结构-行为金融因子2026-12-05"><span class="toc-n mono">·</span><span class="toc-t">5.11 micro（31 列）：价量微观结构 / 行为金融因子（2026-12-05）</span></a></li><li class="toc-l3"><a href="#512-micro214-列二轮候选同日" data-toc="512-micro214-列二轮候选同日"><span class="toc-n mono">·</span><span class="toc-t">5.12 micro2（14 列）：二轮候选（同日）</span></a></li><li class="toc-l2"><a href="#6-标签与样本切分" data-toc="6-标签与样本切分"><span class="toc-n mono">07</span><span class="toc-t">6. 标签与样本切分</span></a></li><li class="toc-l2"><a href="#7-模型" data-toc="7-模型"><span class="toc-n mono">08</span><span class="toc-t">7. 模型</span></a></li><li class="toc-l3"><a href="#71-lightgbm二分类上涨概率" data-toc="71-lightgbm二分类上涨概率"><span class="toc-n mono">·</span><span class="toc-t">7.1 LightGBM（二分类上涨概率）</span></a></li><li class="toc-l3"><a href="#72-tcn时序形态" data-toc="72-tcn时序形态"><span class="toc-n mono">·</span><span class="toc-t">7.2 TCN（时序形态）</span></a></li><li class="toc-l3"><a href="#73-融合" data-toc="73-融合"><span class="toc-n mono">·</span><span class="toc-t">7.3 融合</span></a></li><li class="toc-l2"><a href="#8-训练脚本" data-toc="8-训练脚本"><span class="toc-n mono">09</span><span class="toc-t">8. 训练脚本</span></a></li><li class="toc-l2"><a href="#9-回测方法" data-toc="9-回测方法"><span class="toc-n mono">10</span><span class="toc-t">9. 回测方法</span></a></li><li class="toc-l2"><a href="#10-评估指标" data-toc="10-评估指标"><span class="toc-n mono">11</span><span class="toc-t">10. 评估指标</span></a></li><li class="toc-l2"><a href="#11-实验结论" data-toc="11-实验结论"><span class="toc-n mono">12</span><span class="toc-t">11. 实验结论</span></a></li><li class="toc-l3"><a href="#111-特征组消融lgbm-全量25-配置" data-toc="111-特征组消融lgbm-全量25-配置"><span class="toc-n mono">·</span><span class="toc-t">11.1 特征组消融（LGBM 全量，25 配置）</span></a></li><li class="toc-l3"><a href="#112-多周期每周期独立模型全验证集-ic重叠持仓回测" data-toc="112-多周期每周期独立模型全验证集-ic重叠持仓回测"><span class="toc-n mono">·</span><span class="toc-t">11.2 多周期（每周期独立模型，全验证集 IC，重叠持仓回测）</span></a></li><li class="toc-l3"><a href="#113-tcn-vs-lgbm同-100-万采样行-30-万验证行" data-toc="113-tcn-vs-lgbm同-100-万采样行-30-万验证行"><span class="toc-n mono">·</span><span class="toc-t">11.3 TCN vs LGBM（同 100 万采样行 / 30 万验证行）</span></a></li><li class="toc-l3"><a href="#114-龙虎榜深挖179-真伪" data-toc="114-龙虎榜深挖179-真伪"><span class="toc-n mono">·</span><span class="toc-t">11.4 龙虎榜深挖（179% 真伪）</span></a></li><li class="toc-l3"><a href="#115-融合" data-toc="115-融合"><span class="toc-n mono">·</span><span class="toc-t">11.5 融合</span></a></li><li class="toc-l3"><a href="#116-新一轮全量2026-10-11fund-norm-cross-默认27-配置flow-有效值-1-自动跳过" data-toc="116-新一轮全量2026-10-11fund-norm-cross-默认27-配置flow-有效值-1-自动跳过"><span class="toc-n mono">·</span><span class="toc-t">11.6 新一轮全量（2026-10-11，fund-norm cross 默认，27 配置，flow 有效值 &lt;1% 自动跳过）</span></a></li><li class="toc-l3"><a href="#117-walk-forward-三档裁决2026-10-11techpatternindustryfund窗口-20222023-holdout" data-toc="117-walk-forward-三档裁决2026-10-11techpatternindustryfund窗口-20222023-holdout"><span class="toc-n mono">·</span><span class="toc-t">11.7 walk-forward 三档裁决（2026-10-11，tech+pattern+industry+fund，窗口 2022/2023 + holdout）</span></a></li><li class="toc-l3"><a href="#118-截面标签-cross_binary-验证2026-10-18tech-单组walk-forward-20222023-holdout" data-toc="118-截面标签-cross_binary-验证2026-10-18tech-单组walk-forward-20222023-holdout"><span class="toc-n mono">·</span><span class="toc-t">11.8 截面标签 cross_binary 验证（2026-10-18，tech 单组，walk-forward 2022/2023 + holdout）</span></a></li><li class="toc-l3"><a href="#119-micromicro2-因子组全市场实验2026-12-05详见-reportsmicro因子第一轮_20261205md" data-toc="119-micromicro2-因子组全市场实验2026-12-05详见-reportsmicro因子第一轮_20261205md"><span class="toc-n mono">·</span><span class="toc-t">11.9 micro/micro2 因子组全市场实验（2026-12-05，详见 reports/micro因子第一轮_20261205.md）</span></a></li><li class="toc-l2"><a href="#12-概率校准" data-toc="12-概率校准"><span class="toc-n mono">13</span><span class="toc-t">12. 概率校准</span></a></li><li class="toc-l2"><a href="#13-前视偏差审计" data-toc="13-前视偏差审计"><span class="toc-n mono">14</span><span class="toc-t">13. 前视偏差审计</span></a></li><li class="toc-l2"><a href="#14-运维工具" data-toc="14-运维工具"><span class="toc-n mono">15</span><span class="toc-t">14. 运维工具</span></a></li><li class="toc-l2"><a href="#15-环境与运行命令" data-toc="15-环境与运行命令"><span class="toc-n mono">16</span><span class="toc-t">15. 环境与运行命令</span></a></li><li class="toc-l2"><a href="#16-输出文件说明" data-toc="16-输出文件说明"><span class="toc-n mono">17</span><span class="toc-t">16. 输出文件说明</span></a></li><li class="toc-l2"><a href="#17-已知限制与下一步" data-toc="17-已知限制与下一步"><span class="toc-n mono">18</span><span class="toc-t">17. 已知限制与下一步</span></a></li><li class="toc-l2"><a href="#18-生产定稿" data-toc="18-生产定稿"><span class="toc-n mono">19</span><span class="toc-t">18. 生产定稿</span></a></li><li class="toc-l3"><a href="#180-当前生产2026-12-05-升级tech40-micro-micro2" data-toc="180-当前生产2026-12-05-升级tech40-micro-micro2"><span class="toc-n mono">·</span><span class="toc-t">18.0 当前生产（2026-12-05 升级：tech40 + micro + micro2）</span></a></li><li class="toc-l3"><a href="#181-历史存档2026-10-11-tech40-定稿" data-toc="181-历史存档2026-10-11-tech40-定稿"><span class="toc-n mono">·</span><span class="toc-t">18.1 历史存档（2026-10-11 tech40 定稿）</span></a></li><li class="toc-l3"><a href="#182-多市场生产定稿2026-10-25按市场分开各取最强已被-180-取代" data-toc="182-多市场生产定稿2026-10-25按市场分开各取最强已被-180-取代"><span class="toc-n mono">·</span><span class="toc-t">18.2 多市场生产定稿（2026-10-25，按市场分开各取最强；已被 §18.0 取代）</span></a></li><li class="toc-l2"><a href="#19-多市场港股美股期货加密货币" data-toc="19-多市场港股美股期货加密货币"><span class="toc-n mono">20</span><span class="toc-t">19. 多市场：港股/美股/期货/加密货币</span></a></li><li class="toc-l3"><a href="#191-数据层" data-toc="191-数据层"><span class="toc-n mono">·</span><span class="toc-t">19.1 数据层</span></a></li><li class="toc-l3"><a href="#192-训练" data-toc="192-训练"><span class="toc-n mono">·</span><span class="toc-t">19.2 训练</span></a></li><li class="toc-l3"><a href="#193-结果2026-11-05-初版定稿验证集-2024-01-2026-11" data-toc="193-结果2026-11-05-初版定稿验证集-2024-01-2026-11"><span class="toc-n mono">·</span><span class="toc-t">19.3 结果（2026-11-05 初版定稿，验证集 2024-01 ~ 2026-11）</span></a></li><li class="toc-l3"><a href="#1931-加密方法消融2026-11-06beta-中性评价口径" data-toc="1931-加密方法消融2026-11-06beta-中性评价口径"><span class="toc-n mono">·</span><span class="toc-t">19.3.1 加密方法消融（2026-11-06，beta 中性评价口径）</span></a></li><li class="toc-l3"><a href="#1932-加密分时细节hourly消融2026-11-07" data-toc="1932-加密分时细节hourly消融2026-11-07"><span class="toc-n mono">·</span><span class="toc-t">19.3.2 加密分时细节（hourly）消融（2026-11-07）</span></a></li><li class="toc-l3"><a href="#1933-早停修复与重训2026-11-07关键修复" data-toc="1933-早停修复与重训2026-11-07关键修复"><span class="toc-n mono">·</span><span class="toc-t">19.3.3 早停修复与重训（2026-11-07，关键修复）</span></a></li><li class="toc-l3"><a href="#1934-港美期货修复早停重训2026-11-08" data-toc="1934-港美期货修复早停重训2026-11-08"><span class="toc-n mono">·</span><span class="toc-t">19.3.4 港/美/期货修复早停重训（2026-11-08）</span></a></li><li class="toc-l3"><a href="#1935-资金费率特征消融2026-11-08边际正增益暂不进生产" data-toc="1935-资金费率特征消融2026-11-08边际正增益暂不进生产"><span class="toc-n mono">·</span><span class="toc-t">19.3.5 资金费率特征消融（2026-11-08，边际正增益、暂不进生产）</span></a></li><li class="toc-l3"><a href="#1936-btceth-分时1h5m因子挖掘2026-11-22predect-口径独立数据集" data-toc="1936-btceth-分时1h5m因子挖掘2026-11-22predect-口径独立数据集"><span class="toc-n mono">·</span><span class="toc-t">19.3.6 BTC/ETH 分时（1h/5m）因子挖掘（2026-11-22，predect 口径，独立数据集）</span></a></li><li class="toc-l3"><a href="#194-统一预测入口" data-toc="194-统一预测入口"><span class="toc-n mono">·</span><span class="toc-t">19.4 统一预测入口</span></a></li><li class="toc-l3"><a href="#195-已知限制" data-toc="195-已知限制"><span class="toc-n mono">·</span><span class="toc-t">19.5 已知限制</span></a></li><li class="toc-l2"><a href="#20-数据库事故与恢复记录2026-11-0708" data-toc="20-数据库事故与恢复记录2026-11-0708"><span class="toc-n mono">21</span><span class="toc-t">20. 数据库事故与恢复记录（2026-11-07/08）</span></a></li><li class="toc-l2"><a href="#许可与免责声明" data-toc="许可与免责声明"><span class="toc-n mono">22</span><span class="toc-t">许可与免责声明</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM701</span><span class="slash">/</span><span class="zh">MODEL · 量化模型</span>
+        </div>
+        <h1 class="doc-title">sm701 · 股市预测模型技术文档</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-cpu"></use></svg><span class="mono">SM701</span><span class="meta-zh">sm701</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">52</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">74.9</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">22</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">64</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-可视化结果总览" data-toc="0-可视化结果总览"><span class="toc-n mono">01</span><span class="toc-t">0. 可视化结果总览</span></a></li><li class="toc-l2"><a href="#1-总体流程" data-toc="1-总体流程"><span class="toc-n mono">02</span><span class="toc-t">1. 总体流程</span></a></li><li class="toc-l2"><a href="#2-数据层" data-toc="2-数据层"><span class="toc-n mono">03</span><span class="toc-t">2. 数据层</span></a></li><li class="toc-l3"><a href="#21-行情与代码表" data-toc="21-行情与代码表"><span class="toc-n mono">·</span><span class="toc-t">2.1 行情与代码表</span></a></li><li class="toc-l3"><a href="#22-基本面历史全量fund_-前缀" data-toc="22-基本面历史全量fund_-前缀"><span class="toc-n mono">·</span><span class="toc-t">2.2 基本面（历史全量，fund_ 前缀）</span></a></li><li class="toc-l3"><a href="#23-资金-事件-宏观" data-toc="23-资金-事件-宏观"><span class="toc-n mono">·</span><span class="toc-t">2.3 资金 / 事件 / 宏观</span></a></li><li class="toc-l3"><a href="#24-复权口径" data-toc="24-复权口径"><span class="toc-n mono">·</span><span class="toc-t">2.4 复权口径</span></a></li><li class="toc-l2"><a href="#3-数据抓取脚本" data-toc="3-数据抓取脚本"><span class="toc-n mono">04</span><span class="toc-t">3. 数据抓取脚本</span></a></li><li class="toc-l2"><a href="#4-数据清洗" data-toc="4-数据清洗"><span class="toc-n mono">05</span><span class="toc-t">4. 数据清洗</span></a></li><li class="toc-l2"><a href="#5-特征工程" data-toc="5-特征工程"><span class="toc-n mono">06</span><span class="toc-t">5. 特征工程</span></a></li><li class="toc-l3"><a href="#51-tech40-列个股价量技术指标" data-toc="51-tech40-列个股价量技术指标"><span class="toc-n mono">·</span><span class="toc-t">5.1 tech（40 列）：个股价量技术指标</span></a></li><li class="toc-l3"><a href="#52-pattern19-列k-线形态" data-toc="52-pattern19-列k-线形态"><span class="toc-n mono">·</span><span class="toc-t">5.2 pattern（19 列）：K 线形态</span></a></li><li class="toc-l3"><a href="#53-market28-列大盘" data-toc="53-market28-列大盘"><span class="toc-n mono">·</span><span class="toc-t">5.3 market（28 列）：大盘</span></a></li><li class="toc-l3"><a href="#54-industry10-列行业" data-toc="54-industry10-列行业"><span class="toc-n mono">·</span><span class="toc-t">5.4 industry（10 列）：行业</span></a></li><li class="toc-l3"><a href="#55-fund29-列基本面" data-toc="55-fund29-列基本面"><span class="toc-n mono">·</span><span class="toc-t">5.5 fund（29 列）：基本面</span></a></li><li class="toc-l3"><a href="#56-flow7-列资金流" data-toc="56-flow7-列资金流"><span class="toc-n mono">·</span><span class="toc-t">5.6 flow（7 列）：资金流</span></a></li><li class="toc-l3"><a href="#57-margin6-列两融" data-toc="57-margin6-列两融"><span class="toc-n mono">·</span><span class="toc-t">5.7 margin（6 列）：两融</span></a></li><li class="toc-l3"><a href="#58-lhb12-列龙虎榜" data-toc="58-lhb12-列龙虎榜"><span class="toc-n mono">·</span><span class="toc-t">5.8 lhb（12 列）：龙虎榜</span></a></li><li class="toc-l3"><a href="#59-events4-列业绩事件" data-toc="59-events4-列业绩事件"><span class="toc-n mono">·</span><span class="toc-t">5.9 events（4 列）：业绩事件</span></a></li><li class="toc-l3"><a href="#510-pit-对齐总表" data-toc="510-pit-对齐总表"><span class="toc-n mono">·</span><span class="toc-t">5.10 PIT 对齐总表</span></a></li><li class="toc-l3"><a href="#511-micro31-列价量微观结构-行为金融因子2026-12-05" data-toc="511-micro31-列价量微观结构-行为金融因子2026-12-05"><span class="toc-n mono">·</span><span class="toc-t">5.11 micro（31 列）：价量微观结构 / 行为金融因子（2026-12-05）</span></a></li><li class="toc-l3"><a href="#512-micro214-列二轮候选同日" data-toc="512-micro214-列二轮候选同日"><span class="toc-n mono">·</span><span class="toc-t">5.12 micro2（14 列）：二轮候选（同日）</span></a></li><li class="toc-l2"><a href="#6-标签与样本切分" data-toc="6-标签与样本切分"><span class="toc-n mono">07</span><span class="toc-t">6. 标签与样本切分</span></a></li><li class="toc-l2"><a href="#7-模型" data-toc="7-模型"><span class="toc-n mono">08</span><span class="toc-t">7. 模型</span></a></li><li class="toc-l3"><a href="#71-lightgbm二分类上涨概率" data-toc="71-lightgbm二分类上涨概率"><span class="toc-n mono">·</span><span class="toc-t">7.1 LightGBM（二分类上涨概率）</span></a></li><li class="toc-l3"><a href="#72-tcn时序形态" data-toc="72-tcn时序形态"><span class="toc-n mono">·</span><span class="toc-t">7.2 TCN（时序形态）</span></a></li><li class="toc-l3"><a href="#73-融合" data-toc="73-融合"><span class="toc-n mono">·</span><span class="toc-t">7.3 融合</span></a></li><li class="toc-l2"><a href="#8-训练脚本" data-toc="8-训练脚本"><span class="toc-n mono">09</span><span class="toc-t">8. 训练脚本</span></a></li><li class="toc-l2"><a href="#9-回测方法" data-toc="9-回测方法"><span class="toc-n mono">10</span><span class="toc-t">9. 回测方法</span></a></li><li class="toc-l2"><a href="#10-评估指标" data-toc="10-评估指标"><span class="toc-n mono">11</span><span class="toc-t">10. 评估指标</span></a></li><li class="toc-l2"><a href="#11-实验结论" data-toc="11-实验结论"><span class="toc-n mono">12</span><span class="toc-t">11. 实验结论</span></a></li><li class="toc-l3"><a href="#111-特征组消融lgbm-全量25-配置" data-toc="111-特征组消融lgbm-全量25-配置"><span class="toc-n mono">·</span><span class="toc-t">11.1 特征组消融（LGBM 全量，25 配置）</span></a></li><li class="toc-l3"><a href="#112-多周期每周期独立模型全验证集-ic重叠持仓回测" data-toc="112-多周期每周期独立模型全验证集-ic重叠持仓回测"><span class="toc-n mono">·</span><span class="toc-t">11.2 多周期（每周期独立模型，全验证集 IC，重叠持仓回测）</span></a></li><li class="toc-l3"><a href="#113-tcn-vs-lgbm同-100-万采样行-30-万验证行" data-toc="113-tcn-vs-lgbm同-100-万采样行-30-万验证行"><span class="toc-n mono">·</span><span class="toc-t">11.3 TCN vs LGBM（同 100 万采样行 / 30 万验证行）</span></a></li><li class="toc-l3"><a href="#114-龙虎榜深挖179-真伪" data-toc="114-龙虎榜深挖179-真伪"><span class="toc-n mono">·</span><span class="toc-t">11.4 龙虎榜深挖（179% 真伪）</span></a></li><li class="toc-l3"><a href="#115-融合" data-toc="115-融合"><span class="toc-n mono">·</span><span class="toc-t">11.5 融合</span></a></li><li class="toc-l3"><a href="#116-新一轮全量2026-10-11fund-norm-cross-默认27-配置flow-有效值-1-自动跳过" data-toc="116-新一轮全量2026-10-11fund-norm-cross-默认27-配置flow-有效值-1-自动跳过"><span class="toc-n mono">·</span><span class="toc-t">11.6 新一轮全量（2026-10-11，fund-norm cross 默认，27 配置，flow 有效值 &lt;1% 自动跳过）</span></a></li><li class="toc-l3"><a href="#117-walk-forward-三档裁决2026-10-11techpatternindustryfund窗口-20222023-holdout" data-toc="117-walk-forward-三档裁决2026-10-11techpatternindustryfund窗口-20222023-holdout"><span class="toc-n mono">·</span><span class="toc-t">11.7 walk-forward 三档裁决（2026-10-11，tech+pattern+industry+fund，窗口 2022/2023 + holdout）</span></a></li><li class="toc-l3"><a href="#118-截面标签-cross_binary-验证2026-10-18tech-单组walk-forward-20222023-holdout" data-toc="118-截面标签-cross_binary-验证2026-10-18tech-单组walk-forward-20222023-holdout"><span class="toc-n mono">·</span><span class="toc-t">11.8 截面标签 cross_binary 验证（2026-10-18，tech 单组，walk-forward 2022/2023 + holdout）</span></a></li><li class="toc-l3"><a href="#119-micromicro2-因子组全市场实验2026-12-05详见-reportsmicro因子第一轮_20261205md" data-toc="119-micromicro2-因子组全市场实验2026-12-05详见-reportsmicro因子第一轮_20261205md"><span class="toc-n mono">·</span><span class="toc-t">11.9 micro/micro2 因子组全市场实验（2026-12-05，详见 reports/micro因子第一轮_20261205.md）</span></a></li><li class="toc-l2"><a href="#12-概率校准" data-toc="12-概率校准"><span class="toc-n mono">13</span><span class="toc-t">12. 概率校准</span></a></li><li class="toc-l2"><a href="#13-前视偏差审计" data-toc="13-前视偏差审计"><span class="toc-n mono">14</span><span class="toc-t">13. 前视偏差审计</span></a></li><li class="toc-l2"><a href="#14-运维工具" data-toc="14-运维工具"><span class="toc-n mono">15</span><span class="toc-t">14. 运维工具</span></a></li><li class="toc-l2"><a href="#15-环境与运行命令" data-toc="15-环境与运行命令"><span class="toc-n mono">16</span><span class="toc-t">15. 环境与运行命令</span></a></li><li class="toc-l2"><a href="#16-输出文件说明" data-toc="16-输出文件说明"><span class="toc-n mono">17</span><span class="toc-t">16. 输出文件说明</span></a></li><li class="toc-l2"><a href="#17-已知限制与下一步" data-toc="17-已知限制与下一步"><span class="toc-n mono">18</span><span class="toc-t">17. 已知限制与下一步</span></a></li><li class="toc-l2"><a href="#18-生产定稿" data-toc="18-生产定稿"><span class="toc-n mono">19</span><span class="toc-t">18. 生产定稿</span></a></li><li class="toc-l3"><a href="#180-当前生产2026-12-05-升级tech40-micro-micro2" data-toc="180-当前生产2026-12-05-升级tech40-micro-micro2"><span class="toc-n mono">·</span><span class="toc-t">18.0 当前生产（2026-12-05 升级：tech40 + micro + micro2）</span></a></li><li class="toc-l3"><a href="#181-历史存档2026-10-11-tech40-定稿" data-toc="181-历史存档2026-10-11-tech40-定稿"><span class="toc-n mono">·</span><span class="toc-t">18.1 历史存档（2026-10-11 tech40 定稿）</span></a></li><li class="toc-l3"><a href="#182-多市场生产定稿2026-10-25按市场分开各取最强已被-180-取代" data-toc="182-多市场生产定稿2026-10-25按市场分开各取最强已被-180-取代"><span class="toc-n mono">·</span><span class="toc-t">18.2 多市场生产定稿（2026-10-25，按市场分开各取最强；已被 §18.0 取代）</span></a></li><li class="toc-l2"><a href="#19-多市场港股美股期货加密货币" data-toc="19-多市场港股美股期货加密货币"><span class="toc-n mono">20</span><span class="toc-t">19. 多市场：港股/美股/期货/加密货币</span></a></li><li class="toc-l3"><a href="#191-数据层" data-toc="191-数据层"><span class="toc-n mono">·</span><span class="toc-t">19.1 数据层</span></a></li><li class="toc-l3"><a href="#192-训练" data-toc="192-训练"><span class="toc-n mono">·</span><span class="toc-t">19.2 训练</span></a></li><li class="toc-l3"><a href="#193-结果2026-11-05-初版定稿验证集-2024-01-2026-11" data-toc="193-结果2026-11-05-初版定稿验证集-2024-01-2026-11"><span class="toc-n mono">·</span><span class="toc-t">19.3 结果（2026-11-05 初版定稿，验证集 2024-01 ~ 2026-11）</span></a></li><li class="toc-l3"><a href="#1931-加密方法消融2026-11-06beta-中性评价口径" data-toc="1931-加密方法消融2026-11-06beta-中性评价口径"><span class="toc-n mono">·</span><span class="toc-t">19.3.1 加密方法消融（2026-11-06，beta 中性评价口径）</span></a></li><li class="toc-l3"><a href="#1932-加密分时细节hourly消融2026-11-07" data-toc="1932-加密分时细节hourly消融2026-11-07"><span class="toc-n mono">·</span><span class="toc-t">19.3.2 加密分时细节（hourly）消融（2026-11-07）</span></a></li><li class="toc-l3"><a href="#1933-早停修复与重训2026-11-07关键修复" data-toc="1933-早停修复与重训2026-11-07关键修复"><span class="toc-n mono">·</span><span class="toc-t">19.3.3 早停修复与重训（2026-11-07，关键修复）</span></a></li><li class="toc-l3"><a href="#1934-港美期货修复早停重训2026-11-08" data-toc="1934-港美期货修复早停重训2026-11-08"><span class="toc-n mono">·</span><span class="toc-t">19.3.4 港/美/期货修复早停重训（2026-11-08）</span></a></li><li class="toc-l3"><a href="#1935-资金费率特征消融2026-11-08边际正增益暂不进生产" data-toc="1935-资金费率特征消融2026-11-08边际正增益暂不进生产"><span class="toc-n mono">·</span><span class="toc-t">19.3.5 资金费率特征消融（2026-11-08，边际正增益、暂不进生产）</span></a></li><li class="toc-l3"><a href="#1936-btceth-分时1h5m因子挖掘2026-11-22predect-口径独立数据集" data-toc="1936-btceth-分时1h5m因子挖掘2026-11-22predect-口径独立数据集"><span class="toc-n mono">·</span><span class="toc-t">19.3.6 BTC/ETH 分时（1h/5m）因子挖掘（2026-11-22，predect 口径，独立数据集）</span></a></li><li class="toc-l3"><a href="#194-统一预测入口" data-toc="194-统一预测入口"><span class="toc-n mono">·</span><span class="toc-t">19.4 统一预测入口</span></a></li><li class="toc-l3"><a href="#195-已知限制" data-toc="195-已知限制"><span class="toc-n mono">·</span><span class="toc-t">19.5 已知限制</span></a></li><li class="toc-l2"><a href="#20-数据库事故与恢复记录2026-11-0708" data-toc="20-数据库事故与恢复记录2026-11-0708"><span class="toc-n mono">21</span><span class="toc-t">20. 数据库事故与恢复记录（2026-11-07/08）</span></a></li><li class="toc-l2"><a href="#许可与免责声明" data-toc="许可与免责声明"><span class="toc-n mono">22</span><span class="toc-t">许可与免责声明</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>A 股 T+1 日频上涨概率预测：LightGBM 横截面选股 + TCN 时序形态 + 多周期（T+1/T+5/T+10）+ 基本面/资金/事件因子。
+数据全部 T+1 执行（t 收盘出信号、t+1 开盘成交），无日内换仓。</p>
+</blockquote>
+<hr>
+<h2 id="0-可视化结果总览">0. 可视化结果总览</h2>
+<blockquote>
+<p>由 <a href="https://github.com/Languangxun/sm701/blob/master/scripts/make_figures.py" target="_blank" rel="noopener noreferrer"><code>scripts/make_figures.py</code></a> 从 <a href="https://github.com/Languangxun/sm701/blob/master/docs/data" target="_blank" rel="noopener noreferrer"><code>docs/data/</code></a> 中冻结的回测结果生成，
+输出到 <a href="https://github.com/Languangxun/sm701/tree/master/docs/figures" target="_blank" rel="noopener noreferrer"><code>docs/figures/</code></a>。版本：生产模型 v1205（2026-12-11 生成）。</p>
+</blockquote>
+<p><strong>五市场官方回测净值曲线（常规 vs 融资杠杆）</strong></p>
+<p><img alt="五市场净值曲线" src="/assets/img/docs/sm701/docs/figures/01_official_equity_curves.png" loading="lazy" decoding="async"></p>
+<p><strong>五市场回撤水下图</strong></p>
+<p><img alt="五市场回撤" src="/assets/img/docs/sm701/docs/figures/02_official_drawdown.png" loading="lazy" decoding="async"></p>
+<p><strong>五市场核心指标对比</strong></p>
+<p><img alt="核心指标对比" src="/assets/img/docs/sm701/docs/figures/03_official_summary_bars.png" loading="lazy" decoding="async"></p>
+<p><strong>多市场预测信号质量（RankIC / ICIR）</strong></p>
+<p><img alt="多市场 IC" src="/assets/img/docs/sm701/docs/figures/04_multi_market_ic.png" loading="lazy" decoding="async"></p>
+<p><strong>多市场逐日 RankIC 时序（20 日滚动均值 / 累计）</strong></p>
+<p><img alt="IC 时序" src="/assets/img/docs/sm701/docs/figures/05_ic_series.png" loading="lazy" decoding="async"></p>
+<p><strong>双向（多空）实测汇总</strong></p>
+<p><img alt="多空实测" src="/assets/img/docs/sm701/docs/figures/06_ls_summary.png" loading="lazy" decoding="async"></p>
+<p><strong>A 股分策略分年化收益（h=1 · tech 特征）</strong></p>
+<p><img alt="A股分年热力图" src="/assets/img/docs/sm701/docs/figures/07_cn_yearly_heatmap.png" loading="lazy" decoding="async"></p>
+<hr>
+<h2 id="1-总体流程">1. 总体流程</h2>
+<div class="hl"><pre><span></span><code>行情/基本面/资金数据抓取 (akshare -&gt; stock_cache.db, SQLite)
+        │
+        ▼
+数据清洗 clean_data.py（审计 + 保守修复 + 报告）
+        │
+        ▼
+特征工程（9 组，全部 point-in-time 对齐，见 §5）
+        │
+        ▼
+标签 R1/R5/R10 ＋ 训练集 2018–2023 / 验证集 2024+（按年硬切）
+        │
+        ├─► LightGBM 横截面二分类（特征组消融 / 多周期）
+        ├─► TCN 时序形态（个股最近 L 天特征序列）
+        └─► 概率融合 p = (1-w)·p_lgbm + w·p_tcn
+        │
+        ▼
+评估（AUC/LogLoss/IC/Brier/ECE/PR）＋ 回测（t+1 开盘买/收盘卖或持有到期）
+</code></pre></div>
+
+<hr>
+<h2 id="2-数据层">2. 数据层</h2>
+<p>数据库：<code>stock_cache.db</code>（SQLite，WAL 模式，约 7.7GB），全部表如下（2026-10-07 时点行数）：</p>
+<h3 id="21-行情与代码表">2.1 行情与代码表</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>行数</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>daily_bars</code></td>
+<td>12,721,306</td>
+<td>日K：code/date/open/high/low/close/vol，1993-04-30 ~ 2026-09-30，共 7629 个代码</td>
+</tr>
+<tr>
+<td><code>stocks</code></td>
+<td>7,594</td>
+<td>代码/名称/行业/市值/PE/PB/换手快照</td>
+</tr>
+<tr>
+<td><code>index_bars</code></td>
+<td>44,956</td>
+<td>10 个大盘指数日线（上证/深成/创业板/沪深300/中证500/1000/科创50/上证50/中证全指/北证50）</td>
+</tr>
+<tr>
+<td><code>industry_bars</code></td>
+<td>143,561</td>
+<td>申万 31 个一级行业指数日线（2000 年起，含 open/high/low/close/vol/amount）</td>
+</tr>
+<tr>
+<td><code>stock_industry</code></td>
+<td>5,220</td>
+<td>个股→申万一级行业映射（code/industry_code/industry_name/weight/start_date）</td>
+</tr>
+<tr>
+<td><code>adjust</code> / <code>adj_done</code></td>
+<td>7,629 / 7,105</td>
+<td>复权系数 K 与迁移记录（见 2.4）</td>
+</tr>
+<tr>
+<td><code>et_shares</code></td>
+<td>—</td>
+<td>ETF 份额（预留）</td>
+</tr>
+<tr>
+<td><code>delisted</code> / <code>failed</code></td>
+<td>321 / 94</td>
+<td>退市标记 / 抓取失败记录</td>
+</tr>
+<tr>
+<td><code>meta</code></td>
+<td>—</td>
+<td>运行期杂项 KV</td>
+</tr>
+</tbody>
+</table></div>
+<p>有效 A 股宇宙（训练用）：<code>sh60[0135]* / sh68[89]* / sz00[0123]* / sz30[01]* / bj*</code>，约 5,794 只。</p>
+<h3 id="22-基本面历史全量fund_-前缀">2.2 基本面（历史全量，<code>fund_</code> 前缀）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>行数</th>
+<th>接口</th>
+<th>历史起点</th>
+<th>关键列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fund_valuation</code></td>
+<td>9,534,123</td>
+<td><code>stock_value_em</code></td>
+<td>2018-01</td>
+<td>每日 PE(TTM)/PE(静)/PB/PEG/PCF/PS/总市值/流通市值/股本</td>
+</tr>
+<tr>
+<td><code>fund_valuation_baidu</code></td>
+<td>23,214,613</td>
+<td><code>stock_zh_valuation_baidu</code>（总市值/PE/PB/PCF×5 指标，长表）</td>
+<td>1999（周频-ish）</td>
+<td>indicator/date/value</td>
+</tr>
+<tr>
+<td><code>fund_indicator_em</code></td>
+<td>354,323</td>
+<td><code>stock_financial_analysis_indicator_em</code>（141 列）</td>
+<td>上市起</td>
+<td><strong>NOTICE_DATE 公告日</strong>＋ROE/毛利/负债率/同比增速等</td>
+</tr>
+<tr>
+<td><code>fund_indicator</code></td>
+<td>351,300</td>
+<td><code>stock_financial_analysis_indicator</code>（新浪，86 列）</td>
+<td>上市起</td>
+<td>report_date（<strong>训练未用</strong>，无公告日）</td>
+</tr>
+<tr>
+<td><code>fund_abstract</code></td>
+<td>351,914</td>
+<td><code>stock_financial_abstract</code>（80 项关键指标）</td>
+<td>上市起</td>
+<td>report_date（<strong>训练未用</strong>，无公告日）</td>
+</tr>
+<tr>
+<td><code>fund_balance</code></td>
+<td>317,215</td>
+<td>资产负债表 by_report（221 列全字段）</td>
+<td>上市起</td>
+<td>NOTICE_DATE</td>
+</tr>
+<tr>
+<td><code>fund_profit</code></td>
+<td>328,751</td>
+<td>利润表 by_report（170 列）</td>
+<td>上市起</td>
+<td>NOTICE_DATE</td>
+</tr>
+<tr>
+<td><code>fund_cashflow</code></td>
+<td>317,873</td>
+<td>现金流量表 by_report（316 列）</td>
+<td>上市起</td>
+<td>NOTICE_DATE</td>
+</tr>
+<tr>
+<td><code>fund_fhps</code></td>
+<td>56,888</td>
+<td><code>stock_fhps_detail_em</code></td>
+<td>上市起</td>
+<td>分红送配（报告期）</td>
+</tr>
+<tr>
+<td><code>fund_gdhs</code></td>
+<td>439,294</td>
+<td><code>stock_zh_a_gdhs_detail_em</code></td>
+<td>2013 起</td>
+<td>股东户数/户均持股</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>训练实际只用 <code>fund_valuation</code>（每日估值）+ <code>fund_indicator_em</code>（按公告日对齐）。<code>fund_abstract</code> / <code>fund_indicator</code>（新浪）没有公告日字段，为避免前视偏差<strong>不进训练</strong>。</p>
+</blockquote>
+<h3 id="23-资金-事件-宏观">2.3 资金 / 事件 / 宏观</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>行数</th>
+<th>接口</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>margin_detail</code></td>
+<td>6,681,783</td>
+<td><code>stock_margin_detail_sse/szse</code>（逐交易日）</td>
+<td>2010-03 起；融资余额/买入/偿还、融券余量/卖出/偿还；ETF 代码按交易所修正前缀</td>
+</tr>
+<tr>
+<td><code>lhb_detail</code></td>
+<td>242,374</td>
+<td><code>stock_lhb_detail_em</code>（逐月）</td>
+<td>2010 起；净买额/买入/卖出/换手率/流通市值/上榜原因/上榜后N日</td>
+</tr>
+<tr>
+<td><code>yjyg</code></td>
+<td>177,080</td>
+<td><code>stock_yjyg_em</code>（逐报告期）</td>
+<td>业绩预告：预告类型/变动幅度/<strong>公告日期</strong></td>
+</tr>
+<tr>
+<td><code>yjkb</code></td>
+<td>34,908</td>
+<td><code>stock_yjkb_em</code>（逐报告期）</td>
+<td>业绩快报：净利润同比/每股收益/<strong>公告日期</strong></td>
+</tr>
+<tr>
+<td><code>stock_fund_flow</code></td>
+<td>23,627</td>
+<td><code>stock_individual_fund_flow</code>（逐股）</td>
+<td>主力/超大/大/中/小单净额+净占比；<strong>仅最近约 120 个交易日</strong>，覆盖 197 只（接口经代理不稳定，待补）</td>
+</tr>
+<tr>
+<td><code>qvix</code></td>
+<td>5,646</td>
+<td><code>index_option_50etf/300etf_qvix</code></td>
+<td>期权波动率指数，2015 起</td>
+</tr>
+<tr>
+<td><code>bond_yield</code></td>
+<td>3,132</td>
+<td><code>bond_zh_us_rate</code></td>
+<td>中美 2/5/10/30 年国债收益率，2015 起（训练暂未用）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="24-复权口径">2.4 复权口径</h3>
+<p>库内日K统一为<strong>后复权 hfq（乘法口径）</strong>：<code>daily_bars</code> 存 hfq 价，<code>adjust(code→K)</code> 存显示缩放（K=最新不复权价/后复权末价）。特征与标签只用<strong>比率</strong>（pct_change、open/close 比值），hfq 绝对值含未来分红因子但比率不受影响（已审计确认，见 §13）。</p>
+<hr>
+<h2 id="3-数据抓取脚本">3. 数据抓取脚本</h2>
+<p>三个脚本相互独立，均支持断点续跑（进度表）+ 失败指数退避重试 + 多线程抓取/单线程入库 + 幂等覆盖写入：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>数据集</th>
+<th>进度表</th>
+<th>任务量级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fetch_fundamentals.py</code></td>
+<td>10 类基本面（valuation/baidu/abstract/indicator/indicator_em/balance/profit/cashflow/fhps/gdhs），默认 4 线程</td>
+<td><code>fund_progress(code, dataset)</code></td>
+<td>~57,940 任务</td>
+</tr>
+<tr>
+<td><code>fetch_market_data.py</code></td>
+<td>10 大盘指数（新浪 <code>stock_zh_index_daily</code>）+ 31 申万一级行业（<code>index_hist_sw</code> 行情 + <code>index_component_sw</code> 成分映射）</td>
+<td>无（幂等全量覆盖）</td>
+<td>一次性，约 2 分钟</td>
+</tr>
+<tr>
+<td><code>fetch_extra_data.py</code></td>
+<td>qvix/bond/yjyg/yjkb（报告期）/lhb（逐月）/margin（逐交易日×两市）/flow（逐股），默认 3 线程</td>
+<td><code>extra_progress(dataset, key)</code></td>
+<td>~14,000 任务</td>
+</tr>
+</tbody>
+</table></div>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>fetch_fundamentals.py<span class="w"> </span>--limit<span class="w"> </span><span class="m">3</span><span class="w">          </span><span class="c1"># 冒烟</span>
+nohup<span class="w"> </span>python3<span class="w"> </span>fetch_fundamentals.py<span class="w"> </span>--workers<span class="w"> </span><span class="m">4</span><span class="w"> </span>&gt;<span class="w"> </span>fundamental.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+python3<span class="w"> </span>fetch_market_data.py<span class="w">                     </span><span class="c1"># 全量约2分钟</span>
+python3<span class="w"> </span>fetch_extra_data.py<span class="w"> </span>--datasets<span class="w"> </span>qvix,bond<span class="w"> </span><span class="c1"># 指定数据集</span>
+</code></pre></div>
+
+<p>注意：
+- <code>stock_individual_fund_flow</code>（push2his）在代理下频繁 <code>ProxyError</code>，直连偶发 <code>RemoteDisconnected</code>；已用 <code>NO_PROXY=.eastmoney.com</code> 绕行，仍不稳定——flow 目前只覆盖 197 只。
+- 深交所两融（szse.cn）曾因站点 302/SSL 失败 781 个任务，恢复后已补齐（margin 8,020 ok）。
+- 两融标的含 ETF（51x/15x），入库时按交易所强制前缀（sse→sh、szse→sz），不用代码段推断。
+- <strong>akshare 1.20.x 改名兼容</strong>（2026-11-27）：<code>bond_zh_us_rate</code>→<code>bond_zh_us_yield_em</code>（1.20.41，列名不变仅新增列）；<code>stock_individual_fund_flow(stock, market)</code>→<code>stock_fund_flow_individual_hist_em(symbol)</code>（1.20.45，列名不变）。<code>fetch_extra_data.py</code> 已做 <code>getattr</code> 垫片，新旧版本均可跑；新接口的 flow 不覆盖北交所（bj 代码 fail 属正常边界）。
+- <strong>跨机抓取/恢复</strong>（2026-11-27）：fund/extra 全量重抓在量机跑（<code>~/sm701_fetch/</code>，用 <code>~/ai-quant/.venv</code>，种子库只需 <code>stocks</code>+<code>index_bars</code> 两张表，断点续跑）。完成后 <code>rsync</code> 库回本机，用 <code>python3 import_tables_from_db.py --src &lt;库&gt; --all-sm701</code> 整体导入主库（按源库 DDL 重建、保留主键/索引、逐表行数核对，本地半截表整体替换；进度表一并带回，本地可续跑增量）。<strong>自愈守护</strong>（2026-12-04）：首轮 nohup 进程曾在当晚不明原因中止（无 OOM/重启记录），改为 <code>run_fetch.sh</code>（flock 防重入 + 完成标记）+ cron 每 10 分钟守护续跑——被杀/重启后自动从进度表断点恢复，跑完打 <code>.fund.done</code>/<code>.extra.done</code> 标记自动停；删标记可重跑（配 <code>--redo</code> 重试 fail 任务）。</p>
+<hr>
+<h2 id="4-数据清洗">4. 数据清洗</h2>
+<p><code>clean_data.py</code>：离线审计 + 保守修复 + Markdown 报告（<code>reports/清洗报告_YYYYMMDD.md</code>）。</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>clean_data.py<span class="w">                 </span><span class="c1"># 只扫描</span>
+python3<span class="w"> </span>clean_data.py<span class="w"> </span>--fix<span class="w">           </span><span class="c1"># 修复</span>
+python3<span class="w"> </span>clean_data.py<span class="w"> </span>--tables<span class="w"> </span>fund_valuation,daily_bars
+python3<span class="w"> </span>clean_data.py<span class="w"> </span>--fix<span class="w"> </span>--vacuum
+</code></pre></div>
+
+<p>检查项（逐表）：空表 / 非法·空日期 / 主键重复 / 非正价 / OHLC 结构错 / 全空行 / 公告日早于报告期 / 代码不在 stocks 表 / 行业代码无行情 / PE·PB=0 占位统计 / 抓取进度统计。</p>
+<p>实际发现与处理：
+- <code>daily_bars</code> 46 处低价基金/老股 OHLC 舍入瑕疵 → <strong>最小修复</strong>（high/low 撑到包住 open/close，不删 K 线），复查 0 问题。
+- 东财 4 张报表 164 行 <code>NOTICE_DATE=1900-01-01</code> 占位符 → <strong>置空</strong>（训练按缺失跳过，防未来函数）。
+- <code>fund_valuation_baidu</code> 193 万"非正 value"<strong>不是脏数据</strong>：亏损股 PE/PB/PCF 为负属正常，已调整规则（误报清零）。百度数值有 ±10000 截断痕迹，训练侧做 clip。
+- <code>stock_industry</code> 70 只映射代码已不在 stocks 表（退市/转板）：只报告不处理。
+- <code>lhb_detail</code> / <code>yjyg</code> 的 (code, date) 重复是<strong>合法多行语义</strong>（同一天多个上榜原因 / 同一报告期多个预测指标），全表 0 完全相同行；特征构建侧已按"求和/计数、均值"聚合消化。
+- 其余表（index/industry/valuation/abstract/indicator/fhps/gdhs）0 问题。
+- 日K复权口径清洗见 stock_predict 项目的 <code>data_clean.py</code>（本库 <code>daily_bars</code> 已是其迁移后的 hfq 数据，<code>adj_done</code> 7105 只，无需重跑）。</p>
+<hr>
+<h2 id="5-特征工程">5. 特征工程</h2>
+<p>全部特征只用 t 日收盘及以前数据（point-in-time，规则见 5.10）。落盘为 <code>ablation_output/feat_&lt;组&gt;.npy</code>（float32），训练时按配置逐组读入，峰值内存 ≈ 单配置矩阵。</p>
+<h3 id="51-tech40-列个股价量技术指标">5.1 tech（40 列）：个股价量技术指标</h3>
+<p>ret1/5/10/20/60；ma5/10/20/60 偏离、ma5_20、ma20_60；vol20/vol60/volr；rsi6/rsi14；macd_dif/dea/hist；kdj_k/d/j；bollpos、hilo20、atr_n；vr5/vr20、logvol、amp、gap、cpos、updays20；横截面排名 r_ret5/r_ret20/r_ret60/r_ma20r/r_rsi14/r_vr20/r_vol20/r_logvol。
+（原 44 列中的 mkt1/mkt5/mkt20/breadth5 划归 market 组。）</p>
+<h3 id="52-pattern19-列k-线形态">5.2 pattern（19 列）：K 线形态</h3>
+<p><code>p_body/p_upper_sh/p_lower_sh</code>（实体/影线相对前收）、<code>p_body_pos</code>、doji、hammer、shooting、bull/bear_engulf、three_up/dn、up/dn_streak（连阳/连阴计数）、limit_up/dn20（20 日涨跌停计数）、yang_ratio20、gap_up20（向上跳空计数）、dist_high/low20（距20日高低点）。</p>
+<h3 id="53-market28-列大盘">5.3 market（28 列）：大盘</h3>
+<p>mkt1/mkt5/mkt20/breadth5（全市场等权收益+上涨家数占比）＋ 4 个指数（上证/深成/创业板/沪深300）×（ret1/5/20/60、ma20r、vol20）。
+<svg class="bi bi-warn bi-warn" aria-hidden="true"><use href="/assets/img/icons.svg#i-warn"></use></svg> <strong>全部是"每日常数"特征</strong>（同一天所有股票值相同）——混入横截面模型会导致早期分裂全被其占据、日内预测趋同、TopK 退化（见 §11.4）。选股模型应剔除，择时另做。</p>
+<h3 id="54-industry10-列行业">5.4 industry（10 列）：行业</h3>
+<p>申万一级行业指数：ind_ret1/5/20、ma20r、vol20/volr、amt_r（成交额相对20日均）、相对市场 ind_ret5/20_rel、行业动量横截面排名 ind_rank20。
+行业映射用<strong>当前快照</strong>（<code>stock_industry</code> 的 start_date 是 SW2021 指数纳入日而非行业变更日——5220 只全 ≥2021-12，严格 asof 会清空 2018–2021 年特征，弊大于利；残余偏差是成分股历史变更）。</p>
+<h3 id="55-fund29-列基本面">5.5 fund（29 列）：基本面</h3>
+<ul>
+<li>估值 7 列（<code>fund_valuation</code> 按日精确对齐、缺失向前填）：ep=1/pe_ttm（clip±1）、bp=1/pb（0–5）、sp=1/ps、cfp=1/pcf、peg、log_mv、float_ratio。</li>
+<li>财报 22 列（<code>fund_indicator_em</code> <strong>按 NOTICE_DATE−1 天 asof</strong>，只用公告日严格早于 t 的报告）：roe、roe_kcfj、毛利率/净利率/ROA、营收/净利/扣非同比、eps、bps、ocf_ps、资产负债率、流动/速动比率、现金流占比、经营现金流/营收、应收/营收、周转天数（总资产/存货/应收）、roic、total_roi。极端值截断 ±1000，缺失保留 NaN 给 LightGBM。</li>
+<li>横截面处理（<code>train_ablation.py --fund-norm</code>，只用 t 日当天横截面，PIT 安全）：<code>none</code>（默认）、<code>cross</code>（当日 z-score）/<code>industry</code>（先减行业内均值再除当日标准差，clip ±5，无映射行退回全市场均值）。walk-forward 三档裁决（2026-10-11，见 §11.7）：none 在 h=5/h=10 六个窗口+holdout 上全部最优或持平——树模型不需要标准化，cross 会洗掉全市场估值水位本身的牛熊信息。日内有效样本 &lt;10 或标准差 ~0 的列跳过。</li>
+<li>百度长历史估值、新浪 86 指标、财务摘要：<strong>训练未用</strong>（周频/无公告日）。</li>
+</ul>
+<h3 id="56-flow7-列资金流">5.6 flow（7 列）：资金流</h3>
+<p>main/xl/l/d/s 净流入占比 + main_5/20、xl_5 均值；<strong>组内错后 1 个交易日</strong>（盘后披露）。
+<svg class="bi bi-warn bi-warn" aria-hidden="true"><use href="/assets/img/icons.svg#i-warn"></use></svg> 仅覆盖 2026-04 后约 120 个交易日、197 只股票——当前基本无信息量（构建时打印覆盖率，不足 50% 告警；有效值 &lt;1% 时训练自动跳过该组）。</p>
+<h3 id="57-margin6-列两融">5.7 margin（6 列）：两融</h3>
+<p>融资余额 1/5/20 日变化、融资买入偿还比、融券余额 5 日变化、log(融资余额)；<strong>T+1 披露，错后 1 个交易日</strong>；2010-03 起全量（SSE 4010 天 / SZSE 3772 天）。</p>
+<h3 id="58-lhb12-列龙虎榜">5.8 lhb（12 列）：龙虎榜</h3>
+<p>28/84 天窗口：上榜次数、净买额（亿）、平均换手率、平均净买占比、上榜原因计数（涨幅偏离/跌幅偏离/连续三日涨/连续三日跌/换手率/无涨跌幅限制）。<strong>只用严格早于 t 的上榜记录</strong>（<code>searchsorted side='left'</code>），窗口按自然日（28/84 天 ≈ 20/60 交易日）。</p>
+<h3 id="59-events4-列业绩事件">5.9 events（4 列）：业绩事件</h3>
+<p><code>yjyg</code>：预告类型打分（预增/扭亏等 +1，预减/首亏等 −1）+ 变动幅度（clip±100%）；<code>yjkb</code>：净利润同比（clip±500）+ 每股收益。<strong>公告日 +1 天生效</strong>，事件只保留 150 天。</p>
+<h3 id="510-pit-对齐总表">5.10 PIT 对齐总表</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>数据</th>
+<th>对齐方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技术/形态/指数/行业</td>
+<td>仅用 t 及以前；横截面排名限当日</td>
+</tr>
+<tr>
+<td>每日估值</td>
+<td>按日精确对齐（t 收盘可算）</td>
+</tr>
+<tr>
+<td>财报指标</td>
+<td>公告日 −1 天 asof</td>
+</tr>
+<tr>
+<td>资金流/两融</td>
+<td>组内 shift(1) 后 asof</td>
+</tr>
+<tr>
+<td>龙虎榜</td>
+<td>事件日严格 &lt; t</td>
+</tr>
+<tr>
+<td>业绩预告/快报</td>
+<td>公告日 +1 天，150 天过期</td>
+</tr>
+<tr>
+<td>micro/micro2（§5.11/5.12）</td>
+<td>仅用 t 及以前 rolling；横截面排名限当日</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="511-micro31-列价量微观结构-行为金融因子2026-12-05">5.11 micro（31 列）：价量微观结构 / 行为金融因子（2026-12-05）</h3>
+<p><code>features_micro.py::build_micro_feats(df, session, quote_vol)</code>，<strong>只用 OHLCV，无外部数据依赖</strong>。
+文献依据：隔夜/日内「拔河动量」（Lou-Polk-Skouras 2019 JFE 的 A 股镜像）、东吴金工
+「日与夜的殊途同归」/RPV 量价系列、IVOL 低波异象（中证指数 2011–2024 RankIC 0.087）、
+MAX 彩票效应（Bali et al 2011，A 股与 IVOL 独立共存）、Amihud 非流动性/规模
+（加密横截面主预测因子，Liu et al 2022 JF）、52 周高点锚定（George-Hwang）。</p>
+<ul>
+<li>隔夜/日内分解 9 列：on5/on20（Σlog 隔夜）、id5/id20（Σlog 日内）、on_abs20（跳空风险）、
+  id_vw20/on_vw20（量价条件：日内配当日相对量、隔夜配<strong>昨日</strong>相对量）、
+  pv_corr_id20/pv_corr_on20（RPV 价量相关，滚动矩公式）；</li>
+<li>特质波动/彩票 6 列：beta60（滚动矩估计）、ivol20/ivol60（残差 std）、max20、skew20/60；</li>
+<li>流动性/规模 5 列：logamt20、amihud20、vrel60、abvol20（异常量能波动）、amt_r5_60；</li>
+<li>锚定位置 3 列：hi120r、dd60、runup60；</li>
+<li>当日截面排名 8 列：r_ivol60/r_max20/r_amihud20/r_logamt20/r_skew20/r_abvol20/r_on20/r_id20。</li>
+</ul>
+<p>市场适配：<strong>加密 24/7，open≈昨收，session=False 跳过隔夜/日内族（20 列）</strong>；
+crypto_daily.vol 本身即 USDT 成交额（quote_vol=True，amt 不再乘 close）；
+相对量 vrel=vol/MA60(vol) 作换手代理（各市场通用，无需股本）。</p>
+<h3 id="512-micro214-列二轮候选同日">5.12 micro2（14 列）：二轮候选（同日）</h3>
+<p><code>build_micro2_feats</code>：id1（当日日内收益，tech40 缺显式日内段）、amt_z60（异常成交额 z）、
+dvol20/dvol60（下行半偏差）、hi250r（真 52 周高点）、pv_corr60（长窗价量相关）、
+id_hi20/id_lo20/on_hi20/on_lo20（东吴五分位分解简化版：高量日 vrel&gt;1.5 / 低量日 &lt;0.7）、
+on_skew20 + r_amt_z60/r_dvol20/r_hi250r。</p>
+<p>单因子筛查（<code>screen_micro_factors.py [--micro2]</code>，train/valid 分段逐日 RankIC + 逐年同号）：
+A 股 ivol20 h10 IC −0.092（8/8 年同号）、加密 dvol60 h10 −0.112（项目加密最强单因子）、
+港股 ivol60 ICIR −1.16。<strong>市场结构差异</strong>：A 股隔夜=动量/日内=反转，港股相反；
+hi250r A 股反转、港/加密动量——分市场训练必要性的实证。</p>
+<hr>
+<h2 id="6-标签与样本切分">6. 标签与样本切分</h2>
+<ul>
+<li><strong>未来收益</strong>：<code>R_h = close[t+h]/open[t+1] − 1</code>（t+1 开盘买入、持有 h 天），h=1/5/10。</li>
+<li><strong>标签（默认 <code>cross_binary</code>）</strong>：每日截面上对 <code>R_h</code> 做分位排名，<code>y = 1</code> 当且仅当 <code>R_h</code> 高于当日中位数。这是纯选股标签，剥离了大盘择时成分，与 RankIC 评估口径一致。</li>
+<li>可选 <code>--label-type binary</code>：<code>y = R_h &gt; 0</code>（预测“大盘+选股”，AUC 意义更大但 IC 对不上）。</li>
+<li>可选 <code>--label-type cross_rank</code>：截面排名的 rank-gauss 变换，回归目标。</li>
+<li><strong>可交易门槛</strong>（与 t+1 规则一致，沿用原脚本）：次日有行情、停牌间隔 ≤5 天、t+1 开盘非涨停封板（<code>open1 &lt; close·(1+lim−0.005)</code>）。</li>
+<li>涨跌停幅度：主板 10%、创业板/科创板 20%、北交所 30%、ST 5%；<strong>创业板 20% 仅 2020-08-24 起</strong>（之前 10%，69 万根已按日期分段修正）；ST 按当前名称回溯（含历史误差，仅影响样本筛选）。</li>
+<li>h&gt;1 额外要求：持有窗内无 &gt;5 天停牌、i+h 仍是同只股票。</li>
+<li><strong>切分</strong>（全部脚本统一）：训练 <strong>2018-01-01 ~ 2023-12-31</strong>，验证 <strong>2024-01-01 ~</strong>，按年硬切（断言 0 重叠；训练最大 2023-12-29 / 验证最小 2024-01-02）。</li>
+<li><strong>标签防跨界 purge</strong>（2026-12-04 起默认开，<code>--no-purge</code> 可关）：持有 h 天的标签 <code>close[t+h]</code> 会伸进下一段，故训练/早停/校准段末尾各去掉 h 个交易日（<code>purge_cut_date</code>，口径同 <code>walk_us_p1.py</code> / AFML ch7）。已回灌 <code>train_ablation.py</code>（main/horizon/walkforward 三路径）、<code>train_markets_v2.py</code>、<code>train_crypto_v2.py</code>。h=1 时 purge 为 no-op（标签窗恰止于验证首日收盘，不重叠）；h=5/10 各移除边界 4/9 个交易日。冒烟实测 h=5 训练样本比 h=1 少 252 行（60 只股）。</li>
+<li><strong>早停/OOS 分离</strong>（<code>train_ablation.py --mode horizon --oos-start 2026-01-01</code>）：验证集再切「早停段（&lt; oos-start，末尾 purge）+ OOS 段（≥ oos-start）」，早停只用早停段，结果额外报 <code>oos_auc/oos_ic/oos_icir</code>（2026 未参与早停），全验证集指标保留作对照（有 ES 泄漏）。对齐加密 <code>train_crypto_v2</code> / 港美期货 <code>train_markets_v2</code> 已有的「2024–25 早停 + 2026 OOS」协议。walkforward 模式的 OOS 分离为后续项。</li>
+<li>训练样本时间衰减权重（半衰期 3 年）；验证集默认全量（<code>--train-sample/--valid-sample</code> 为 0 即全量，约 594 万/347 万行）。</li>
+</ul>
+<hr>
+<h2 id="7-模型">7. 模型</h2>
+<h3 id="71-lightgbm二分类上涨概率">7.1 LightGBM（二分类上涨概率）</h3>
+<p><code>objective=binary, metric=[auc, binary_logloss], lr=0.03, leaves=31, min_data_in_leaf=1000, feature_fraction=0.6, bagging 0.7, lambda_l2=20, max_bin=127</code>，验证集 early stopping 150 轮。全量单配置约 5–15 分钟（8 核）。</p>
+<h3 id="72-tcn时序形态">7.2 TCN（时序形态）</h3>
+<p>膨胀因果卷积 + 残差块（<code>Chomp1d</code> 保证因果性），默认 <code>channels=64×4, dilations=1,2,4,8, kernel=3, lookback=20, dropout=0.1</code>，AdamW(lr=1e-3, wd=1e-4)，BCEWithLogits + 样本权重，验证 AUC 选最优。输入为个股最近 L 天特征序列（按股票起始位置截断，不跨股）。MX350 2G /a100 均可跑，<code>--device cuda</code>。</p>
+<h3 id="73-融合">7.3 融合</h3>
+<p><code>p = (1−w)·p_lgbm + w·p_tcn</code>（概率融合）＋横截面排名融合，与单模型分别回测对比。</p>
+<hr>
+<h2 id="8-训练脚本">8. 训练脚本</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>用途</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lgbm_train_backtest.py</code></td>
+<td>LGBM 基线（44 技术特征）+ 训练/验证分段回测</td>
+<td><code>--limit/--rounds/--leaves/--lr</code></td>
+</tr>
+<tr>
+<td><code>lgbm_tcn_ensemble.py</code></td>
+<td>LGBM 复用 + TCN 训练 + 三路回测对比</td>
+<td><code>--lookback/--channels/--dilations/--tcn-weight/--device/--resume</code></td>
+</tr>
+<tr>
+<td><code>train_ablation.py</code></td>
+<td><strong>主脚本</strong>：9 特征组消融 + 多周期 + walk-forward</td>
+<td><code>--mode full/single/cum/loo/horizon/walkforward</code>，<code>--groups</code>（默认 <code>tech,pattern,industry,fund</code>，market 默认不进选股；<code>micro,micro2</code> 见 §5.11/5.12/§11.9），<code>--horizons 1,5,10</code>，<code>--per-group</code>，<code>--label-type cross_binary/binary/cross_rank</code>（默认 cross_binary，见 §6），<code>--fund-norm none/cross/industry</code>（默认 none，三档裁决见 §5.5），<code>--calibrate platt --calib-year 2023</code>，<code>--regime breadth/trend --max-dd</code>，<code>--hold-thrs</code>，<code>--liquidity --liq-min-amount --liq-max-turnover-pct --liq-impact-bps</code>（Top5 流动性/容量约束），<code>--wf-valid-years</code>，<code>--train-sample/--valid-sample</code>（0=全量），<code>--threads</code></td>
+</tr>
+<tr>
+<td><code>train_tcn_pattern.py</code></td>
+<td>TCN（序列）vs LGBM（标量）对照：pattern/tech/tech+pattern 同采样对比</td>
+<td><code>--configs/--lookback/--epochs/--batch-size/--skip-lgbm/--no-parallel</code></td>
+</tr>
+<tr>
+<td><code>analyze_lhb.py</code></td>
+<td>龙虎榜深挖：分年度/分月/股票池对照/IC</td>
+<td>直接运行</td>
+</tr>
+<tr>
+<td><code>features_extra.py</code></td>
+<td>flow/margin/lhb/events 四组构建器（被消融脚本调用）</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>features_micro.py</code></td>
+<td><strong>micro/micro2 因子组</strong>（§5.11/5.12，只用 OHLCV）：<code>build_micro_feats/build_micro2_feats(df, session, quote_vol)</code></td>
+<td>被 train_ablation <code>--groups micro,micro2</code>、train_markets_v2/train_crypto_v2/train_crypto_id_v2 <code>--micro/--micro2</code> 调用</td>
+</tr>
+<tr>
+<td><code>screen_micro_factors.py</code></td>
+<td>单因子逐日 RankIC 筛查（不训练；train/valid 分段+逐年同号）</td>
+<td><code>--markets cn,hk,us,fut,crypto --horizons 1,5,10 [--micro2] [--limit N]</code> → <code>output/micro_screen/screen_*.csv</code></td>
+</tr>
+<tr>
+<td><code>eval_calibration.py</code></td>
+<td>校准评估：校准曲线/ECE/Brier/PR-AUC/阈值精度</td>
+<td>直接运行（只读）</td>
+</tr>
+<tr>
+<td><code>eval_calibrate.py</code></td>
+<td>Platt/Isotonic 实验：2024 拟合 → 2025–2026 评估</td>
+<td>直接运行（只读）</td>
+</tr>
+</tbody>
+</table></div>
+<p>消融模式：<code>single</code>（单组）/ <code>cum</code>（逐组累加）/ <code>loo</code>（留一）/ <code>full</code>（三者全）；<code>horizon</code> 模式每个周期独立训练（特征=所选全部组），可选 <code>--per-group</code> 让每组每周期都训（9×3=27 模型找每周期最强）。</p>
+<hr>
+<h2 id="9-回测方法">9. 回测方法</h2>
+<p><strong>全部 T+1 执行，无日内换仓</strong>：t 收盘出信号 → t+1 开盘买 → h=1 当天收盘卖 / h&gt;1 持有到期。成本万 15（单程各半）。</p>
+<ul>
+<li><code>run_period</code>（h=1）：等权 TopK（5/10/20/50）+ 概率阈值（0.50/0.55/0.60，入选不足 5 只则空仓）+ 市场等权基准；输出年化（毛/净/超额）、Sharpe、MDD、日胜率、换手率、概率分档、年度 AUC、RankIC。</li>
+<li><code>run_hold_backtest</code>（h=5/10）：<strong>重叠持仓</strong>——每日信号选 TopK（10/20/50），持有 h 天；每日组合收益 = 在持 vintage 当日收益等权平均；成本按进/出分摊（与单程口径一致）。仍是每日开盘调仓，无日内。</li>
+<li>阈值类持有（<code>--hold-thrs 0.50,0.55,0.60</code>）：信号日选 prob≥thr（入选不足 5 只当天空仓），持有 h 天重叠平均，策略记 <code>Hold{h}P{thr}</code>，成本口径与 TopK 一致。</li>
+<li>状态与风控（重叠持仓）：<code>--regime breadth/trend</code>（breadth5 位置，risk-off 当天不开新仓、在持继续）；<code>--max-dd</code>（因果回撤控制，组合相对峰值回撤跌破阈值后空仓，逐日顺序模拟、无前视）。</li>
+<li>tradable 过滤用 t+1 开盘价判断涨停买不到——开盘集合竞价可见，<strong>可执行，不算前视</strong>；回测曲线按信号日 t 记账只是展示惯例。</li>
+</ul>
+<hr>
+<h2 id="10-评估指标">10. 评估指标</h2>
+<p>AUC / LogLoss / accuracy / base_rate / RankIC（逐日横截面 rank 相关，对比 T 日实际收益）/ ICIR / Brier / ECE（10 等宽档）/ PR-AUC / 阈值精度（P≥t 的实际胜率与样本数）。</p>
+<hr>
+<h2 id="11-实验结论">11. 实验结论</h2>
+<p>验证集 2024-01 ~ 2026-09，市场等权基准年化 <strong>33.4%</strong>（大牛市，结论需结合 regime 看）。</p>
+<h3 id="111-特征组消融lgbm-全量25-配置">11.1 特征组消融（LGBM 全量，25 配置）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>特征</th>
+<th>AUC</th>
+<th>IC</th>
+<th>Top20年化净/Sharpe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>tech</strong></td>
+<td>40</td>
+<td><strong>0.5440</strong></td>
+<td>0.0139</td>
+<td>31.1% / 1.07</td>
+</tr>
+<tr>
+<td>tech+pattern</td>
+<td>59</td>
+<td>0.5438</td>
+<td>0.0166</td>
+<td>20.4% / 0.78</td>
+</tr>
+<tr>
+<td>全 9 组</td>
+<td>147</td>
+<td>0.5331</td>
+<td>0.0119</td>
+<td>9.4% / 0.44</td>
+</tr>
+<tr>
+<td>pattern</td>
+<td>19</td>
+<td>0.5280</td>
+<td>0.0054</td>
+<td><strong>44.5% / 1.26</strong></td>
+</tr>
+<tr>
+<td>industry</td>
+<td>10</td>
+<td>0.5332</td>
+<td>-0.0125</td>
+<td>−6.8%</td>
+</tr>
+<tr>
+<td>market</td>
+<td>28</td>
+<td>0.5241</td>
+<td>NaN（退化）</td>
+<td>退化</td>
+</tr>
+<tr>
+<td>fund</td>
+<td>29</td>
+<td>0.5117</td>
+<td>0.0128</td>
+<td>12.4% / 0.50</td>
+</tr>
+<tr>
+<td>lhb（单组，旧 4 列版本）</td>
+<td>4</td>
+<td>0.5022</td>
+<td>-0.0047</td>
+<td>Top20 <strong>169.0%</strong> / 2.75（股票池 beta，见 §11.4；深挖后已扩展为 12 列）</td>
+</tr>
+<tr>
+<td>margin/events/flow</td>
+<td>4–7</td>
+<td>0.500–0.507</td>
+<td>≈0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>加特征普遍稀释 T+1 效果；<code>market</code> 组（每日常数）会占据早期分裂、日内预测趋同、TopK 退化——选股模型应剔除，择时另做。</li>
+</ul>
+<h3 id="112-多周期每周期独立模型全验证集-ic重叠持仓回测">11.2 多周期（每周期独立模型，全验证集 IC，重叠持仓回测）</h3>
+<p>预测质量（各周期内按 AUC 排前几）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>周期</th>
+<th>最强组</th>
+<th>AUC</th>
+<th>IC</th>
+<th>次强</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T+1</td>
+<td><strong>tech</strong> 0.5440 / 0.0145</td>
+<td>all 0.5404 / 0.0087</td>
+<td>industry 0.5339 / −0.0116</td>
+<td></td>
+</tr>
+<tr>
+<td>T+5</td>
+<td><strong>tech</strong> 0.5560 / 0.0461</td>
+<td>all 0.5492 / −0.0056</td>
+<td>market 0.5480 / 0（退化）</td>
+<td></td>
+</tr>
+<tr>
+<td>T+10</td>
+<td>tech 0.5645 / 0.0665（真实最强）</td>
+<td>all 0.6007 / 0.0586（指数择时虚高）</td>
+<td>industry 0.5471 / −0.0046</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>重叠持仓回测 Top20（年化净 / Sharpe / 回撤 / 日胜率，全验证集 665 天；T+10 全组已验证，T+1/T+5 待当前后台任务跑完后补）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>T+10 配置</th>
+<th>年化净</th>
+<th>Sharpe</th>
+<th>回撤</th>
+<th>日胜率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lhb</td>
+<td><strong>115.3%</strong></td>
+<td>1.86</td>
+<td>−0.42</td>
+<td>53.1%</td>
+</tr>
+<tr>
+<td>fund</td>
+<td><strong>110.0%</strong></td>
+<td>1.60</td>
+<td>−0.46</td>
+<td>52.0%</td>
+</tr>
+<tr>
+<td>market（=flow，逐位相同）</td>
+<td>91.9%</td>
+<td>1.60</td>
+<td>−0.43</td>
+<td>52.9%</td>
+</tr>
+<tr>
+<td>tech</td>
+<td>20.0%</td>
+<td>0.81</td>
+<td>−0.36</td>
+<td>55.3%</td>
+</tr>
+<tr>
+<td>margin</td>
+<td>15.8%</td>
+<td>0.60</td>
+<td>−0.45</td>
+<td>55.0%</td>
+</tr>
+<tr>
+<td>all（155 特征）</td>
+<td>14.8%</td>
+<td>0.61</td>
+<td>−0.42</td>
+<td>55.5%</td>
+</tr>
+<tr>
+<td>pattern</td>
+<td>8.0%</td>
+<td>0.40</td>
+<td>−0.35</td>
+<td>54.6%</td>
+</tr>
+<tr>
+<td>industry</td>
+<td>3.1%</td>
+<td>0.25</td>
+<td>−0.26</td>
+<td>54.3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>判读：
+- 排序最准的是 tech（IC 0.0665），但持有收益只有 20%——它挑的股票价差小；lhb/fund 挑的是高 beta 妖股/困境反转，牛市里涨幅巨大。<strong>IC 看方向，收益看幅度</strong>，两者脱节是正常的。
+- market=flow 两行逐位相同：恒定预测导致并列按行序取前 N 只，退化为固定篮子——再次证明 market 组禁入选股模型（框架自检时发现）。
+- 高收益全是高波动换的（回撤 −0.36~−0.46），且全部处于 2024–2026 牛市样本内。</p>
+<h3 id="113-tcn-vs-lgbm同-100-万采样行-30-万验证行">11.3 TCN vs LGBM（同 100 万采样行 / 30 万验证行）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>TCN AUC</th>
+<th>LGBM AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pattern（序列 vs 标量）</td>
+<td><strong>0.5319</strong></td>
+<td>0.5280</td>
+</tr>
+<tr>
+<td>tech</td>
+<td>0.5372</td>
+<td><strong>0.5440</strong></td>
+</tr>
+<tr>
+<td>tech+pattern</td>
+<td>0.5417</td>
+<td><strong>0.5438</strong></td>
+</tr>
+<tr>
+<td>TCN 只在 pattern 序列（形态组合）上略胜；TCN 的 P≥0.55 回测 47.4%（采样口径）。CPU+GPU 并行：TCN 跑 GPU 时 LGBM 基线在 CPU 线程同时跑（<code>--no-parallel</code> 可关，<code>--skip-lgbm</code> 只跑 TCN）。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="114-龙虎榜深挖179-真伪">11.4 龙虎榜深挖（179% 真伪）</h3>
+<p>分年度（模型 Top20）：2024 <strong>+139.2%</strong> / 2025 <strong>+281.9%</strong> / 2026 <strong>+60.4%</strong>；
+对照（近28天上过龙虎榜的股票等权，完全不看模型）：<strong>+100.0% / +132.2% / +44.7%</strong>（基准 +15.3%/+72.6%/+14.5%）；
+模型 RankIC <strong>−0.0044</strong>（分年 +0.005/−0.010/−0.009）；月胜率 79%，最差月 −21%，最好 10 天占总收益 26.4%。
+<strong>结论：收益大头是股票池 beta（2024–2026 游资/妖股牛市），不是排序 alpha</strong>；P≥0.55 阈值策略为负（−1.3%）。当 regime 指标用，别当独立 alpha。</p>
+<h3 id="115-融合">11.5 融合</h3>
+<p>LGBM+TCN 概率融合与排名融合均跑过（见 <code>ensemble_output/</code>）；受 TCN 未校准拖累（见 §12），提升有限。</p>
+<h3 id="116-新一轮全量2026-10-11fund-norm-cross-默认27-配置flow-有效值-1-自动跳过">11.6 新一轮全量（2026-10-11，fund-norm cross 默认，27 配置，flow 有效值 &lt;1% 自动跳过）</h3>
+<ul>
+<li>fund 组变化：<code>h=1/fund</code> best_iter 1→377（AUC 0.5084，不再单树）、<code>h=10/fund</code> best_iter 1→116（AUC 0.5288 / IC 0.0589）；<code>h=5/fund</code> 仍单树（0.5167）。</li>
+<li>阈值持有初判（<code>Hold{h}P{thr}</code>）：可信档 <code>h=10/fund P0.55 55%/1.38</code>、P0.60 62.8%/1.11，<code>h=1/tech P0.60 34%/1.12</code>，<code>h=1/pattern P0.60 45%/1.09</code>；<code>h=1/market P0.55 272%</code>、<code>h=1/industry P0.55 363%</code>、<code>h=1/all P0.60 421%</code> 为高阈值极小样本假象，<strong>不可信</strong>，阈值策略必须配最小样本/覆盖天数门槛（待办，见 §17-5）。</li>
+<li>其余与 §11.1–11.2 一致：tech 仍是真实技能最强（T+1 0.5440 / T+5 0.5560 / T+10 0.5645），industry IC 为负，market 退化。生产定稿见 §18。</li>
+</ul>
+<h3 id="117-walk-forward-三档裁决2026-10-11techpatternindustryfund窗口-20222023-holdout">11.7 walk-forward 三档裁决（2026-10-11，tech+pattern+industry+fund，窗口 2022/2023 + holdout）</h3>
+<ul>
+<li>fund-norm：<strong>none 全胜或持平</strong>——h=5 三窗口 AUC 0.5680/0.5720/0.5441（IC 0.082/0.050/0.034），h=10 三窗口 0.5997/0.5957/0.5560（IC 0.123/0.084/0.074）；cross 在 h=5/h=10 六个窗口上全部垫底（0.5469–0.5939）。结论：树模型不需要标准化，cross 洗掉了全市场估值水位（牛熊）本身的信息量；默认改回 none，cross/industry 留作研究选项。</li>
+<li>阈值门槛实证（<code>cover</code> 列）：<code>Hold5P0.60 14993%/cover 0.15%/1 天</code>、<code>Hold1P0.60 835%/7%/17 天</code>、<code>Hold5P0.55 121%/7.7%/51 天</code>——极值全是低覆盖假象；可信档覆盖均 &gt;45%（如 <code>h=10/holdout P0.60 32%/49%/321 天</code>）。<code>--hold-min-cov</code> 默认 <strong>0.2</strong>（覆盖不足整行丢弃）。</li>
+<li>h=5/holdout 三档 best_iter 全 ≤15（弱学习，早停个位数树），h=5 的 holdout 结论以窗口验证为准。</li>
+</ul>
+<h3 id="118-截面标签-cross_binary-验证2026-10-18tech-单组walk-forward-20222023-holdout">11.8 截面标签 cross_binary 验证（2026-10-18，tech 单组，walk-forward 2022/2023 + holdout）</h3>
+<p>把默认标签从 <code>binary(R&gt;0)</code> 改为 <code>cross_binary(截面跑赢中位数)</code>，holdout（2024+）对比：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>h</th>
+<th>AUC_base</th>
+<th>AUC_cross</th>
+<th>dAUC</th>
+<th>IC_base</th>
+<th>IC_cross</th>
+<th>dIC</th>
+<th>ICIR_base</th>
+<th>ICIR_cross</th>
+<th>dICIR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.5423</td>
+<td><strong>0.5258</strong></td>
+<td>−0.0165</td>
+<td>0.0101</td>
+<td><strong>0.0482</strong></td>
+<td><strong>+0.0381</strong></td>
+<td>0.1078</td>
+<td><strong>0.3819</strong></td>
+<td>+0.2742</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.5521</td>
+<td><strong>0.5439</strong></td>
+<td>−0.0082</td>
+<td>0.0456</td>
+<td><strong>0.0915</strong></td>
+<td><strong>+0.0459</strong></td>
+<td>0.3477</td>
+<td><strong>0.5647</strong></td>
+<td>+0.2170</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.5628</td>
+<td><strong>0.5516</strong></td>
+<td>−0.0112</td>
+<td>0.0672</td>
+<td><strong>0.1079</strong></td>
+<td><strong>+0.0407</strong></td>
+<td>0.6270</td>
+<td><strong>0.6270</strong></td>
+<td>+0.0000</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>AUC 下降符合预期：截面标签不预测大盘涨跌，只关心同日内谁排前面。</li>
+<li>IC 在三个周期均提升约 <strong>0.04</strong>，h=10 达到 0.1079；ICIR 在 h=1/h=5 显著改善。</li>
+<li>h=1 Top20 年化净收益：binary <strong>−8.5%</strong> → cross_binary <strong>+2.38%</strong>。</li>
+<li>默认标签已改为 <code>cross_binary</code>；<code>binary</code> 保留作择时/复合研究选项。</li>
+</ul>
+<h3 id="119-micromicro2-因子组全市场实验2026-12-05详见-reportsmicro因子第一轮_20261205md">11.9 micro/micro2 因子组全市场实验（2026-12-05，详见 reports/micro因子第一轮_20261205.md）</h3>
+<p>文献驱动（§5.11/5.12）→ 单因子 IC 筛查 → 并入 LGBM。<strong>最终特征栈 tech40+micro+micro2=85 列</strong>
+（加密无 session 族，+intraday 共 80 列），全部市场 full IC 单调改善：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>h</th>
+<th>基线 IC</th>
+<th>+micro</th>
+<th>+micro2</th>
+<th>OOS26 基线→最终</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A股</td>
+<td>1</td>
+<td>0.0441</td>
+<td>0.0505</td>
+<td><strong>0.0523</strong> (+18.6%)</td>
+<td>0.0310→0.0434</td>
+</tr>
+<tr>
+<td>A股</td>
+<td>5</td>
+<td>0.0922</td>
+<td>0.0932</td>
+<td><strong>0.0934</strong></td>
+<td>0.0941→0.0946</td>
+</tr>
+<tr>
+<td>A股</td>
+<td>10</td>
+<td>0.1132</td>
+<td>0.1142</td>
+<td><strong>0.1170</strong></td>
+<td>0.1304→<strong>0.1402</strong></td>
+</tr>
+<tr>
+<td>港股</td>
+<td>1</td>
+<td>0.0974</td>
+<td>0.1201</td>
+<td><strong>0.1213</strong> (+24.5%)</td>
+<td>0.0958→0.1191</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>5</td>
+<td>0.1094</td>
+<td>0.1239</td>
+<td><strong>0.1263</strong></td>
+<td>0.1197→0.1359</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>10</td>
+<td>0.1285</td>
+<td>0.1376</td>
+<td><strong>0.1406</strong></td>
+<td>0.1438→<strong>0.1551</strong></td>
+</tr>
+<tr>
+<td>美股</td>
+<td>5</td>
+<td>0.0089</td>
+<td>0.0167</td>
+<td><strong>0.0207</strong></td>
+<td>0.0132→0.0181</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>10</td>
+<td>0.0102</td>
+<td>0.0195</td>
+<td><strong>0.0234</strong></td>
+<td>0.0058→0.0172</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>1</td>
+<td>0.0043</td>
+<td>0.0185</td>
+<td><strong>0.0237</strong></td>
+<td>−0.0091→0.0028</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>5</td>
+<td>0.0208</td>
+<td>0.0239</td>
+<td><strong>0.0289</strong></td>
+<td>0.0116→0.0237</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>10</td>
+<td>0.0231</td>
+<td>0.0352</td>
+<td><strong>0.0437</strong> (+89%)</td>
+<td>0.0107→<strong>0.0347</strong></td>
+</tr>
+<tr>
+<td>加密</td>
+<td>1</td>
+<td>0.0826</td>
+<td><strong>0.0882</strong></td>
+<td>—</td>
+<td>0.0665→0.0712</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>5+id</td>
+<td>0.0917</td>
+<td>0.1077</td>
+<td><strong>0.1083</strong></td>
+<td>0.0723→0.0790</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>10+id</td>
+<td>0.1076</td>
+<td>0.1168</td>
+<td><strong>0.1270</strong></td>
+<td>0.0674→0.0581</td>
+</tr>
+</tbody>
+</table></div>
+<p>判读与阴性结果：
+- <strong>A 股 h5/h10 增量小</strong>（+1~3%）：重要性上 micro 占 gain 60%+（ivol20 单列 20%），
+  但 IVOL 信息与 tech 的 atr_n/vol20/amp 冗余——是"替换"不是"增量"；h1 增量显著（+18.6%）。
+- <strong>加密 h10 的 2026 OOS 略降是系统性年度错位</strong>（4 seed 验证 full IC 提升稳健；
+  dvol/ivol 族 2026 本身变弱，筛查 ic26&lt;ic24/25），非噪声。
+- <strong>cross_rank 回归标签阴性</strong>：h5 0.0923 / h10 0.1146，均略低于 cross_binary，标签侧不动。
+- <strong>fund 增量实验取消</strong>（用户裁决：基本面管线不可靠，没法投入生产；micro 系只用 OHLCV 可生产化）。
+- 美股 h1 仍 ≈0（成熟大盘股，预期内）；h5/h10 从 ≈0 到 0.02+，首次有弱信号。
+- <strong>回测收益复测</strong>（<code>reports/回测收益_micro_20261205.md</code>，<code>eval_returns_micro.py</code>）：
+  港股 h1 Top10 年化 4.87→5.47%、MDD −3.3→−2.1%、Sharpe 17.7→24.4；美股 h10 0.15→0.20%；
+  A股 h10 Top5 19.4→29.1%（2024 38.9→52.9%）、h5 Top5 19.7→26.6%；期货亏损/回撤收窄。
+  <strong>阴性发现：加密 IC +18% 但 Top10 残差年化 +15.1→+10.7%（2026 +10.9→−13.2%）</strong>——
+  低波/低 MAX 倾斜压掉加密彩票型尾部 payoff，IC 与 TopK 收益脱节；
+  A股 h5 Top10 / h10 Top20 的 2026 亦略降。可选：加密选币新旧 rank 融合或组合层 vol tilt。
+- 产物：A股 <code>ablation_output_micro2/lgbm_h*_all.txt</code>；港美期货 <code>markets_output/{mkt}_v4_h*.txt</code>；
+  加密 <code>crypto_idv4_E1Id_h{5,10}.txt</code> / <code>crypto_v3_E1_auc_h1.txt</code>。
+  <strong>生产未替换</strong>：predict_code.py 推理侧需同步 micro/micro2 特征计算（契约 40→85 列），下一步工程项。</p>
+<hr>
+<h2 id="12-概率校准">12. 概率校准</h2>
+<p>验证集 347 万样本实测（<code>reports/校准评估_*.md</code>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>AUC</th>
+<th>Brier</th>
+<th>ECE</th>
+<th>P≥0.55 实际胜率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LGBM</td>
+<td>0.5422</td>
+<td>0.2496</td>
+<td>0.0221</td>
+<td>55.0%（0.6→59.2%，单调可靠）</td>
+</tr>
+<tr>
+<td>TCN</td>
+<td>0.5242</td>
+<td>0.2728</td>
+<td><strong>0.1204</strong></td>
+<td>51.8%（预测 0.08–0.35 的档实际全是 ~0.47）</td>
+</tr>
+<tr>
+<td>融合</td>
+<td>0.5320</td>
+<td>0.2542</td>
+<td>0.0584</td>
+<td>被 TCN 带偏</td>
+</tr>
+</tbody>
+</table></div>
+<p>TCN 的 LogLoss 0.755 比瞎猜基准（0.693）还差——典型深度模型过度自信。
+Platt/Isotonic 实验（2024 拟合 → 2025–2026 评估，223 万样本，<code>reports/校准对比_*.md</code>）：
+<strong>Platt 全面胜出</strong>，Isotonic 反而略差。TCN 经 Platt 后 ECE 0.118→<strong>0.014</strong>、LogLoss 恢复正常（代价是高分区被压平：P≥0.6 几乎无样本——它的"高分"原本就是幻觉）；LGBM P≥0.55 胜率 53.4%→<strong>56.9%</strong>（样本 34.5 万→17 万，更挑剔）；融合 P≥0.55 51.7%→55.6%、P≥0.6 达 66.1%。
+落地建议：训练 2018–2022 / 2023 拟合 Platt / 2024+ 评估回测，并对校准概率重搜阈值（阈值含义会变）。</p>
+<hr>
+<h2 id="13-前视偏差审计">13. 前视偏差审计</h2>
+<p>方法：代码通读 + 库内抽查 + 程序化断言（训练/验证 0 重叠、特征因果现货核对）+ 300 只冒烟回归。</p>
+<p><strong>通过项</strong>：切分按年硬切互斥；44 技术指标全 t 及以前 rolling（现货核对 <code>ret1[t]=close[t]/close[t-1]−1</code> 精确一致）；标签只用 t+1；训练只用 <code>fund_valuation</code> + <code>fund_indicator_em</code>（财务摘要/新浪 86 指标虽在库但<strong>训练未用</strong>）；市场/行业/资金组 PIT 对齐（§5.10）；TCN 序列按股票起点截断、因果回看；复权只用比率；标准化只用训练集统计；<code>fund_valuation</code> 同日对齐属标准 PIT。300 只冒烟全通。</p>
+<p><strong>修了 2 个真问题</strong>：
+1. 创业板 20% 被用到 2020-08-24 之前（69 万根）→ 已按日期分段（单元测试 <code>[0.1, 0.2, 0.1, 0.2]</code> 通过）。影响：tradable 筛选变严，重跑历史回测数会有轻微变化。
+2. 财报 asof 含"同日公告"（<code>side='right'</code>）→ 已改为公告日 −1 天，严格 PIT。</p>
+<p><strong>保留现状（已在代码注记）</strong>：
+- 行业映射用当前快照：<code>start_date</code> 全 ≥2021-12（那是 SW2021 指数纳入日而非行业变更日），严格 asof 会清空 2018–2021 年行业特征，弊大于利。
+- ST 5% 按当前名称回溯（需历史改名数据才能精确），仅影响样本筛选。
+- 早停/选型都在验证集上：常规做法，最终定稿建议加 holdout 或 walk-forward。（2026-12-04：<code>--oos-start</code> 已提供早停/OOS 分离，见 §6；purge 已默认开启消除标签跨界。）
+- lhb/yjyg 的 (代码,日期) 重复是合法多行语义（不同上榜原因/预测指标，全表 0 完全相同行），构建器已聚合消化。</p>
+<hr>
+<h2 id="14-运维工具">14. 运维工具</h2>
+<ul>
+<li><strong>温度控制已移除</strong>：<code>thermal_wait</code> / <code>ThermalCallback</code> / <code>--throttle</code> 已删除，训练不再因 CPU 温度挂起。如机器散热确实受限，可手动用 <code>--threads</code> 降低 LightGBM 线程数，或外部限制 CPU 频率。</li>
+<li><strong>进度</strong>：<code>python3 progress_ablation.py [ablation.log|ablation2.log]</code>（百分比/ETA）；<code>grep -aE "h=|完成" horizon.log | tail -5</code>；<code>grep -a 进度 extra.log|fundamental.log | tail -1</code>。</li>
+<li><strong>监控脚本</strong>：<code>bash watch_progress.sh [秒]</code>（下载/训练/GPU/温度同屏；注意 watch 外层用单引号）。</li>
+<li><strong>swap</strong>：<code>sudo bash setup_swap.sh</code>（新增 28G swap 文件凑满 32G，训练中可安全执行；vm.swappiness=20）。</li>
+</ul>
+<hr>
+<h2 id="15-环境与运行命令">15. 环境与运行命令</h2>
+<ul>
+<li>Python 3.14，lightgbm 4.7.0，torch 2.14.1+cu126，akshare 1.19.1，pandas 3.0.6，numpy 2.5.3，scikit-learn 1.9.1，tabulate 0.10.0。机器：14G 内存 / 8 核 / MX350 2G。</li>
+<li>全量消融：<code>python3 train_ablation.py --mode full</code>（13 配置，~1.5h；9 组 25 配置约 2–3h）</li>
+<li>多周期：<code>python3 train_ablation.py --mode horizon --groups tech,pattern,industry,fund,flow,margin,lhb,events</code>（T+1/5/10，~1h；market 只在显式指定时加入，默认不进选股）；加 <code>--per-group</code> 找每周期最强组（30 模型，~3–4h）</li>
+<li>walk-forward：<code>python3 train_ablation.py --mode walkforward --wf-valid-years 2022,2023</code>（多窗口验证 + 2024+ holdout 定稿评估）</li>
+<li>walk-forward + Top5 流动性/容量约束：<code>python3 train_ablation.py --mode walkforward --groups tech --horizons 1,5,10 --liquidity --liq-min-amount 10000000 --liq-max-turnover-pct 0.05</code>（日成交额 ≥1000 万、单票仓位 ≤5% 日成交额）</li>
+<li>校准+风控：<code>--calibrate platt --calib-year 2023</code>（2018–2022 训练/2023 校准/2024+ 评估，回测用校准概率）+ <code>--regime breadth --max-dd 0.15</code></li>
+<li>TCN 对比：<code>python3 train_tcn_pattern.py --configs pattern,tech,tech+pattern --epochs 5</code>（GPU）</li>
+<li>龙虎榜深挖：<code>python3 analyze_lhb.py</code> → <code>ablation_output/lhb_deepdive.md</code></li>
+<li>校准：<code>python3 eval_calibration.py</code> / <code>python3 eval_calibrate.py</code> → <code>reports/</code></li>
+<li>清洗：<code>python3 clean_data.py --fix</code></li>
+</ul>
+<hr>
+<h2 id="16-输出文件说明">16. 输出文件说明</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>目录</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lgbm_output/</code></td>
+<td>LGBM 基线：模型/重要度/回测汇总/逐日净值/分档/年AUC/<strong>逐样本验证预测</strong>（校准用）</td>
+</tr>
+<tr>
+<td><code>ensemble_output/</code></td>
+<td>LGBM+TCN：三路评估与回测、融合权重扫描、逐样本预测</td>
+</tr>
+<tr>
+<td><code>ablation_output/</code></td>
+<td>消融：<code>ablation_results.csv</code>（排序对比）、<code>ablation_importance.csv</code>、<code>horizon_results.csv</code>（+<code>config</code>列/分年度 <code>auc_年</code>/<code>ic_年</code>列/<code>holdP*</code>阈值持有列）、<code>holdbacktest_summary/daily.csv</code>（TopK + <code>Hold{h}P{thr}</code> 阈值策略）、<code>walkforward_results.csv</code> + <code>holdbacktest_wf_*</code>（walk-forward 窗口与 holdout）、<code>lgbm_all.txt</code>、<code>lgbm_h{h}[_all].txt</code>、<code>lhb_deepdive.md</code>、<code>lhb_monthly.csv</code>、<code>run_config.json</code></td>
+</tr>
+<tr>
+<td><code>production/</code></td>
+<td><strong>生产定稿</strong>：<code>prod_h1/h5/h10_tech.txt</code>（A股三周期 tech 模型，见 §18）+ <code>prod_{hk,us,fut}_h{1,5,10}_tech.txt</code>（多市场生产模型，见 §18.1）+ <code>features_tech.json</code>（40 特征名/列序）；<code>make_predictions.py [--market cn/hk/us/fut]</code> 生成 <code>valid_predictions[_市场].csv.gz</code>（2024-01 起样本外 <code>date,code,prob_h1,prob_h5,prob_h10,prob</code>，<code>prob</code>=三模型等权平均，供 stock_predict <code>test</code> 档读取）</td>
+</tr>
+<tr>
+<td><code>tcn_output/</code></td>
+<td><code>tcn_results.csv</code>、<code>backtest_report.md</code>、<code>backtest_summary.csv</code></td>
+</tr>
+<tr>
+<td><code>reports/</code></td>
+<td>清洗报告 / 校准评估 / 校准对比（日期命名）</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="17-已知限制与下一步">17. 已知限制与下一步</h2>
+<ol>
+<li><code>flow</code>（资金流）覆盖仍待补数据：构建侧现打印覆盖率（只数/宇宙/日期段），不足 50% 告警；有效值 &lt;1% 的组训练时自动跳过；<code>fetch_extra_data.py</code> 对 flow 提至 ≥5 次重试 + 退避上限 120s + 缺 <code>NO_PROXY</code> 时提示绕行。网络好时用 <code>NO_PROXY=.eastmoney.com</code> 重跑 <code>fetch_extra_data.py --datasets flow</code>。</li>
+<li>选股默认组已剔除 <code>market</code>（<code>--groups</code> 默认 <code>tech,pattern,industry,fund</code>）；手动指定 <code>market</code> 会打印禁入选股警告（每日常数→早期分裂趋同→TopK 退化，仅择时研究保留）。</li>
+<li>基本面：<code>--fund-norm</code> 默认 <code>none</code>（walk-forward 三档裁决，见 §11.7）；<code>cross</code>/<code>industry</code> 保留作研究选项（只用 t 日横截面，PIT 安全，clip ±5）；horizon/walkforward 打印分年度 AUC/acc/IC 表；<code>best_iter≤5</code> 自动提示单树早停、以分年度稳定性为准。</li>
+<li>定稿流程：<code>--mode walkforward</code>（<code>--wf-valid-years 2022,2023</code> 窗口 + 2024+ holdout）；Platt：<code>--calibrate platt</code>（2018–2022 训练/2023 校准/2024+ 评估，回测与阈值重搜用校准概率，报告 LogLoss/ECE 前后对比）；lhb/fund 高 beta 组合：<code>--regime breadth|trend</code>（risk-off 不开新仓）+ <code>--max-dd</code>（因果回撤控制）。</li>
+<li>T+5/T+10 阈值类重叠持仓回测已实现（<code>--hold-thrs 0.50,0.55,0.60</code>，<code>Hold{h}P{thr}</code> 策略，入选不足 <code>--hold-min-n</code>（默认 5）只当天空仓，成本/regime/回撤口径与 TopK 一致）。门槛已落地：<code>--hold-min-cov</code> 默认 0.2（覆盖不足整行丢弃；实证见 §11.7：14993%/1 天、835%/17 天类极值覆盖均 &lt;15%）。</li>
+<li>Top5 流动性/容量约束已加入（<code>--liquidity</code>）：按信号日 t 的成交额过滤，要求日成交额 ≥<code>--liq-min-amount</code> 且单票仓位 ≤<code>--liq-max-turnover-pct</code> 日成交额（保守假设组合净值=1）；约束前后同时输出 <code>Hold{h}Top5</code> 与 <code>Hold{h}Top5Liq</code>，便于比较容量代价。冲击成本参数 <code>--liq-impact-bps</code> 预留，当前默认 0。</li>
+</ol>
+<hr>
+<h2 id="18-生产定稿">18. 生产定稿</h2>
+<h3 id="180-当前生产2026-12-05-升级tech40-micro-micro2">18.0 当前生产（2026-12-05 升级：tech40 + micro + micro2）</h3>
+<p>全市场换用 micro/micro2 因子组模型（§5.11/5.12/§11.9，文献驱动+单因子筛查+多 seed 验证）。
+<strong>特征契约 85 列</strong>（tech40+micro31+micro2_14；加密无 session 族 69 列，h5/h10 另加 11 列 intraday=80）。
+旧 tech40 模型备份于 <code>production/backup_tech40_20261205/</code>（git 历史亦可恢复）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>模型</th>
+<th>IC_full (h1·h5·h10)</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A股</td>
+<td><code>production/prod_h{1,5,10}_tech.txt</code></td>
+<td>0.0523 · 0.0934 · 0.1170（2026 h10 0.1402）</td>
+<td><code>ablation_output_micro2/lgbm_h*_all.txt</code></td>
+</tr>
+<tr>
+<td>港股</td>
+<td><code>production/prod_hk_h{1,5,10}_tech.txt</code></td>
+<td>0.1213 · 0.1263 · <strong>0.1406</strong>（OOS26 0.1551）</td>
+<td><code>markets_output/hk_v4_h*.txt</code></td>
+</tr>
+<tr>
+<td>美股</td>
+<td><code>production/prod_us_h{1,5,10}_tech.txt</code></td>
+<td>0.0076 · 0.0207 · 0.0234（弱信号参考）</td>
+<td><code>markets_output/us_v4_h*.txt</code></td>
+</tr>
+<tr>
+<td>期货</td>
+<td><code>production/prod_fut_h{1,5,10}_tech.txt</code></td>
+<td>0.0237 · 0.0289 · 0.0437</td>
+<td><code>markets_output/fut_v4_h*.txt</code></td>
+</tr>
+<tr>
+<td>加密</td>
+<td><code>production/prod_crypto_h{1,5,10}_tech.txt</code></td>
+<td>0.0882 · 0.1083 · <strong>0.1270</strong>（E1+intraday）</td>
+<td>h1 <code>crypto_v3_E1_auc_h1.txt</code>；h5/h10 <code>crypto_idv4_E1Id_h*.txt</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>推理：<code>predict_code.py</code> 已接入 micro/micro2（WARMUP_DAYS 550≈370 交易日，hi250r 需 250 日 warmup）；
+  模型按自身 <code>feature_name</code> 取列。<code>production/make_predictions.py</code> 同步升级，
+  <code>valid_predictions[_hk|_us|_fut].csv.gz</code> 已用新模型重生成（2024-01 起）。</li>
+<li>量机 API（smapi stockmodel）：hk/us/fut production 路径同步升级（vendors/sm701/production +
+  factors/ml.py 按模型列序取特征、缺失填 NaN + daily.py universe micro 缓存，BARS_TAIL 320）；
+  cn/fund/crypto-daily 维持 44 维单模型口径不变。</li>
+<li>风险：加密 h10 的 2026 OOS 略降（年度错位，§11.9）；美股仍弱信号；结论主体处于 2024–2026 牛市样本。</li>
+</ul>
+<h3 id="181-历史存档2026-10-11-tech40-定稿">18.1 历史存档（2026-10-11 tech40 定稿）</h3>
+<p>2026-10-11 全量（27 配置）按<strong>真实排序技能</strong>取最强：三周期均为 <strong>tech</strong>（all 的 T+10 AUC 0.60 系指数择时虚高、不用；lhb/fund 高收益系股票池 beta、不用；阈值极值系小样本假象、不用）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>周期</th>
+<th>模型</th>
+<th>验证 AUC / IC</th>
+<th>best_iter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T+1</td>
+<td><code>production/prod_h1_tech.txt</code></td>
+<td>0.5440 / 0.0482</td>
+<td>1566</td>
+</tr>
+<tr>
+<td>T+5</td>
+<td><code>production/prod_h5_tech.txt</code></td>
+<td>0.5560 / 0.1079</td>
+<td>1998</td>
+</tr>
+<tr>
+<td>T+10</td>
+<td><code>production/prod_h10_tech.txt</code></td>
+<td>0.5645 / 0.1270</td>
+<td>1600</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>输入：tech 40 特征（定义 §5.1），<strong>列序以 <code>production/features_tech.json</code> 为准</strong>，float32、缺失填 NaN；特征口径与 <code>lgbm_train_backtest._compute_feats</code> 完全一致（t 及以前、横截面排名限当日）。</li>
+<li>推理：</li>
+</ul>
+<div class="hl"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">lightgbm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lgb</span>
+<span class="n">man</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"production/features_tech.json"</span><span class="p">))</span>
+<span class="n">booster</span> <span class="o">=</span> <span class="n">lgb</span><span class="o">.</span><span class="n">Booster</span><span class="p">(</span><span class="n">model_file</span><span class="o">=</span><span class="s2">"production/prod_h1_tech.txt"</span><span class="p">)</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">booster</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>  <span class="c1"># X 列序按 man["features"]</span>
+</code></pre></div>
+
+<ul>
+<li>执行与回测一致（T+1：t 收盘出信号、t+1 开盘成交，成本万 15，剔除 t+1 开盘涨停封板）；阈值参考 §11.6–11.7 可信档（<code>h=1/tech P0.60</code>、<code>h=10/fund P0.55</code>），阈值策略强制 <code>--hold-min-cov 0.2</code>（默认）过滤小样本假象。</li>
+<li>风险：结论全部处于 2024–2026 牛市样本内（基准年化 33.4%）；lhb/fund 类高 beta 组合上生产必须配 <code>--regime</code> 过滤与 <code>--max-dd</code> 回撤控制；建议 walk-forward + holdout 复核后再放量。</li>
+</ul>
+<h3 id="182-多市场生产定稿2026-10-25按市场分开各取最强已被-180-取代">18.2 多市场生产定稿（2026-10-25，按市场分开各取最强；已被 §18.0 取代）</h3>
+<p>港股/美股/期货 tech 三周期模型提升为生产，口径与 A 股一致（tech 40 特征 + cross_binary 标签，
+训练 2018–2023 / 验证 2024+，详见 §19）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>模型</th>
+<th>验证 AUC / IC（h1 · h5 · h10）</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>港股</td>
+<td><code>production/prod_hk_h{1,5,10}_tech.txt</code></td>
+<td>0.5560/0.0974 · 0.5543/0.1094 · 0.5646/0.1285（2026-11-08 修复早停重训）</td>
+<td><strong>可用</strong>（h10 2026 OOS IC 0.1438，分年 IC 0.10–0.14 最稳）</td>
+</tr>
+<tr>
+<td>美股</td>
+<td><code>production/prod_us_h{1,5,10}_tech.txt</code></td>
+<td>≈0.50 / ≈0.005</td>
+<td>先按此使用（标普500 技术 IC≈0，仅供参考）</td>
+</tr>
+<tr>
+<td>期货</td>
+<td><code>production/prod_fut_h{1,5,10}_tech.txt</code></td>
+<td>0.5078/0.0111 · 0.5157/0.0268 · 0.5165/0.0317</td>
+<td>弱信号，辅助参考</td>
+</tr>
+<tr>
+<td>加密</td>
+<td><code>production/prod_crypto_h{1,5,10}_tech.txt</code></td>
+<td>0.5424/0.0826 · 0.5471/0.0892 · 0.5521/0.1076（E1 beta 中性 + 修复早停；h10 含 intraday）</td>
+<td>h10 可用（2026 OOS IC 0.067，Top10 +11.1%）；h1/h5 成本后仍负</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>样本外预测文件（列同 A 股 <code>valid_predictions.csv.gz</code>）：
+  <code>python3 production/make_predictions.py --market hk|us|fut</code> →
+  <code>production/valid_predictions_{hk,us,fut}.csv.gz</code>（2024-01 起，<code>date,code,prob_h1,prob_h5,prob_h10,prob</code>）。</li>
+<li>统一预测入口：<code>predict_code.py</code>（§19.4）自动识别市场并选择对应生产模型。</li>
+</ul>
+<hr>
+<h2 id="19-多市场港股美股期货加密货币">19. 多市场：港股/美股/期货/加密货币</h2>
+<p>2026-10-25 新增港/美/期货三个市场的独立模型；2026-11-04 新增加密货币市场。同一套「tech 40 特征 + cross_binary 标签 + LGBM」框架复用 A 股生产定稿口径（§18），每个市场独立训练。</p>
+<h3 id="191-数据层">19.1 数据层</h3>
+<p>新浪日线源（东财接口在当前网络下不可用，新浪接口稳定），表在 <code>stock_cache.db</code>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>行数</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hk_daily</code></td>
+<td>652 万</td>
+<td>港股日线 2010-01 ~ ，2815 只（新浪 <code>stock_hk_spot</code> 全量池，5 位代码）</td>
+</tr>
+<tr>
+<td><code>us_daily</code></td>
+<td>182 万</td>
+<td>美股日线 2010-01 ~ ，503 只（标普 500 成分，<code>us_tickers.txt</code>，维基/datahub 下载）</td>
+</tr>
+<tr>
+<td><code>fut_daily</code></td>
+<td>19.7 万</td>
+<td>期货主力连续日线 2010-01 ~ ，82 个合约（<code>futures_display_main_sina</code>）</td>
+</tr>
+<tr>
+<td><code>crypto_daily</code></td>
+<td>15.6 万</td>
+<td>加密货币 USDT 现货日线 2017-08 ~ ，100 个币种（Binance，币池冻结在 <code>crypto_tickers.txt</code>）</td>
+</tr>
+<tr>
+<td><code>crypto_hourly</code></td>
+<td>370 万</td>
+<td>加密 1h 小时线（同币池，BTC 2017-08 起，<code>data-api.binance.vision</code>；Binance 主域名在本区域 451 受限，用 vision 域名）</td>
+</tr>
+<tr>
+<td><code>crypto_funding_daily</code></td>
+<td>12.3 万</td>
+<td>USDⓈ-M 永续资金费率日频（91/100 币有永续；<code>fetch_crypto_funding*</code>，REST 只能回溯 ~333 天，全史用 vision 月度 zip 回填到 2020-01）</td>
+</tr>
+<tr>
+<td><code>global_codes</code> / <code>global_progress</code></td>
+<td>—</td>
+<td>股票池快照 / 抓取进度（断点续跑）</td>
+</tr>
+</tbody>
+</table></div>
+<p>抓取脚本 <code>fetch_global_data.py</code>（断点续跑/重试/多线程，与 §3 三个脚本同框架）：</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>fetch_global_data.py<span class="w"> </span>--limit<span class="w"> </span><span class="m">3</span><span class="w">                 </span><span class="c1"># 冒烟</span>
+nohup<span class="w"> </span>python3<span class="w"> </span>fetch_global_data.py<span class="w"> </span>--workers<span class="w"> </span><span class="m">4</span><span class="w"> </span>&gt;<span class="w"> </span>global.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+python3<span class="w"> </span>fetch_global_data.py<span class="w"> </span>--datasets<span class="w"> </span>hk,fut<span class="w">         </span><span class="c1"># 指定市场</span>
+python3<span class="w"> </span>fetch_global_data.py<span class="w"> </span>--datasets<span class="w"> </span>crypto<span class="w"> </span>--redo<span class="w">               </span><span class="c1"># 按 crypto_tickers.txt 补全</span>
+python3<span class="w"> </span>fetch_global_data.py<span class="w"> </span>--datasets<span class="w"> </span>crypto<span class="w"> </span>--crypto-refresh<span class="w">      </span><span class="c1"># 重选币池</span>
+</code></pre></div>
+
+<p>加密小时线抓取（<code>fetch_crypto_intraday.py</code>，断点续跑）与资金费率全史（<code>fetch_crypto_funding_vision.py</code>，REST 快照先跑 <code>fetch_crypto_funding.py</code>）：</p>
+<div class="hl"><pre><span></span><code>nohup<span class="w"> </span>python3<span class="w"> </span>fetch_crypto_intraday.py<span class="w"> </span>--workers<span class="w"> </span><span class="m">4</span><span class="w"> </span>&gt;<span class="w"> </span>crypto_intraday.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+python3<span class="w"> </span>fetch_crypto_funding.py<span class="w">                    </span><span class="c1"># REST 快照(近~333天)</span>
+nohup<span class="w"> </span>python3<span class="w"> </span>fetch_crypto_funding_vision.py<span class="w"> </span>&gt;<span class="w"> </span>crypto_funding_vision.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+</code></pre></div>
+
+<p>数据口径注意：
+- 新浪日线<strong>均不复权</strong>：美股/港股分红拆股会产生收益跳变，期货主力连续有移仓换月跳空；
+- 训练侧处理：<code>|R_h| &gt; 0.5</code>（期货 0.25）的样本剔除（几乎必为除权/移仓伪收益），RankIC 评估对 R 截断（股票 ±0.30 / 期货 ±0.10）；
+- <code>cross_binary</code> 标签取截面中位数，对离群值本身稳健；
+- 港美无涨跌停、期货 T+0，不适用 A 股的涨停/停牌可交易过滤；
+- 加密数据来自 Binance USDT 现货，按 UTC 00:00 切日；<code>vol</code> 存 USDT 计价成交额（quote volume）；
+  首次按 24h 成交额取有 ≥250 天历史的前 100 个币种并冻结到 <code>crypto_tickers.txt</code>（当前快照，存在幸存者偏差；
+  <code>--crypto-refresh</code> 才会重选）；排除稳定币/杠杆代币；
+  无拆股，保留真实极端收益（<code>|R_h| &lt;= 5</code>），RankIC 评估截断 ±100%。</p>
+<h3 id="192-训练">19.2 训练</h3>
+<p><code>train_markets.py</code>：每个市场 × 每周期（T+1/5/10）独立 LGBM。</p>
+<ul>
+<li>特征：<code>production/features_tech.json</code> 的 tech 40 列（与 A 股生产定稿同一列序，<code>_compute_feats</code> 复用，横截面排名限当日）；</li>
+<li>标签：<code>R_h = close[t+h]/open[t+1] − 1</code>，截面 &gt; 当日中位数（cross_binary）；当日截面 &lt; 10 只剔除；</li>
+<li>切分：训练 2018–2023 / 验证 2024+（按年硬切），代码要求 ≥250 根 K 线、2016 年起载入（60 日窗口 warmup）；</li>
+<li>超参：与 §7.1 相同（lr 0.03 / leaves 31 / min_data 1000 / ff 0.6 / bag 0.7 / l2 20），验证集早停 150 轮；</li>
+<li>评估：验证 AUC / LogLoss / RankIC（截断 R）/ ICIR / 分年 AUC·IC + Top10/Top50 等权持有 h 天年化净收益
+  （股票/期货成本单程万 15，加密双边 0.2%、年化按 365 天）。</li>
+</ul>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>train_markets.py<span class="w"> </span>--markets<span class="w"> </span>hk,us,fut,crypto<span class="w"> </span>--horizons<span class="w"> </span><span class="m">1</span>,5,10<span class="w">   </span><span class="c1"># 全量</span>
+python3<span class="w"> </span>train_markets.py<span class="w"> </span>--markets<span class="w"> </span>crypto<span class="w"> </span>--horizons<span class="w"> </span><span class="m">1</span>,5,10<span class="w">             </span><span class="c1"># 加密</span>
+python3<span class="w"> </span>train_markets.py<span class="w"> </span>--markets<span class="w"> </span>hk<span class="w"> </span>--limit<span class="w"> </span><span class="m">60</span><span class="w">                        </span><span class="c1"># 冒烟</span>
+nohup<span class="w"> </span>python3<span class="w"> </span>train_markets.py<span class="w"> </span>&gt;<span class="w"> </span>markets.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">&amp;</span>
+</code></pre></div>
+
+<p><strong>加密生产口径（2026-11-07 重训：E1 beta 中性标签 + 正确早停）</strong>：</p>
+<div class="hl"><pre><span></span><code><span class="c1"># h1/h5: tech40; h10: tech40+11 列 intraday (需 crypto_hourly 已更新)</span>
+python3<span class="w"> </span>train_crypto_v2.py<span class="w"> </span>--variants<span class="w"> </span>E1_auc<span class="w"> </span>--horizons<span class="w"> </span><span class="m">1</span>,5
+python3<span class="w"> </span>train_crypto_id_v2.py<span class="w"> </span>--variants<span class="w"> </span>E1Id<span class="w"> </span>--horizons<span class="w"> </span><span class="m">10</span>
+<span class="c1"># 产物: markets_output/crypto_v2_E1_auc_h{1,5}.txt, crypto_idv2_E1Id_h10.txt</span>
+<span class="c1"># 复制为 production/prod_crypto_h{1,5,10}_tech.txt</span>
+</code></pre></div>
+
+<blockquote>
+<p><svg class="bi bi-warn bi-warn" aria-hidden="true"><use href="/assets/img/icons.svg#i-warn"></use></svg> 早停必须用 <code>lgb.train(callbacks=[early_stopping])</code>；LightGBM 4.7 的
+<code>LGBMClassifier(callbacks=...)</code> 会被静默忽略（详见 §19.3.3）。</p>
+</blockquote>
+<p><strong>加密方法消融脚本</strong>（均基于修复后的早停协议）：</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>train_crypto_rankic.py<span class="w"> </span>--variants<span class="w"> </span>E1,A1_32,A1_64<span class="w"> </span>--horizons<span class="w"> </span><span class="m">5</span>,10<span class="w">   </span><span class="c1"># A1 LambdaRankIC</span>
+python3<span class="w"> </span>train_crypto_ts.py<span class="w"> </span>--variants<span class="w"> </span>E1_auc,A8_pos,A8_vol,A8_ex<span class="w"> </span>--horizons<span class="w"> </span><span class="m">5</span>,10<span class="w">  </span><span class="c1"># A8 时序标签</span>
+python3<span class="w"> </span>train_crypto_hpo.py<span class="w"> </span>--trials<span class="w"> </span><span class="m">40</span><span class="w"> </span>--horizon<span class="w"> </span><span class="m">10</span><span class="w"> </span>--features<span class="w"> </span>id<span class="w">         </span><span class="c1"># A9 超参搜索</span>
+python3<span class="w"> </span>stack_crypto.py<span class="w"> </span>--horizon<span class="w"> </span><span class="m">10</span><span class="w">                                        </span><span class="c1"># A10 Stacking</span>
+python3<span class="w"> </span>train_crypto_cost.py<span class="w"> </span>--variants<span class="w"> </span>E1,E1_cost_soft,E1_cost_double<span class="w">     </span><span class="c1"># A3 成本标签</span>
+</code></pre></div>
+
+<h3 id="193-结果2026-11-05-初版定稿验证集-2024-01-2026-11">19.3 结果（2026-11-05 初版定稿，验证集 2024-01 ~ 2026-11）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>周期</th>
+<th>AUC</th>
+<th>RankIC</th>
+<th>ICIR</th>
+<th>判读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>港股</td>
+<td>T+1</td>
+<td>0.5563</td>
+<td>0.0975</td>
+<td><strong>2.26</strong></td>
+<td>真实技能最强、分年最稳（IC 0.09–0.14）</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>T+5</td>
+<td>0.5536</td>
+<td>0.1078</td>
+<td>1.22</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>T+10</td>
+<td>0.5620</td>
+<td>0.1244</td>
+<td>1.52</td>
+<td>与 A 股 tech (0.1270) 相当</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>T+1/5/10</td>
+<td>≈0.50</td>
+<td>≈0.005</td>
+<td>≈0.08</td>
+<td>标普500 无横截面技术技能，不建议用本框架</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>T+1</td>
+<td>0.5078</td>
+<td>0.0111</td>
+<td>0.08</td>
+<td>弱信号</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>T+5</td>
+<td>0.5157</td>
+<td>0.0268</td>
+<td>0.16</td>
+<td>弱信号</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>T+10</td>
+<td>0.5165</td>
+<td>0.0317</td>
+<td>0.18</td>
+<td>分年 0.027/0.031/0.040 一致，可做辅助加权</td>
+</tr>
+<tr>
+<td>加密（初版 base）</td>
+<td>T+1</td>
+<td>0.5258</td>
+<td>0.0528</td>
+<td>0.36</td>
+<td>日频被 0.2% 双边成本吃掉，Top10 净年化 −36.5%</td>
+</tr>
+<tr>
+<td>加密（初版 base）</td>
+<td>T+5</td>
+<td>0.5316</td>
+<td>0.0609</td>
+<td>0.42</td>
+<td>信号增强，Top10 净年化 +15.5%</td>
+</tr>
+<tr>
+<td>加密（初版 base）</td>
+<td>T+10</td>
+<td>0.5402</td>
+<td>0.0776</td>
+<td>0.53</td>
+<td>三周期最强；分年 IC 0.079/0.079/0.074，Top10 净年化 +33.5%</td>
+</tr>
+<tr>
+<td>加密（旧 E1，3000 轮无早停）</td>
+<td>T+1</td>
+<td>0.5278</td>
+<td>0.0550†</td>
+<td>0.39</td>
+<td>已被 §19.3.3 取代；Top10 residual 净年化 −46.4%</td>
+</tr>
+<tr>
+<td>加密（旧 E1，3000 轮无早停）</td>
+<td>T+5</td>
+<td>0.5309</td>
+<td>0.0596†</td>
+<td>0.43</td>
+<td>已被 §19.3.3 取代；Top10 residual 净年化 −3.1%</td>
+</tr>
+<tr>
+<td>加密（旧 E1，3000 轮无早停）</td>
+<td>T+10</td>
+<td>0.5396</td>
+<td>0.0791†</td>
+<td>0.55</td>
+<td>已被 §19.3.3 取代；Top10 residual 净年化 +11.2%</td>
+</tr>
+<tr>
+<td><strong>加密（新生产，正确早停）</strong></td>
+<td>T+1</td>
+<td>0.5424</td>
+<td><strong>0.0826</strong>†</td>
+<td>0.46</td>
+<td>2026 OOS IC 0.0665；Top10 仍 −43.5%（不可交易）</td>
+</tr>
+<tr>
+<td><strong>加密（新生产，正确早停）</strong></td>
+<td>T+5</td>
+<td>0.5471</td>
+<td><strong>0.0892</strong>†</td>
+<td>0.51</td>
+<td>2026 OOS IC 0.0716；Top10 仍 −9.8%</td>
+</tr>
+<tr>
+<td><strong>加密（新生产，正确早停）</strong></td>
+<td>T+10</td>
+<td>0.5521</td>
+<td><strong>0.1076</strong>†</td>
+<td>0.62</td>
+<td>含 11 列 intraday；2026 OOS IC 0.0674，Top10 <strong>+11.1%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>† E1 的 IC 为对 residual 收益 <code>R_ex = R_h − β90d·R_btc</code> 的 Spearman（评价口径与初版 base 对 raw R 的 IC 不可直接比；base 在同一 R_ex 口径下 h5/h10 分别为 0.0550/0.0735）。</p>
+<ul>
+<li>完整表（含分年 AUC/IC、TopK 净年化）：<code>markets_output/markets_results.csv</code>、
+  <code>markets_output/markets_report.md</code>；加密方法消融在 <code>markets_output/crypto_ab.csv</code>。</li>
+<li>港股 TopK 净年化（h=1 +478%）受 2024–2026 牛市 + 收益截断效应影响严重虚高，以 IC/ICIR 为准；
+  期货 TopK 列成本口径过重（万 15 是股票口径），无参考意义。</li>
+<li>加密 IC 随持有期单调上升（初版口径 h=1 0.0528 → h=10 0.0776），但 h=1 换手成本过高；
+  实盘应看 h=5/10。TopK 为多币等权、T+1 开盘执行。</li>
+<li>模型 <code>markets_output/{market}_h{h}.txt</code>，推理同 §18；加密模型已复制为
+  <code>production/prod_crypto_h{1,5,10}_tech.txt</code>（2026-11-06，E1 标签版，与 <code>markets_output/crypto_ab_E1_h*.txt</code> 同哈希）并接入统一预测入口 <code>predict_code.py</code>。</li>
+</ul>
+<h3 id="1931-加密方法消融2026-11-06beta-中性评价口径">19.3.1 加密方法消融（2026-11-06，beta 中性评价口径）</h3>
+<blockquote>
+<p>本节实验在早停修复前完成（所有模型实际跑满 3000 轮），<strong>绝对数值已被 §19.3.3 取代</strong>；
+但「E1 &gt; base、E3/E4 为负」的方向性结论在修复后仍成立。</p>
+</blockquote>
+<p><code>train_crypto_ab.py</code> 在同一 splits（训练 2018–2023 / 验证 2024+）、同一特征基准（tech 40）下消融：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>变种</th>
+<th>改动</th>
+<th>h=5 IC_Rex</th>
+<th>h=10 IC_Rex</th>
+<th>Top10_ann_net(h10)</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base</td>
+<td>现状（cross_binary）</td>
+<td>0.0550</td>
+<td>0.0735</td>
+<td>+8.9%</td>
+<td>基准</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>截面数/时间衰减权重</td>
+<td>0.0503</td>
+<td>0.0707</td>
+<td>+9.9%</td>
+<td><strong>更差，放弃</strong>（权重压掉了 2018–2020 训练信号且不增加泛化）</td>
+</tr>
+<tr>
+<td><strong>E1</strong></td>
+<td><strong>beta 中性标签</strong></td>
+<td><strong>0.0596</strong></td>
+<td><strong>0.0791</strong></td>
+<td><strong>+11.2%</strong></td>
+<td><strong>胜出（两个 h 都最优，且分年一致性最高）</strong></td>
+</tr>
+<tr>
+<td>E13</td>
+<td>E1+E3</td>
+<td>0.0596</td>
+<td>0.0731</td>
+<td>+6.4%</td>
+<td>不如单独 E1，E3 仍是拖累</td>
+</tr>
+<tr>
+<td>E134</td>
+<td>E1+E3+E4（+11 加密特征）</td>
+<td>0.0558</td>
+<td>0.0457</td>
+<td>+0.2%</td>
+<td><strong>灾难性更差，放弃</strong>（小样本下特征冗余/Capex 稀释，h10 IC −42%）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>E4 中尤其有害的是「相对 BTC 动量 diff」类列与 tech 40 的 <code>r_ret5/r_ret20/r_ret60</code> 横截面分位高度重合；
+  建议后续若再加特征，先做 drop-one 单变量消融（②），不要批量加列。</li>
+<li>h1 在所有口径下 Top10 净年化均为负（base −69.4% → E1 −46.4%），确认为<strong>不可交易</strong>而非标签问题；h1 生产模型保留供参考，不作选币使用。</li>
+</ul>
+<h3 id="1932-加密分时细节hourly消融2026-11-07">19.3.2 加密分时细节（hourly）消融（2026-11-07）</h3>
+<p>数据：<code>crypto_hourly</code>（§19.1），375 万行 1h K 线。<code>train_crypto_id_v2.py</code> 在 E1 口径 + <strong>修复后的早停</strong>下加日内特征：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>变种</th>
+<th>特征</th>
+<th>h=5 IC_Rex</th>
+<th>h=10 IC_Rex</th>
+<th>h10 分年 IC（24/25/26）</th>
+<th>Top10_ann_net(h10)</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1_auc</td>
+<td>tech40</td>
+<td>0.0892</td>
+<td>0.1008</td>
+<td>0.127/0.107/0.060</td>
+<td>+11.4%</td>
+<td>基准</td>
+</tr>
+<tr>
+<td>E1Rv</td>
+<td>+rv24/rv168/mom4/mom8（4 列）</td>
+<td>0.0941</td>
+<td>0.1036</td>
+<td>0.134/0.103/0.067</td>
+<td>+13.5%</td>
+<td>h5 小幅提升，h10 稳定</td>
+</tr>
+<tr>
+<td><strong>E1Id</strong></td>
+<td><strong>+全部 intraday（11 列）</strong></td>
+<td>0.0917</td>
+<td><strong>0.1076</strong></td>
+<td><strong>0.136/0.112/0.067</strong></td>
+<td><strong>+15.1%</strong></td>
+<td><strong>h10 生产采用（三年度一致提升）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>此前 §19.3.2 的阴性结论是早停失效导致的误判</strong>：当时两个模型都跑满 3000 轮，掩盖了 intraday 特征的正向作用；</li>
+<li>h10 的增益在 2024/2025/2026 三年均一致（+0.009/+0.004/+0.007 IC），不是单年噪声；h5 基本无增益，维持 tech40；</li>
+<li>推理侧 <code>predict_code.py</code> 会读取最近 40 天 <code>crypto_hourly</code> 计算 11 列 intraday 特征；<strong>需保持小时线表更新</strong>，否则 h10 特征缺失会退化。</li>
+</ul>
+<h3 id="1933-早停修复与重训2026-11-07关键修复">19.3.3 早停修复与重训（2026-11-07，关键修复）</h3>
+<p><strong>根因</strong>：LightGBM 4.7 的 sklearn 接口会<strong>静默忽略</strong>构造函数里的 <code>callbacks</code>。仓库所有脚本
+（<code>train_markets.py</code> / <code>train_crypto_ab.py</code> / <code>train_crypto_intraday.py</code> / <code>train_crypto_cost.py</code>）
+都把 <code>lgb.early_stopping(...)</code> 放在 <code>LGBMClassifier(callbacks=...)</code>，实际从未生效 —— 所有模型都跑满
+<code>n_estimators=3000</code> 轮，<code>best_iteration_</code> 恒为 0（脚本 fallback 打印 3000），验证集早停形同虚设。
+A 股生产脚本（<code>lgbm_train_backtest.py</code> / <code>train_ablation.py</code>）用的是 <code>lgb.train</code>，早停正常
+（best_iter 1566/1998/1600）；<strong>港股/美股/期货模型（<code>train_markets.py</code>）同样受影响</strong>，后续应统一重训。</p>
+<p>修复：改用 <code>lgb.train(... callbacks=[early_stopping])</code>（<code>train_crypto_v2.py</code>），早停集
+2024-01 ~ 2025-12，2026 作未参与早停的 OOS。加密结果：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>周期</th>
+<th>旧（3000 轮，无早停）</th>
+<th>新（正确早停）</th>
+<th>最优轮数</th>
+<th>2026 OOS IC</th>
+<th>Top10_26 净年化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>h1</td>
+<td>IC 0.0550</td>
+<td><strong>0.0826</strong></td>
+<td>120</td>
+<td>0.0665</td>
+<td>−43.5%（仍不可交易）</td>
+</tr>
+<tr>
+<td>h5</td>
+<td>IC 0.0596</td>
+<td><strong>0.0892</strong></td>
+<td>36</td>
+<td>0.0716</td>
+<td>−9.8%（成本后仍负）</td>
+</tr>
+<tr>
+<td>h10</td>
+<td>IC 0.0791</td>
+<td><strong>0.1076</strong>（+intraday）</td>
+<td>110</td>
+<td>0.0674</td>
+<td><strong>+11.1%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>同批方法在修复后复测的结论：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>结果</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1 LambdaRankIC（<code>train_crypto_rankic.py</code>）</td>
+<td>h5/h10 全验证集 IC 略高（0.0909/0.0995），但 2026 OOS 仅 0.048–0.061，且单次训练慢 ~50 倍</td>
+<td><strong>放弃</strong></td>
+</tr>
+<tr>
+<td>A8 逐币时序标签（<code>train_crypto_ts.py</code>）</td>
+<td>对 R_ex 的 IC 仅 0.02–0.035，主要学到 BTC beta 方向</td>
+<td><strong>放弃</strong></td>
+</tr>
+<tr>
+<td>A9 随机超参搜索（<code>train_crypto_hpo.py</code>，70 组）</td>
+<td>2025 选择集最优配置在 2026 OOS 无稳定增益（换早停窗口后优势消失）</td>
+<td><strong>放弃，维持默认超参</strong></td>
+</tr>
+<tr>
+<td>A10 Stacking（<code>stack_crypto.py</code>）</td>
+<td>等权 rank 融合 IC 0.0682 / Top10_26 +15.3%（vs E1Id 0.0674/+11.1%），IC 增益在噪声内</td>
+<td><strong>不进入生产</strong>（保留脚本）</td>
+</tr>
+<tr>
+<td>A3 成本感知标签（<code>train_crypto_cost.py</code>）</td>
+<td>三种权重/硬门槛均使 IC 下降或转负（详见 §19.3.1 之前实验）</td>
+<td><strong>放弃</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>生产模型（<code>production/prod_crypto_h{1,5,10}_tech.txt</code>）对应：
+<code>markets_output/crypto_v2_E1_auc_h1.txt</code>、<code>crypto_v2_E1_auc_h5.txt</code>、<code>crypto_idv2_E1Id_h10.txt</code>，
+训练 2018–2023、早停 2024–2025、默认超参（lr 0.03 / leaves 31 / min_data 1000 / ff 0.6 / bag 0.7 / l2 20）。</p>
+<h3 id="1934-港美期货修复早停重训2026-11-08">19.3.4 港/美/期货修复早停重训（2026-11-08）</h3>
+<p><code>train_markets_v2.py</code> 用同一 <code>lgb.train + early_stopping(2024–2025, patience 80)</code> 协议重训（训练 2018–2023 期间数据更新至 2026-11-06）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>周期</th>
+<th>新 best_iter</th>
+<th>新 IC（全验证）</th>
+<th>旧 IC</th>
+<th>2026 OOS IC</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>港股</td>
+<td>T+1</td>
+<td>1671</td>
+<td>0.0974</td>
+<td>0.0975</td>
+<td>0.0958</td>
+<td>持平（AUC 到 1671 轮仍在升，港股本就不过拟合）</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>T+5</td>
+<td>1022</td>
+<td>0.1094</td>
+<td>0.1078</td>
+<td>0.1197</td>
+<td>持平略优</td>
+</tr>
+<tr>
+<td><strong>港股</strong></td>
+<td><strong>T+10</strong></td>
+<td>533</td>
+<td><strong>0.1285</strong></td>
+<td>0.1244</td>
+<td><strong>0.1438</strong></td>
+<td><strong>升级生产</strong>（OOS 0.144）</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>T+1/5/10</td>
+<td>7–150</td>
+<td>0.0045–0.0102</td>
+<td>0.0012–0.0064</td>
+<td>≈0</td>
+<td>仍无信号（维持旧判定）</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>T+1</td>
+<td>30</td>
+<td>0.0043</td>
+<td>0.0111</td>
+<td>−0.009</td>
+<td>新旧都弱，<strong>维持旧模型</strong></td>
+</tr>
+<tr>
+<td>期货</td>
+<td>T+5/10</td>
+<td>342/405</td>
+<td>0.0208/0.0231</td>
+<td>0.0268/0.0317</td>
+<td>≈0.011</td>
+<td>无改善，维持旧</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>港股 <code>production/prod_hk_h{1,5,10}_tech.txt</code> 已替换为 <code>markets_output/hk_v2_h*.txt</code>（同哈希）；</li>
+<li>美股/期货新旧相当，为保守起见暂<strong>不替换</strong>（fut 新模型 IC 反而略低）。</li>
+</ul>
+<h3 id="1935-资金费率特征消融2026-11-08边际正增益暂不进生产">19.3.5 资金费率特征消融（2026-11-08，边际正增益、暂不进生产）</h3>
+<p>数据：<code>crypto_funding_daily</code>（91 币有永续，2020-01 起，vision 月度 zip 全史回填）。
+8h×3 结算均在信号日 t 收盘（23:00 UTC）之前，<strong>PIT 完全安全</strong>。
+特征 4 列小集合：<code>f_rank</code>（当日费率截面分位）/<code>f_lvl</code>（原值 clip±0.029%）/<code>f_mean5</code>/<code>f_chg5</code>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>特征集</th>
+<th>h=5 IC_full / OOS26</th>
+<th>h=10 IC_full / OOS26</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tech40（基准）</td>
+<td>0.0895 / 0.0730</td>
+<td>0.1013 / 0.0624</td>
+<td>基准</td>
+</tr>
+<tr>
+<td>tech40 + funding 4 列</td>
+<td>0.0836 / 0.0779</td>
+<td>0.0941 / 0.0643</td>
+<td>full 下降、OOS 略升</td>
+</tr>
+<tr>
+<td>tech40+intraday（生产）</td>
+<td>0.0917 / 0.0723</td>
+<td>0.1076 / 0.0674</td>
+<td>h10 生产</td>
+</tr>
+<tr>
+<td>tech40+intraday+funding</td>
+<td><strong>0.0920 / 0.0796</strong></td>
+<td>0.1004 / 0.0728</td>
+<td>OOS 双周期最高，但 full 2024/25 年 IC 略降</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>funding 列占树增益 ~9–12%，信息是正交的（多空情绪代价独立于价量）；</li>
+<li>但 full IC 略降 / OOS 略升的年度错位（2024/25 降、2026 升）属于典型噪声位，单点判定不牢；</li>
+<li><strong>生产暂不替换</strong>（h10 维持 tech40+intraday）。下一步两可：E1Id 与 E1IdF 等权融合、或跑多 seed 验证 E1IdF 稳定性后再换。</li>
+</ul>
+<p><strong>最大回撤补算</strong>（<code>eval_crypto_funding_mdd.py</code>，复用已保存模型不重训；口径 = 每日重选 Top10 等权超额收益流累计净值的峰值回撤，入选不足当天空仓；<strong>日换仓近似口径</strong>，非真实持有 h 天的组合净值，实际回撤应明显小于此）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>变体</th>
+<th>h=5 full MDD</th>
+<th>h=5 OOS26 MDD</th>
+<th>h=10 full MDD</th>
+<th>h=10 OOS26 MDD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1K（tech40 基准）</td>
+<td>−88.6%</td>
+<td>−44.1%</td>
+<td>−97.9%</td>
+<td>−48.4%</td>
+</tr>
+<tr>
+<td>E1F（+funding）</td>
+<td>−93.1%</td>
+<td>−26.7%</td>
+<td>−98.8%</td>
+<td>−71.0%</td>
+</tr>
+<tr>
+<td>E1IdF（+intraday+funding）</td>
+<td>−91.6%</td>
+<td>−25.0%</td>
+<td>−99.1%</td>
+<td>−43.7%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>结果同 IC 结论一致：加 funding 后 OOS26 回撤减半（h=5 −44%→−25%），但 full 2024–25 更差；进一步坐实"不进生产"；</li>
+<li>日换仓近似口径下回撤都极深（−89%~−99%），说明该策略裸跑风险巨大，实盘必须叠加 <code>--regime</code>/回撤控制类风控（参考 A 股 §11 <code>--max-dd</code> 机制）。</li>
+</ul>
+<h3 id="1936-btceth-分时1h5m因子挖掘2026-11-22predect-口径独立数据集">19.3.6 BTC/ETH 分时（1h/5m）因子挖掘（2026-11-22，predect 口径，独立数据集）</h3>
+<blockquote>
+<p>与 §19.1–19.3 的<strong>横截面选币</strong>模型完全独立：这一节只做 BTC/ETH 两币的<strong>单币时序择时</strong>，
+数据/口径/脚本均为新增，产物不替换生产模型。</p>
+</blockquote>
+<p><strong>① 数据补全</strong>（<code>fetch_crypto_btc_eth_intraday.py</code> → <code>crypto_btc_eth.db</code>，git 忽略）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>内容</th>
+<th>规模</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bars_1h</code></td>
+<td>BTC/ETH 1h K 线，新增 <code>trades/taker_base/taker_quote</code>（基础币量、taker 买卖）</td>
+<td>每币 60,386 行，2020-01-01 ~ 2026-11-22 09:00 UTC</td>
+</tr>
+<tr>
+<td><code>bars_5m</code></td>
+<td>BTC/ETH 5m 明细（小时级微观结构来源）</td>
+<td>每币 724,554 行</td>
+</tr>
+<tr>
+<td><code>funding_daily</code></td>
+<td>永续资金费率日频（当日 3 次结算均值，fapi 全史）</td>
+<td>BTC 2,631 天 / ETH 2,553 天</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Binance 早年真实停机缺口（1h 32 根 / 5m 466 根，2020-02-19、2021-04-25、2021-08-13 等）
+  为<strong>数据源本身缺 bar</strong>，挖掘时 1h 按「价格=前收盘、量=NaN」占位；</li>
+<li>1h 已 <code>--merge-main</code> 回写 <code>crypto_hourly.db</code>（h10 模型的 intraday 特征数据源，补齐缺口并更新到最新），<code>stock_cache.db</code> 未动。</li>
+</ul>
+<p><strong>② 因子库</strong>（<code>crypto_factors.py</code>，每币 179 列，全部 PIT）：动量/趋势 35、摆动/反转 31、波动率 30、
+量能/微观 26（含 taker 占比、Amihud、Roll 价差、笔均额）、K 线 15、<strong>5m 微观 16</strong>（小时内 RV/偏度/
+路径回撤/量集中度/VWAP 偏离/路径效率）、<strong>跨币 14</strong>（BTC↔ETH 相对动量/比价 z/β/领先滞后）、
+资金费率 5、时间 5；滚动 720h z 标准化。</p>
+<p><strong>③ 口径</strong>（对齐 stock_predict/factor_lab 纪律，<strong>主口径 = IC</strong>）：训练 2020–2023 / 验证 2024–2025 /
+测试 2026+ 严格按时间切，<strong>按持有期各自做标签 embargo</strong>；方向、阈值、名单全部只用训练段；月度 IC t 值 →
+BH-FDR（0.20）——本次 358 次检验无一通过（诚实结果，未硬凑）；验证/测试一次性报告。
+IC 矩阵覆盖 6 个持有期（1/4/12/24/72/168h，非重叠采样），列名
+<code>ic_{split}</code>（=h24）、<code>ic_h{h}_{split}</code>、<code>ic_m/icir_m/t_m/q_fdr</code>、<code>stab</code>（训练段逐年同号数）。</p>
+<p><strong>④ IC 结论（2026-11-22 快照，详见 <code>reports/crypto_intraday_factor_mining.md</code>）</strong>：</p>
+<p><strong>最核心的发现——「30 天锚定位置反转」族</strong>（月度 IC = 期内秩，剔除慢趋势后的择时技能；
+BTC 与 ETH 同构，训练/验证/测试三段同号、训练段逐年同号 4/4，FDR q≈0）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>因子</th>
+<th>含义</th>
+<th style="text-align: right;">月IC训</th>
+<th style="text-align: right;">月IC验</th>
+<th style="text-align: right;">月IC测</th>
+<th>ICIR 训/验/测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_mad720</code></td>
+<td>收盘相对 30 天均线偏离</td>
+<td style="text-align: right;">BTC −0.205/ETH −0.225</td>
+<td style="text-align: right;">−0.234/−0.240</td>
+<td style="text-align: right;">−0.186/−0.208</td>
+<td>−4.8/−7.3/−3.5（BTC）</td>
+</tr>
+<tr>
+<td><code>m_dhigh720</code></td>
+<td>距 30 天高点回撤</td>
+<td style="text-align: right;">−0.21/−0.213</td>
+<td style="text-align: right;">−0.185/−0.265</td>
+<td style="text-align: right;">−0.189/−0.237</td>
+<td>−4.1/−4.1/−3.2</td>
+</tr>
+<tr>
+<td><code>v_dd720</code> / <code>v_ru720</code></td>
+<td>30 天回撤深度/反弹幅度</td>
+<td style="text-align: right;">≈−0.17~−0.21</td>
+<td style="text-align: right;">≈−0.17~−0.27</td>
+<td style="text-align: right;">≈−0.17~−0.24</td>
+<td>−3.3~−4.4</td>
+</tr>
+<tr>
+<td><code>m_donch720</code> / <code>o_z720</code></td>
+<td>30 天通道位置 / 价格 z 分</td>
+<td style="text-align: right;">≈−0.16~−0.19</td>
+<td style="text-align: right;">≈−0.18~−0.21</td>
+<td style="text-align: right;">≈−0.14~−0.20</td>
+<td>−2.6~−4.2</td>
+</tr>
+<tr>
+<td><code>m_ret720/336/120</code></td>
+<td>30/14/5 天收益</td>
+<td style="text-align: right;">≈−0.12~−0.20</td>
+<td style="text-align: right;">≈−0.10~−0.24</td>
+<td style="text-align: right;">≈−0.10~−0.22</td>
+<td>−2.5~−4.7</td>
+</tr>
+<tr>
+<td>ETH <code>x_rz720_btc</code></td>
+<td>30 天 ETH/BTC 比价 z（反转）</td>
+<td style="text-align: right;">−0.108</td>
+<td style="text-align: right;">−0.139</td>
+<td style="text-align: right;">−0.131</td>
+<td>−2.0/−3.3/−3.5</td>
+</tr>
+<tr>
+<td>BTC <code>q_amihud24</code></td>
+<td>1h 非流动性（正向）</td>
+<td style="text-align: right;">+0.115</td>
+<td style="text-align: right;">+0.102</td>
+<td style="text-align: right;">+0.140</td>
+<td>+2.2/+1.9/+2.4</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>解读</strong>：价格相对 30 天锚越「高估」，未来 24h 期内越倾向回落（反向）；该信号在 2020–23 训练、
+  2024–25 验证、2026 测试三段同号且逐年稳定——这是本次挖出的<strong>可继续投入的新因子族</strong>，
+  而不是又一个过拟合组合；</li>
+<li>两种 IC 口径务必分开看：<strong>月度 IC（期内秩）= 择时技能</strong>（上表）；<strong>全样本秩 IC</strong>
+  （<code>ic_*</code>/<code>ic_h*_*</code> 列）被慢趋势主导（如 <code>m_mad720</code> 全样本 IC≈0 而月度 IC −0.2），
+  只适合看跨期排序/长持有期携带；</li>
+<li>FDR（BH，358 次检验）：q≤0.10 通过 198 个、q≤0.20 通过 225 个——月度 IC 检验下
+  位置反转族全体显著；</li>
+<li>组合回测口径（附录，仅参考）：没有组合在 2026 测试段拿到正的净收益；
+  验证段冠军 ETH[ic]（+41.4%）测试段 −67%——追验证段同样翻车；</li>
+<li>杠杆（先不管爆仓，仅参考）：BTC[ann] 2x 复利 +40.3%/年（2020–26 全程），
+  10x 于 2020-09-02 实际爆仓；ETH/组合 3x 即爆仓（2020-03-11）。</li>
+</ul>
+<p><strong>⑤ 复现</strong>：</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>fetch_crypto_btc_eth_intraday.py<span class="w"> </span>--merge-main<span class="w">   </span><span class="c1"># 补数据（可反复，幂等）</span>
+python3<span class="w"> </span>mine_crypto_intraday_factors.py<span class="w">                 </span><span class="c1"># 因子挖掘+三选法回测</span>
+python3<span class="w"> </span>report_crypto_intraday_factors.py<span class="w">               </span><span class="c1"># 生成 reports/crypto_intraday_factor_mining.md</span>
+</code></pre></div>
+
+<p>产物：<code>output/crypto_factor/{factor_ic,factor_backtest,combo_backtest_{ann,ic,stab},combo_leverage,
+combo_positions_*,combo_returns_*}.csv</code>（git 忽略）。成本敏感性与 72h/168h 拉长持有见报告 §5.4/§5.1–5.3。</p>
+<p><strong>⑥ 定性</strong>：研究结论，<strong>不进生产</strong>；若继续投入，方向是（a）把 <code>x_rel*</code> 跨币领先滞后因子并入 §19.3 的
+横截面模型做 tilt，或（b）把 5m 微观因子用于执行层（入场时点），而不是单独做择时策略。</p>
+<h3 id="194-统一预测入口">19.4 统一预测入口</h3>
+<p><code>predict_code.py</code>：输入任意代码，自动识别市场并选择对应策略模型。概率语义为：
+<strong>A股/港/美/期货 = 截面跑赢当日中位数的概率</strong>，T+1 开盘执行；
+<strong>加密 = beta-调整残差 <code>R_ex</code> 跑赢截面中位数的概率</strong>，次日 00:00 UTC 执行（§19.3.1 E1 标签）；附当日截面分位。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>输入形态</th>
+<th>识别</th>
+<th>策略（模型，均已在 production/ 定稿）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6 位数字/带 sh·sz·bj 前缀</td>
+<td>A股</td>
+<td><code>production/prod_h{1,5,10}_tech.txt</code>（可用）</td>
+</tr>
+<tr>
+<td>数字 1–5 位自动补零（700→00700）</td>
+<td>港股</td>
+<td><code>production/prod_hk_h{1,5,10}_tech.txt</code>（技能最强，可用）</td>
+</tr>
+<tr>
+<td>字母代码（AAPL，标普500池内）</td>
+<td>美股</td>
+<td><code>production/prod_us_h{1,5,10}_tech.txt</code>（IC≈0，先按此使用）</td>
+</tr>
+<tr>
+<td>字母（BTC）或完整交易对（BTCUSDT）</td>
+<td>加密</td>
+<td><code>production/prod_crypto_h{1,5,10}_tech.txt</code>（E1 beta中性标签 + 修复早停；h10 另用 11 列 intraday 特征；2026 OOS IC 0.067/0.072/0.067；h1/h5 成本后仍负，h10 Top10 +11.1%；执行按次日 00:00 UTC）</td>
+</tr>
+<tr>
+<td>字母+数字（RB0，主力连续）</td>
+<td>期货</td>
+<td><code>production/prod_fut_h{1,5,10}_tech.txt</code>（弱信号，辅助参考）</td>
+</tr>
+</tbody>
+</table></div>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>predict_code.py<span class="w"> </span>sh600519<span class="w"> </span><span class="m">00700</span><span class="w"> </span>AAPL<span class="w"> </span>BTC<span class="w"> </span>RB0<span class="w">   </span><span class="c1"># 混合输入, 自动分组 (BTC 自动归一为 BTCUSDT)</span>
+python3<span class="w"> </span>predict_code.py<span class="w"> </span><span class="m">00700</span><span class="w"> </span>--date<span class="w"> </span><span class="m">2026</span>-10-01<span class="w">   </span><span class="c1"># 指定信号日</span>
+</code></pre></div>
+
+<p>实现：按市场取最近约 270 个交易日<strong>全市场</strong>行情算特征（tech 40 列，截面排名限当日；
+EMA 类递推指标 270 日预热，与全历史差异可忽略），取目标代码最新一行过对应模型。
+加密 h10 模型额外读取最近 40 天 <code>crypto_hourly</code> 计算 11 列 intraday 特征（需保持小时线表更新）。</p>
+<h3 id="195-已知限制">19.5 已知限制</h3>
+<ol>
+<li>不复权数据导致除权日伪收益，靠样本剔除 + 截断缓解，未做精确复权；</li>
+<li>期货主力连续移仓跳空未做后复权拼接；</li>
+<li>港股池为新浪全量（含大量仙股/低流动性），未按成交额过滤；美股仅标普 500 成分（当前快照，有幸存者偏差——2024+ 验证集影响小，2018–2023 训练段用的是「今天还在指数里」的名单）；</li>
+<li>期货 82 个合约的每日截面较小，cross_binary 中位数稳定性一般；也可改做逐合约时序标签（未实现）；</li>
+<li>加密池为「当前」24h 成交额前 100 且有 ≥250 天历史的币种，同样存在当前快照/幸存者偏差，且币种轮换会让历史截面在早期偏小（2018 年日均仅 4 个币，2019 年后才逐步可用）；未做退市币回填；</li>
+<li>加密日线按 UTC 切日、7×24 连续交易，与股票 T+1 日历不同；回测按每日收盘出信号、次日 00:00 UTC 开盘执行，未建模资金费率/滑点/交易所差异；E1 的 residual 目标已消除 BTC beta 对 IC 的主导，但 TopK residual 年化仍未含资金费率之外的组合再平衡滑点与做空/做多约束；加密 TopK 未做 BTC beta 对冲的初版数值见 §19.3，生产口径（E1）以 residual 年化为准；</li>
+<li><strong>早停缺陷已确认并修复；加密与港股已重训上线，美股/期货维持旧模型</strong>（新旧相当，见 §19.3.3/§19.3.4）。后续若训练任何多市场模型，必须用 <code>lgb.train + early_stopping</code>，勿再用 <code>LGBMClassifier(callbacks=...)</code>。</li>
+</ol>
+<hr>
+<h2 id="20-数据库事故与恢复记录2026-11-0708">20. 数据库事故与恢复记录（2026-11-07/08）</h2>
+<p><strong>事故</strong>：<code>一键更新数据库.sh</code> v1 的同步方式为「把目标库整文件挪作 .bak → 主库整库复制回来 → 逐表 DROP+INSERT 拷回 hk/us/fut/crypto 等特有表」（单 crypto_hourly 需拷 370 万行）。2026-11-07 晚该长事务被打断，恢复步失败，导致 sm701/stock_cache.db 只剩 A 股表（且 daily_bars/stocks 损坏不可读），多市场全部行情表丢失。</p>
+<p><strong>恢复</strong>：A 股基底来自 <code>stock_predict/stock_cache.db</code>（2715 万行、最新 11-06、integrity ok，与本项目同结构同源）；hk/us/fut/crypto 日线重抓（至 11-06/07，比丢失前更新）；crypto_hourly 369 万行重抓；crypto_funding_daily 全史（vision 月度 zip，12.3 万行）。坏库留档 <code>stock_cache.db.corrupt-20261107*</code>。</p>
+<p><strong>根治</strong>：<code>一键更新数据库.sh</code> 重写为非破坏性增量同步——不再替换库文件，<code>ATTACH(只读) + INSERT OR REPLACE</code> 仅写 daily_bars/stocks/adjust/et_shares 四张 A 股表（默认只补最新日之后的行，<code>--full</code> 才全量重写），其他表物理不可及，失败可幂等重跑，前后带校验（2026-11-08 验证通过）。经验：<strong>任何对多市场库的批量写入都必须避开「替换文件 + 长事务」模式。</strong></p>
+<hr>
+<h2 id="许可与免责声明">许可与免责声明</h2>
+<p>本项目代码与文档以 <strong><a href="https://github.com/Languangxun/sm701/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPL v3.0</a></strong> 发布。
+本项目仅用于量化研究与技术交流，<strong>不构成任何投资建议</strong>。历史回测不代表未来收益；
+任何依据本仓库内容进行的交易决策，风险由使用者自行承担。</p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm701" target="_blank" rel="noopener noreferrer">sm701</a>，原始文件 <code>README.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm701/blob/master/README.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <span class="pn-link pn-empty"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">已是第一篇</span></span>
+        <a class="pn-link pn-next" href="/docs/sm701-backtest-audit-20261017/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm701 · 回测可信度审计报告</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

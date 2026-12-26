@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm701 · micro 因子第一轮实验 · 獨白文档终端</title>
+<meta name="description" content="目标：提升各市场横截面 RankIC（口径暂不纠结，先做信号增量）。 方法：文献检索 → 单因子 IC 筛查 → 胜出因子并入 LGBM（tech40 + micro）。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm701-micro-factors-round1/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm701 · micro 因子第一轮实验">
+<meta property="og:description" content="目标：提升各市场横截面 RankIC（口径暂不纠结，先做信号增量）。 方法：文献检索 → 单因子 IC 筛查 → 胜出因子并入 LGBM（tech40 + micro）。">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm701-micro-factors-round1/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM701 · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">7 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">14</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-文献依据" data-toc="1-文献依据"><span class="toc-n mono">01</span><span class="toc-t">1. 文献依据</span></a></li><li class="toc-l2"><a href="#2-实现" data-toc="2-实现"><span class="toc-n mono">02</span><span class="toc-t">2. 实现</span></a></li><li class="toc-l2"><a href="#3-单因子筛查valid-2024-ic全部-88-训练年同号" data-toc="3-单因子筛查valid-2024-ic全部-88-训练年同号"><span class="toc-n mono">03</span><span class="toc-t">3. 单因子筛查（valid 2024+ IC，全部 8/8 训练年同号）</span></a></li><li class="toc-l3"><a href="#a-股screen_cncsv" data-toc="a-股screen_cncsv"><span class="toc-n mono">·</span><span class="toc-t">A 股（screen_cn.csv）</span></a></li><li class="toc-l3"><a href="#港股screen_hkcsv" data-toc="港股screen_hkcsv"><span class="toc-n mono">·</span><span class="toc-t">港股（screen_hk.csv）</span></a></li><li class="toc-l3"><a href="#加密screen_cryptocsv对-raw-r" data-toc="加密screen_cryptocsv对-raw-r"><span class="toc-n mono">·</span><span class="toc-t">加密（screen_crypto.csv，对 raw R）</span></a></li><li class="toc-l2"><a href="#4-第一轮训练结果tech40-tech40micro" data-toc="4-第一轮训练结果tech40-tech40micro"><span class="toc-n mono">04</span><span class="toc-t">4. 第一轮训练结果（tech40 → tech40+micro）</span></a></li><li class="toc-l3"><a href="#港美期货-v4techmicromicro2markets_v4csv" data-toc="港美期货-v4techmicromicro2markets_v4csv"><span class="toc-n mono">·</span><span class="toc-t">港美期货 v4（tech+micro+micro2，markets_v4.csv）</span></a></li><li class="toc-l3"><a href="#加密-h10-多-seed-稳定性e1id全验证-oos26" data-toc="加密-h10-多-seed-稳定性e1id全验证-oos26"><span class="toc-n mono">·</span><span class="toc-t">加密 h10 多 seed 稳定性（E1Id，全验证 / OOS26）</span></a></li><li class="toc-l2"><a href="#4b-第二轮候选筛查micro2五分位分解简化版-下行波动-250日高点-长窗价量相关" data-toc="4b-第二轮候选筛查micro2五分位分解简化版-下行波动-250日高点-长窗价量相关"><span class="toc-n mono">05</span><span class="toc-t">4b. 第二轮候选筛查（micro2：五分位分解简化版 / 下行波动 / 250日高点 / 长窗价量相关）</span></a></li><li class="toc-l2"><a href="#4c-a-股第一轮特征重要性lgbm_h_alltxt-gain-占比" data-toc="4c-a-股第一轮特征重要性lgbm_h_alltxt-gain-占比"><span class="toc-n mono">06</span><span class="toc-t">4c. A 股第一轮特征重要性（lgbm_h*_all.txt, gain 占比）</span></a></li><li class="toc-l2"><a href="#4d-a-股-micro2-筛查screen_micro2_cncsv" data-toc="4d-a-股-micro2-筛查screen_micro2_cncsv"><span class="toc-n mono">07</span><span class="toc-t">4d. A 股 micro2 筛查（screen_micro2_cn.csv）</span></a></li><li class="toc-l2"><a href="#4e-a-股第二轮techmicromicro285-列ablation_output_micro2" data-toc="4e-a-股第二轮techmicromicro285-列ablation_output_micro2"><span class="toc-n mono">08</span><span class="toc-t">4e. A 股第二轮（tech+micro+micro2，85 列，ablation_output_micro2）</span></a></li><li class="toc-l2"><a href="#5-最终结论2026-12-05" data-toc="5-最终结论2026-12-05"><span class="toc-n mono">09</span><span class="toc-t">5. 最终结论（2026-12-05）</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM701</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">sm701 · micro 因子第一轮实验</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-cpu"></use></svg><span class="mono">SM701</span><span class="meta-zh">sm701</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">7</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">10.7</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">09</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">14</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-文献依据" data-toc="1-文献依据"><span class="toc-n mono">01</span><span class="toc-t">1. 文献依据</span></a></li><li class="toc-l2"><a href="#2-实现" data-toc="2-实现"><span class="toc-n mono">02</span><span class="toc-t">2. 实现</span></a></li><li class="toc-l2"><a href="#3-单因子筛查valid-2024-ic全部-88-训练年同号" data-toc="3-单因子筛查valid-2024-ic全部-88-训练年同号"><span class="toc-n mono">03</span><span class="toc-t">3. 单因子筛查（valid 2024+ IC，全部 8/8 训练年同号）</span></a></li><li class="toc-l3"><a href="#a-股screen_cncsv" data-toc="a-股screen_cncsv"><span class="toc-n mono">·</span><span class="toc-t">A 股（screen_cn.csv）</span></a></li><li class="toc-l3"><a href="#港股screen_hkcsv" data-toc="港股screen_hkcsv"><span class="toc-n mono">·</span><span class="toc-t">港股（screen_hk.csv）</span></a></li><li class="toc-l3"><a href="#加密screen_cryptocsv对-raw-r" data-toc="加密screen_cryptocsv对-raw-r"><span class="toc-n mono">·</span><span class="toc-t">加密（screen_crypto.csv，对 raw R）</span></a></li><li class="toc-l2"><a href="#4-第一轮训练结果tech40-tech40micro" data-toc="4-第一轮训练结果tech40-tech40micro"><span class="toc-n mono">04</span><span class="toc-t">4. 第一轮训练结果（tech40 → tech40+micro）</span></a></li><li class="toc-l3"><a href="#港美期货-v4techmicromicro2markets_v4csv" data-toc="港美期货-v4techmicromicro2markets_v4csv"><span class="toc-n mono">·</span><span class="toc-t">港美期货 v4（tech+micro+micro2，markets_v4.csv）</span></a></li><li class="toc-l3"><a href="#加密-h10-多-seed-稳定性e1id全验证-oos26" data-toc="加密-h10-多-seed-稳定性e1id全验证-oos26"><span class="toc-n mono">·</span><span class="toc-t">加密 h10 多 seed 稳定性（E1Id，全验证 / OOS26）</span></a></li><li class="toc-l2"><a href="#4b-第二轮候选筛查micro2五分位分解简化版-下行波动-250日高点-长窗价量相关" data-toc="4b-第二轮候选筛查micro2五分位分解简化版-下行波动-250日高点-长窗价量相关"><span class="toc-n mono">05</span><span class="toc-t">4b. 第二轮候选筛查（micro2：五分位分解简化版 / 下行波动 / 250日高点 / 长窗价量相关）</span></a></li><li class="toc-l2"><a href="#4c-a-股第一轮特征重要性lgbm_h_alltxt-gain-占比" data-toc="4c-a-股第一轮特征重要性lgbm_h_alltxt-gain-占比"><span class="toc-n mono">06</span><span class="toc-t">4c. A 股第一轮特征重要性（lgbm_h*_all.txt, gain 占比）</span></a></li><li class="toc-l2"><a href="#4d-a-股-micro2-筛查screen_micro2_cncsv" data-toc="4d-a-股-micro2-筛查screen_micro2_cncsv"><span class="toc-n mono">07</span><span class="toc-t">4d. A 股 micro2 筛查（screen_micro2_cn.csv）</span></a></li><li class="toc-l2"><a href="#4e-a-股第二轮techmicromicro285-列ablation_output_micro2" data-toc="4e-a-股第二轮techmicromicro285-列ablation_output_micro2"><span class="toc-n mono">08</span><span class="toc-t">4e. A 股第二轮（tech+micro+micro2，85 列，ablation_output_micro2）</span></a></li><li class="toc-l2"><a href="#5-最终结论2026-12-05" data-toc="5-最终结论2026-12-05"><span class="toc-n mono">09</span><span class="toc-t">5. 最终结论（2026-12-05）</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <p>目标：提升各市场横截面 RankIC（口径暂不纠结，先做信号增量）。
+方法：文献检索 → 单因子 IC 筛查 → 胜出因子并入 LGBM（tech40 + micro）。</p>
+<h2 id="1-文献依据">1. 文献依据</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>因子族</th>
+<th>来源</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>隔夜/日内分解</td>
+<td>Lou-Polk-Skouras 2019 JFE「拔河动量」；A 股实测（chaoe.net 2026-07）</td>
+<td>A 股隔夜=动量(+0.015→h10 +0.028)、日内=强反转(−0.045→−0.072)，拆开比总收益锐</td>
+</tr>
+<tr>
+<td>量价条件分解</td>
+<td>东吴金工「日与夜的殊途同归」/ RPV 系列</td>
+<td>日内量确认日内价（高换手反转更强）；隔夜配"昨日量"呈动量；新动量 IC −0.045/ICIR −2.59</td>
+</tr>
+<tr>
+<td>特质波动 IVOL</td>
+<td>中证指数 2011–2024 因子报告；Blitz et al 2021；Ang et al 2006</td>
+<td>A 股最强单因子族 RankIC 0.087，与总波动独立</td>
+</tr>
+<tr>
+<td>MAX 彩票</td>
+<td>Bali et al 2011；多篇 China 证据</td>
+<td>20 日最大日涨幅负溢价，A 股与 IVOL 独立共存</td>
+</tr>
+<tr>
+<td>流动性/规模</td>
+<td>Amihud；Liu et al 2022 JF（加密）；Cakici et al 2024 IRFA</td>
+<td>加密横截面主预测因子=价格/非流动性/动量；A 股异常成交逐年 RankIC 0.05+</td>
+</tr>
+<tr>
+<td>锚定位置</td>
+<td>George-Hwang 52-week high；本项目 BTC/ETH 30 天锚定反转族</td>
+<td>120 日高点接近度/60 日回撤/反弹</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-实现">2. 实现</h2>
+<ul>
+<li><code>features_micro.py</code>：31 列（session 市场）/ 20 列（加密，24/7 无隔夜分解）。
+  全部 PIT（rolling 只用 t 及以前）；相对量 vrel=vol/MA60(vol) 作换手代理（各市场通用）；
+  beta60 用滚动矩估计；IVOL=std(ret1−beta60·mkt1)；加密 vol 本身即 USDT 成交额（quote_vol）。</li>
+<li><code>screen_micro_factors.py</code>：单因子逐日 RankIC 筛查（train 2018–2023 / valid 2024+ / 分年 / 训练段逐年同号）。</li>
+<li>接入：<code>train_ablation.py --groups micro</code>（A股）、<code>train_markets_v2.py --micro</code>（港美期货，产物 v3）、
+  <code>train_crypto_v2.py / train_crypto_id_v2.py --micro</code>（加密，产物 v3）。</li>
+</ul>
+<h2 id="3-单因子筛查valid-2024-ic全部-88-训练年同号">3. 单因子筛查（valid 2024+ IC，全部 8/8 训练年同号）</h2>
+<h3 id="a-股screen_cncsv">A 股（screen_cn.csv）</h3>
+<ul>
+<li>h10：<strong>ivol20 −0.092（ICIR −0.56）</strong>、ivol60 −0.081、max20 −0.078、runup60 −0.077、
+  id20 −0.073、id_vw20 −0.073（ICIR −0.56）、amt_r5_60 −0.069、on_abs20 −0.069、abvol20 −0.062（ICIR −0.72）</li>
+<li>隔夜/日内方向验证：on20 <strong>+0.017（动量）</strong>、id20 <strong>−0.073（反转）</strong>、on_vw20 +0.029（比裸 on20 强，"雪中送炭"复现）、
+  pv_corr_id20 −0.033 / pv_corr_on20 +0.017（RPV 方向复现）</li>
+<li>h1 增量弱（ivol20 −0.028），h5/h10 是主战场</li>
+</ul>
+<h3 id="港股screen_hkcsv">港股（screen_hk.csv）</h3>
+<ul>
+<li>h10：ivol60 −0.082（<strong>ICIR −1.16</strong>）、ivol20 −0.079（ICIR −1.18）、max20 −0.076（ICIR −1.12）</li>
+<li><strong>与 A 股相反：on20 是反转（h5 −0.067，ICIR −1.05）、id20 是动量（+0.043）</strong>——市场微观结构不同，分市场训练正确</li>
+</ul>
+<h3 id="加密screen_cryptocsv对-raw-r">加密（screen_crypto.csv，对 raw R）</h3>
+<ul>
+<li>h10：amp −0.101（已在 tech40）、beta60 −0.092、ivol60 −0.090、max20 −0.090、ivol20 −0.089</li>
+<li>ivol 与总 vol20（+0.054）符号相反——正交性实证</li>
+</ul>
+<h2 id="4-第一轮训练结果tech40-tech40micro">4. 第一轮训练结果（tech40 → tech40+micro）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>h</th>
+<th>基线 IC_full</th>
+<th>新 IC_full</th>
+<th>基线 OOS26</th>
+<th>新 OOS26</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>港股</td>
+<td>1</td>
+<td>0.0975</td>
+<td><strong>0.1201</strong></td>
+<td>0.0958</td>
+<td><strong>0.1179</strong></td>
+<td>ICIR 3.20，AUC 0.556→0.572</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>5</td>
+<td>0.1078</td>
+<td><strong>0.1239</strong></td>
+<td>0.1197</td>
+<td><strong>0.1322</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>港股</td>
+<td>10</td>
+<td>0.1244</td>
+<td><strong>0.1376</strong></td>
+<td>0.1438</td>
+<td><strong>0.1497</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>美股</td>
+<td>1</td>
+<td>0.0064</td>
+<td>0.0055</td>
+<td>0.0022</td>
+<td>0.0020</td>
+<td>仍无信号</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>5</td>
+<td>0.0049</td>
+<td><strong>0.0167</strong></td>
+<td>0.0088</td>
+<td>0.0161</td>
+<td>从零到有</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>10</td>
+<td>0.0012</td>
+<td><strong>0.0195</strong></td>
+<td>0.0058</td>
+<td>0.0199</td>
+<td>分年 0.013/0.026/0.020 全正</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>1</td>
+<td>0.0111</td>
+<td><strong>0.0185</strong></td>
+<td>−0.0091</td>
+<td>+0.0058</td>
+<td>OOS 转正</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>5</td>
+<td>0.0268</td>
+<td>0.0239</td>
+<td>0.0114</td>
+<td>0.0195</td>
+<td>full 略降 OOS 升</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>10</td>
+<td>0.0317</td>
+<td><strong>0.0352</strong></td>
+<td>0.0107</td>
+<td><strong>0.0241</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>加密</td>
+<td>1</td>
+<td>0.0826</td>
+<td><strong>0.0882</strong></td>
+<td>0.0665</td>
+<td><strong>0.0712</strong></td>
+<td>E1 beta 中性标签</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>5</td>
+<td>0.0892</td>
+<td><strong>0.1028</strong></td>
+<td>0.0716</td>
+<td><strong>0.0777</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>加密</td>
+<td>5+id</td>
+<td>0.0917</td>
+<td><strong>0.1077</strong></td>
+<td>0.0723</td>
+<td><strong>0.0839</strong></td>
+<td>tech+micro+intraday 71 列</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>10</td>
+<td>0.1008</td>
+<td><strong>0.1091</strong></td>
+<td>0.0624</td>
+<td>0.0538</td>
+<td>OOS 略降，best_iter 110→37</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>10+id</td>
+<td>0.1076</td>
+<td><strong>0.1168</strong></td>
+<td>0.0674</td>
+<td>0.0618</td>
+<td>全验证历史最高；OOS 略降待多 seed</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>5+id+micro2</td>
+<td>0.0917</td>
+<td><strong>0.1083</strong></td>
+<td>0.0723</td>
+<td>0.0790</td>
+<td>80 列</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>10+id+micro2</td>
+<td>0.1076</td>
+<td><strong>0.1270</strong></td>
+<td>0.0674</td>
+<td>0.0581</td>
+<td>全验证再创新高 (+18%)</td>
+</tr>
+<tr>
+<td>A股</td>
+<td>1</td>
+<td>0.0441 (同跑基线)</td>
+<td><strong>0.0505</strong> (+14.5%)</td>
+<td>—</td>
+<td>2026: 0.0310→<strong>0.0418</strong></td>
+<td>micro 单独 0.0386</td>
+</tr>
+<tr>
+<td>A股</td>
+<td>5</td>
+<td>0.0922 (同跑基线)</td>
+<td>0.0932 (+1.1%)</td>
+<td>—</td>
+<td>分年全平</td>
+<td>micro 单独 0.0919</td>
+</tr>
+<tr>
+<td>A股</td>
+<td>10</td>
+<td>0.1132 (同跑基线)</td>
+<td>0.1142 (+1.0%)</td>
+<td>—</td>
+<td>2026: 0.1304→0.1330</td>
+<td>micro 单独 0.1094</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 股判读：h1 增量显著（+14.5%，2026 +35%）；h5/h10 micro 与 tech 信息冗余较多
+（micro 单独≈tech 单独，组合仅 +1%）。best_iter 300–500 属 cross_binary 全量正常水位
+（与 10 月 production_output 全量跑 557/441 一致；README §18 的 1600 是 binary 标签旧数）。
+A 股长周期需要 micro2 / 标签侧继续挖。</p>
+<h3 id="港美期货-v4techmicromicro2markets_v4csv">港美期货 v4（tech+micro+micro2，markets_v4.csv）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>h</th>
+<th>v2 基线</th>
+<th>v3 +micro</th>
+<th>v4 +micro2</th>
+<th>OOS26 v2→v4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>港股</td>
+<td>1</td>
+<td>0.0974</td>
+<td>0.1201</td>
+<td><strong>0.1213</strong></td>
+<td>0.0958→0.1191</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>5</td>
+<td>0.1094</td>
+<td>0.1239</td>
+<td><strong>0.1263</strong></td>
+<td>0.1197→0.1359</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>10</td>
+<td>0.1285</td>
+<td>0.1376</td>
+<td><strong>0.1406</strong></td>
+<td>0.1438→<strong>0.1551</strong></td>
+</tr>
+<tr>
+<td>美股</td>
+<td>1</td>
+<td>0.0045</td>
+<td>0.0055</td>
+<td>0.0076</td>
+<td>0.0022→0.0092</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>5</td>
+<td>0.0089</td>
+<td>0.0167</td>
+<td><strong>0.0207</strong></td>
+<td>0.0132→0.0181</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>10</td>
+<td>0.0102</td>
+<td>0.0195</td>
+<td><strong>0.0234</strong></td>
+<td>0.0058→0.0172</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>1</td>
+<td>0.0043</td>
+<td>0.0185</td>
+<td><strong>0.0237</strong></td>
+<td>−0.0091→0.0028</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>5</td>
+<td>0.0208</td>
+<td>0.0239</td>
+<td><strong>0.0289</strong></td>
+<td>0.0116→0.0237</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>10</td>
+<td>0.0231</td>
+<td>0.0352</td>
+<td><strong>0.0437</strong> (+89%)</td>
+<td>0.0107→<strong>0.0347</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>全部市场 full IC 单调改善 v2→v3→v4。期货 h10 接近翻倍；美股从 ≈0 到 0.023。</p>
+<h3 id="加密-h10-多-seed-稳定性e1id全验证-oos26">加密 h10 多 seed 稳定性（E1Id，全验证 / OOS26）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>seed</th>
+<th>基线</th>
+<th>+micro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认</td>
+<td>0.1076 / 0.0674</td>
+<td>0.1168 / 0.0618</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0.1077 / 0.0683</td>
+<td>0.1168 / 0.0618</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.1094 / 0.0679</td>
+<td>0.1107 / 0.0520</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.1056 / 0.0705</td>
+<td>0.1158 / 0.0596</td>
+</tr>
+</tbody>
+</table></div>
+<p>全验证提升跨 seed 稳健；2026 OOS 略降是系统性的（dvol/ivol 族 2026 本身变弱，
+筛查 ic26 &lt; ic24/25），属年度错位而非噪声。</p>
+<h2 id="4b-第二轮候选筛查micro2五分位分解简化版-下行波动-250日高点-长窗价量相关">4b. 第二轮候选筛查（micro2：五分位分解简化版 / 下行波动 / 250日高点 / 长窗价量相关）</h2>
+<ul>
+<li><strong>加密 dvol60 h10 IC −0.112（6/6 年同号）——超过 amp/ivol，项目加密最强单因子</strong>；dvol20 −0.105</li>
+<li>港股 dvol60 h10 −0.076（ICIR −1.04）；hi250r +0.053（7/7）；id_lo20 h5 +0.057（ICIR 0.95）</li>
+<li>加密 hi250r h10 +0.065、pv_corr60 −0.058</li>
+<li>A 股 micro2 筛查待 cn 训练完后跑（内存互斥）</li>
+</ul>
+<p>产物：<code>markets_output/{hk,us,fut}_v3_h*.txt</code>、<code>markets_v3.csv</code>、
+<code>crypto_v3_*.txt / crypto_v3.csv</code>、<code>crypto_idv3_*.txt / crypto_id_v3.csv</code>。
+生产模型未替换（等 A 股结果 + 多 seed 稳定性后统一裁决）。</p>
+<h2 id="4c-a-股第一轮特征重要性lgbm_h_alltxt-gain-占比">4c. A 股第一轮特征重要性（lgbm_h*_all.txt, gain 占比）</h2>
+<ul>
+<li>h1: micro 组 36.5%（runup60 2.5% / ivol20 2.3% / beta60 2.3%）</li>
+<li>h5: micro 组 <strong>60.4%</strong>（ivol20 20.4% / r_ivol60 9.4% / ivol60 4.2%）</li>
+<li>h10: micro 组 <strong>63.3%</strong>（ivol20 18.4% / r_ivol60 13.3%）</li>
+</ul>
+<p>判读：模型大量使用 micro（尤其 IVOL 族），但 h5/h10 IC 仅 +1% → IVOL 信息与
+tech 的 atr_n/vol20/amp 高度冗余，是"替换"而非"增量"。A 股长周期继续提升需要
+真正正交的信息源（估值/基本面、标签侧 cross_rank、或更长持有期）。</p>
+<h2 id="4d-a-股-micro2-筛查screen_micro2_cncsv">4d. A 股 micro2 筛查（screen_micro2_cn.csv）</h2>
+<ul>
+<li>h10：amt_z60 −0.064（ICIR −0.58）、id_hi20 −0.049（ICIR −0.62，高量日内反转，东吴核心发现复现）、
+  dvol20 −0.047、pv_corr60 −0.039；均 8/8 年同号</li>
+<li>hi250r 在 A 股为<strong>反转</strong>（−0.034），与港股/加密（+0.05/+0.06）相反——市场结构差异</li>
+<li>h1 增量弱（≤0.02）</li>
+</ul>
+<h2 id="4e-a-股第二轮techmicromicro285-列ablation_output_micro2">4e. A 股第二轮（tech+micro+micro2，85 列，ablation_output_micro2）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>h</th>
+<th>tech 基线</th>
+<th>+micro (71列)</th>
+<th>+micro2 (85列)</th>
+<th>累计提升</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.0441</td>
+<td>0.0505</td>
+<td><strong>0.0523</strong></td>
+<td><strong>+18.6%</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.0922</td>
+<td>0.0932</td>
+<td><strong>0.0934</strong></td>
+<td>+1.3%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.1132</td>
+<td>0.1142</td>
+<td><strong>0.1170</strong></td>
+<td>+3.4%（2026: 0.1304→<strong>0.1402</strong>）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>cross_rank 阴性结果</strong>（ablation_output_rankreg_micro）：rank-gauss 回归标签
+h5 IC 0.0923 / h10 0.1146，均略低于 cross_binary（0.0934/0.1170）。标签侧维持 cross_binary。</p>
+<p><strong>fund 增量实验：取消</strong>（用户裁决 2026-12-05：基本面数据管线不可靠——11-07 事故后
+主库 fund 表丢失、量机重抓仅 ~40% 覆盖，没法投入生产）。micro/micro2 全部只用
+OHLCV，无外部数据依赖，是可生产化的增量。</p>
+<h2 id="5-最终结论2026-12-05">5. 最终结论（2026-12-05）</h2>
+<p><strong>最终特征栈：tech40 + micro(31) + micro2(14) = 85 列（加密无 session 族，+intraday 共 80 列）</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>h</th>
+<th>基线 IC</th>
+<th>最终 IC</th>
+<th>提升</th>
+<th>OOS26 基线→最终</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A股</td>
+<td>1</td>
+<td>0.0441</td>
+<td><strong>0.0523</strong></td>
+<td>+18.6%</td>
+<td>0.0310→0.0434</td>
+</tr>
+<tr>
+<td>A股</td>
+<td>5</td>
+<td>0.0922</td>
+<td><strong>0.0934</strong></td>
+<td>+1.3%</td>
+<td>0.0941→0.0946</td>
+</tr>
+<tr>
+<td>A股</td>
+<td>10</td>
+<td>0.1132</td>
+<td><strong>0.1170</strong></td>
+<td>+3.4%</td>
+<td>0.1304→<strong>0.1402</strong></td>
+</tr>
+<tr>
+<td>港股</td>
+<td>1</td>
+<td>0.0974</td>
+<td><strong>0.1213</strong></td>
+<td>+24.5%</td>
+<td>0.0958→0.1191</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>5</td>
+<td>0.1094</td>
+<td><strong>0.1263</strong></td>
+<td>+15.4%</td>
+<td>0.1197→0.1359</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>10</td>
+<td>0.1285</td>
+<td><strong>0.1406</strong></td>
+<td>+9.4%</td>
+<td>0.1438→<strong>0.1551</strong></td>
+</tr>
+<tr>
+<td>美股</td>
+<td>5</td>
+<td>0.0089</td>
+<td><strong>0.0207</strong></td>
+<td>+133%</td>
+<td>0.0132→0.0181</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>10</td>
+<td>0.0102</td>
+<td><strong>0.0234</strong></td>
+<td>+129%</td>
+<td>0.0058→0.0172</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>1</td>
+<td>0.0043</td>
+<td><strong>0.0237</strong></td>
+<td>+451%</td>
+<td>−0.0091→0.0028</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>5</td>
+<td>0.0208</td>
+<td><strong>0.0289</strong></td>
+<td>+39%</td>
+<td>0.0116→0.0237</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>10</td>
+<td>0.0231</td>
+<td><strong>0.0437</strong></td>
+<td>+89%</td>
+<td>0.0107→<strong>0.0347</strong></td>
+</tr>
+<tr>
+<td>加密</td>
+<td>1</td>
+<td>0.0826</td>
+<td><strong>0.0882</strong></td>
+<td>+6.8%</td>
+<td>0.0665→0.0712</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>5+id</td>
+<td>0.0917</td>
+<td><strong>0.1083</strong></td>
+<td>+18%</td>
+<td>0.0723→0.0790</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>10+id</td>
+<td>0.1076</td>
+<td><strong>0.1270</strong></td>
+<td>+18%</td>
+<td>0.0674→0.0581</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>全部市场 full IC 单调改善；加密 h10 的 2026 OOS 略降为系统性年度错位（多 seed 验证，
+  dvol/ivol 族 2026 本身变弱），非噪声。</li>
+<li>A 股 h5/h10 增量小的原因：IVOL 信息与 tech 的 atr_n/vol20/amp 冗余（重要性占 60%+ 但 IC 仅 +1~3%）。</li>
+<li>市场结构差异实证：A 股隔夜=动量/日内=反转；港股相反；hi250r A 股反转/港加密动量。</li>
+<li>模型产物：A股 <code>ablation_output_micro2/lgbm_h{1,5,10}_all.txt</code>；
+  港美期货 <code>markets_output/{hk,us,fut}_v4_h{1,5,10}.txt</code>；
+  加密 <code>markets_output/crypto_idv4_E1Id_h{5,10}.txt</code>、<code>crypto_v3_E1_auc_h1.txt</code>。</li>
+<li><strong>生产未替换</strong>：predict_code.py 推理侧需同步计算 micro/micro2 特征（特征契约 40→85 列），
+  属下一步工程项。</li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm701" target="_blank" rel="noopener noreferrer">sm701</a>，原始文件 <code>reports/micro因子第一轮_20261205.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm701/blob/master/reports/micro%E5%9B%A0%E5%AD%90%E7%AC%AC%E4%B8%80%E8%BD%AE_20261205.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm701-crypto-intraday-factor-mining/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm701 · BTC/ETH 分时因子 IC 报告</span></a>
+        <a class="pn-link pn-next" href="/docs/sm701-caliber-mining-20261206/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm701 · 口径挖掘报告（2026-12-06）</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

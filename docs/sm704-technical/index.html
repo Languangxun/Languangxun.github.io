@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm704 · 技术文档 · 獨白文档终端</title>
+<meta name="description" content="输入：一张 K 线图（日线为主），仅有 K 线、均线、成交量等；不显示代码、名称、日期， 横轴只给「第 k 根」，避免模型靠记忆/泄漏答题。v1 输入尺寸固定 1024×768。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm704-technical/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm704 · 技术文档">
+<meta property="og:description" content="输入：一张 K 线图（日线为主），仅有 K 线、均线、成交量等；不显示代码、名称、日期， 横轴只给「第 k 根」，避免模型靠记忆/泄漏答题。v1 输入尺寸固定 1024×768。">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm704-technical/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM704 · 量化模型</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">6 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">11</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-任务定义与-io-契约" data-toc="1-任务定义与-io-契约"><span class="toc-n mono">01</span><span class="toc-t">1. 任务定义与 I/O 契约</span></a></li><li class="toc-l2"><a href="#2-总体架构" data-toc="2-总体架构"><span class="toc-n mono">02</span><span class="toc-t">2. 总体架构</span></a></li><li class="toc-l2"><a href="#3-数据与图表管线" data-toc="3-数据与图表管线"><span class="toc-n mono">03</span><span class="toc-t">3. 数据与图表管线</span></a></li><li class="toc-l2"><a href="#4-可验证奖励核心" data-toc="4-可验证奖励核心"><span class="toc-n mono">04</span><span class="toc-t">4. 可验证奖励（核心）</span></a></li><li class="toc-l2"><a href="#5-教师蒸馏" data-toc="5-教师蒸馏"><span class="toc-n mono">05</span><span class="toc-t">5. 教师蒸馏</span></a></li><li class="toc-l2"><a href="#6-训练量化与部署" data-toc="6-训练量化与部署"><span class="toc-n mono">06</span><span class="toc-t">6. 训练、量化与部署</span></a></li><li class="toc-l2"><a href="#7-当前状态暂停于-2026-12-12" data-toc="7-当前状态暂停于-2026-12-12"><span class="toc-n mono">07</span><span class="toc-t">7. 当前状态（暂停于 2026-12-12）</span></a></li><li class="toc-l2"><a href="#8-成功标准v1-目标" data-toc="8-成功标准v1-目标"><span class="toc-n mono">08</span><span class="toc-t">8. 成功标准（v1 目标）</span></a></li><li class="toc-l2"><a href="#9-复现与命令" data-toc="9-复现与命令"><span class="toc-n mono">09</span><span class="toc-t">9. 复现与命令</span></a></li><li class="toc-l2"><a href="#10-已知限制" data-toc="10-已知限制"><span class="toc-n mono">10</span><span class="toc-t">10. 已知限制</span></a></li><li class="toc-l2"><a href="#许可" data-toc="许可"><span class="toc-n mono">11</span><span class="toc-t">许可</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM704</span><span class="slash">/</span><span class="zh">MODEL · 量化模型</span>
+        </div>
+        <h1 class="doc-title">sm704 · 技术文档</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-candles"></use></svg><span class="mono">SM704</span><span class="meta-zh">sm704</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">6</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">7.9</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">11</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">11</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-任务定义与-io-契约" data-toc="1-任务定义与-io-契约"><span class="toc-n mono">01</span><span class="toc-t">1. 任务定义与 I/O 契约</span></a></li><li class="toc-l2"><a href="#2-总体架构" data-toc="2-总体架构"><span class="toc-n mono">02</span><span class="toc-t">2. 总体架构</span></a></li><li class="toc-l2"><a href="#3-数据与图表管线" data-toc="3-数据与图表管线"><span class="toc-n mono">03</span><span class="toc-t">3. 数据与图表管线</span></a></li><li class="toc-l2"><a href="#4-可验证奖励核心" data-toc="4-可验证奖励核心"><span class="toc-n mono">04</span><span class="toc-t">4. 可验证奖励（核心）</span></a></li><li class="toc-l2"><a href="#5-教师蒸馏" data-toc="5-教师蒸馏"><span class="toc-n mono">05</span><span class="toc-t">5. 教师蒸馏</span></a></li><li class="toc-l2"><a href="#6-训练量化与部署" data-toc="6-训练量化与部署"><span class="toc-n mono">06</span><span class="toc-t">6. 训练、量化与部署</span></a></li><li class="toc-l2"><a href="#7-当前状态暂停于-2026-12-12" data-toc="7-当前状态暂停于-2026-12-12"><span class="toc-n mono">07</span><span class="toc-t">7. 当前状态（暂停于 2026-12-12）</span></a></li><li class="toc-l2"><a href="#8-成功标准v1-目标" data-toc="8-成功标准v1-目标"><span class="toc-n mono">08</span><span class="toc-t">8. 成功标准（v1 目标）</span></a></li><li class="toc-l2"><a href="#9-复现与命令" data-toc="9-复现与命令"><span class="toc-n mono">09</span><span class="toc-t">9. 复现与命令</span></a></li><li class="toc-l2"><a href="#10-已知限制" data-toc="10-已知限制"><span class="toc-n mono">10</span><span class="toc-t">10. 已知限制</span></a></li><li class="toc-l2"><a href="#许可" data-toc="许可"><span class="toc-n mono">11</span><span class="toc-t">许可</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>K 线图像分析 + 画线工具调用（VLM 微调）· 方案 v0.2
+状态：<strong>恢复后暂停（2026-12-12）</strong>。本文件是 <a href="/docs/sm704-design-v0-2/"><code>../方案.md</code></a> 的浓缩导读，
+完整设计、奖励伪代码与预算见方案原文；实时状态见 <a href="/docs/sm704-status/"><code>../reports/STATUS.md</code></a>。</p>
+</blockquote>
+<h2 id="1-任务定义与-io-契约">1. 任务定义与 I/O 契约</h2>
+<p><strong>输入</strong>：一张 K 线图（日线为主），仅有 K 线、均线、成交量等；<strong>不显示代码、名称、日期</strong>，
+横轴只给「第 k 根」，避免模型靠记忆/泄漏答题。v1 输入尺寸固定 <strong>1024×768</strong>。</p>
+<p><strong>输出</strong>：严格 JSON（归一化坐标 <code>x,y ∈ [0,1]</code>，原点左上，y 向下）：</p>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"analysis"</span><span class="p">:</span><span class="w"> </span><span class="s2">"自然语言趋势与关键位分析"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"trend"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"direction"</span><span class="p">:</span><span class="w"> </span><span class="s2">"up|down|sideways"</span><span class="p">,</span><span class="w"> </span><span class="nt">"strength"</span><span class="p">:</span><span class="w"> </span><span class="s2">"weak|medium|strong"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"structure"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HH/HL|LH/LL|range"</span><span class="p">,</span><span class="w"> </span><span class="nt">"support"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.78</span><span class="p">,</span><span class="w"> </span><span class="nt">"resistance"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.42</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"calls"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"draw_trendline"</span><span class="p">,</span><span class="w"> </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x1"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.12</span><span class="p">,</span><span class="w"> </span><span class="nt">"y1"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.72</span><span class="p">,</span><span class="w"> </span><span class="nt">"x2"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.86</span><span class="p">,</span><span class="w"> </span><span class="nt">"y2"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.46</span><span class="p">,</span><span class="w"> </span><span class="nt">"extend"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"support"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"draw_horizontal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.42</span><span class="p">,</span><span class="w"> </span><span class="nt">"x1"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.05</span><span class="p">,</span><span class="w"> </span><span class="nt">"x2"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"压力"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mark_pivot"</span><span class="p">,</span><span class="w"> </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.34</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.69</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HL"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"tool"</span><span class="p">:</span><span class="w"> </span><span class="s2">"annotate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"x"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.56</span><span class="p">,</span><span class="w"> </span><span class="nt">"y"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.08</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"上升通道"</span><span class="p">}}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li>工具集合：<code>draw_trendline</code> / <code>draw_horizontal</code> / <code>mark_pivot</code> / <code>annotate</code>（v1）。</li>
+<li>坐标由渲染器/执行器映射到像素；<code>src/sm704/image.py::map_point_to_original()</code> 支持 letterbox 反变换。</li>
+</ul>
+<p><strong>非目标（明确不做）</strong>：买卖信号、仓位、收益预测、回测、实时行情、自动交易；
+不处理任意截图 OCR 与价格反推（放到 v2）；不做复杂形态全自动识别。</p>
+<h2 id="2-总体架构">2. 总体架构</h2>
+<div class="hl"><pre><span></span><code>行情库(只读) → K 线渲染(1024×768, 无代码/日期, PIL)
+      │
+      ├─ OHLCV 程序化标注 → pivot / trendline / 支撑压力 标准答案
+      │
+      ├─ 公开网页 RAG 语料 (47 篇 / 471 万字符 / 10,106 chunks, BM25)
+      │
+      ├─ 教师 VLM 蒸馏 (MiniMax-M4 / M3.1-Flash) → 自然语言分析 + 画线轨迹
+      │        │
+      │        └─ verifier (几何/格式/容差) → 坐标回贴/修复 → 唯一教师数据 → SFT 数据
+      │
+      ├─ 训练（云端 RTX 3090）：QLoRA SFT 冷启动 → GRPO（可验证奖励）/ STaR
+      │
+      └─ 部署（本机 Intel Iris Xe）：GGUF Q4 + mmproj → Ollama Vulkan（100% GPU）
+</code></pre></div>
+
+<p>对应 DeepSeek-R1 三件套：<strong>冷启动 SFT → 可验证奖励 RL → 拒绝采样</strong>；
+「给答案」在教师蒸馏 + hint curriculum，「自己探究」在 GRPO 的无答案 rollout。</p>
+<h2 id="3-数据与图表管线">3. 数据与图表管线</h2>
+<ul>
+<li>行情来源：<code>../sm703/data/market.db</code>（只读，A股 / 美股 / 加密日线；港股/期货暂不做）。</li>
+<li>图表渲染：PIL，1024×768，无日期/代码/名称，含 metadata；支持 light / dark 两种风格。</li>
+<li><strong>严禁未来函数</strong>：图表只显示截至 <code>t</code> 的 K 线；pivot 必须有 <code>t</code> 之前已确认；
+  train/val/test 按时间切分，边界留 <strong>90 根 bar 的 embargo</strong>。</li>
+<li>程序化标注：由 OHLCV 直接生成 pivot / 趋势线 / 支撑压力作为可验证标准答案，
+  教师输出经 verifier 过滤后回贴坐标。</li>
+<li>已生成图表：<strong>500 张 pilot</strong>（M4）+ <strong>19,372 张 bulk</strong>（20k 批量的一部分）。</li>
+</ul>
+<h2 id="4-可验证奖励核心">4. 可验证奖励（核心）</h2>
+<p>奖励由几何 verifier 计算，而非只看 loss：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON 合法 / schema 通过</td>
+<td>严格 JSON + 字段/类型/坐标范围</td>
+</tr>
+<tr>
+<td>趋势判断</td>
+<td>方向 / 强度 / 结构 三分类 macro-F1</td>
+</tr>
+<tr>
+<td>画线几何</td>
+<td>图内、不穿轴、端点/斜率与标准答案在容差内命中（容差定义见 <code>方案.md</code> §6.2）</td>
+</tr>
+<tr>
+<td>支撑 / 压力</td>
+<td>关键位命中率（含容差）</td>
+</tr>
+<tr>
+<td>pivot</td>
+<td>与程序化 pivot 匹配</td>
+</tr>
+<tr>
+<td>格式与惩罚</td>
+<td>非法工具调用 / 越界坐标扣分</td>
+</tr>
+</tbody>
+</table></div>
+<p>奖励用于 GRPO 与 SFT 数据筛选；评测必须同时报告：JSON 合法率、趋势 macro-F1、
+线命中率、S/R 命中率、人工可用性评分（<strong>禁止只报 loss</strong>）。</p>
+<h2 id="5-教师蒸馏">5. 教师蒸馏</h2>
+<ul>
+<li>教师：<strong>MiniMax-M4</strong>（已验证可看图、输出合法 JSON；pilot 500 张全部成功）；
+  批量用 <strong>MiniMax-M3.1-Flash</strong> 降成本；Qwen / Gemini 为备选。</li>
+<li>预算与限速：<code>--budget</code> 上限控制；<code>outputs/teacher_cache/</code> 缓存去重；429 自动指数退避
+  （建议 <code>workers 2~3 --min-interval 2.0</code>）；402 <code>insufficient balance</code> 不重试。</li>
+<li>RAG：教师侧本地检索（BM25）；学生模型推理不依赖 API。语料 <strong>47 篇 / 约 471 万字符 /
+  10,106 chunks</strong>，全部来自公开网页/公版书/开源文档，<strong>禁止用 LLM 生成语料</strong>。</li>
+<li>当前数据量：<strong>788 条唯一教师数据</strong>（M4 493 + M3.1 295，含少量 ID 重叠/替换）→ <strong>718 条 SFT</strong>。
+  key 只写在本地 <code>.env</code>（git-ignored），未入库。</li>
+</ul>
+<h2 id="6-训练量化与部署">6. 训练、量化与部署</h2>
+<ul>
+<li>学生模型：<strong>Qwen3.5-0.8B</strong>（速度兜底）/ <strong>Qwen3.5-2B</strong>（主部署），4B 仅对比。</li>
+<li>训练在云端 <strong>NexGPU RTX 3090 24GB</strong>：QLoRA SFT 冷启动 → GRPO（可验证奖励）/ STaR；
+  预算约 $40–140（教师批量用 M3.1-Flash 可压在 $60 内）。本机不跑训练。</li>
+<li>本机推理：<strong>Intel Iris Xe 共享显存</strong> + Ollama Vulkan
+  （<code>OLLAMA_VULKAN=1 OLLAMA_IGPU_ENABLE=1</code>，<code>ollama ps</code> 显示 100% GPU，
+  共享约 11.1GB / 可用 5.8GB）；目标 2B Q4 + mmproj 约 3–4GB。</li>
+<li>导出 GGUF Q4_K_M + mmproj；视觉模型导入失败时用 llama.cpp Vulkan + <code>--mmproj</code>。</li>
+</ul>
+<h2 id="7-当前状态暂停于-2026-12-12">7. 当前状态（暂停于 2026-12-12）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方案 v0.2</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+<tr>
+<td>行情范围（A股/美股/加密日线）</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+<tr>
+<td>本机 Intel GPU / Ollama Vulkan 100% GPU</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+<tr>
+<td>RAG 语料与本地 BM25 索引</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 47 篇 / 10,106 chunks</td>
+</tr>
+<tr>
+<td>图表渲染 + 程序化标注</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 500 pilot + 19,372 bulk</td>
+</tr>
+<tr>
+<td>几何 verifier + 坐标回贴/修复</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg></td>
+</tr>
+<tr>
+<td>MiniMax-M4 教师（500 张 pilot）</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 全部成功</td>
+</tr>
+<tr>
+<td>M3.1-Flash 批量</td>
+<td>已处理约 318 条，预算上限 / 402 停止</td>
+</tr>
+<tr>
+<td>唯一教师数据 / SFT 数据</td>
+<td><strong>788 条 / 718 条</strong></td>
+</tr>
+<tr>
+<td>20k 批量</td>
+<td>未完成</td>
+</tr>
+<tr>
+<td>SFT / GRPO / 量化 / 部署 / Web Demo</td>
+<td>未跑（暂停）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-成功标准v1-目标">8. 成功标准（v1 目标）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON 合法 / schema 通过</td>
+<td style="text-align: right;">≥ 99%</td>
+</tr>
+<tr>
+<td>趋势三分类 macro-F1</td>
+<td style="text-align: right;">≥ 0.60（高置信子集 ≥ 0.70）</td>
+</tr>
+<tr>
+<td>趋势线命中率（至少一条关键线）</td>
+<td style="text-align: right;">≥ 0.60</td>
+</tr>
+<tr>
+<td>支撑/压力命中率</td>
+<td style="text-align: right;">≥ 0.65</td>
+</tr>
+<tr>
+<td>工具执行成功率</td>
+<td style="text-align: right;">≥ 99%</td>
+</tr>
+<tr>
+<td>画线合理性（图内、不穿轴、不荒谬）</td>
+<td style="text-align: right;">≥ 95%</td>
+</tr>
+<tr>
+<td>人工可用性（1–5 分）</td>
+<td style="text-align: right;">≥ 3.5</td>
+</tr>
+<tr>
+<td>本机 2B 单图延迟</td>
+<td style="text-align: right;">≤ 90s（0.8B 兜底 ≤ 60s）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-复现与命令">9. 复现与命令</h2>
+<div class="hl"><pre><span></span><code><span class="c1"># 环境与 GPU 检查</span>
+python3<span class="w"> </span>scripts/check_intel_gpu.py
+
+<span class="c1"># RAG 索引与检索（语料已在 rag/corpus/）</span>
+python3<span class="w"> </span>scripts/build_rag_index.py
+python3<span class="w"> </span>scripts/query_rag.py<span class="w"> </span><span class="s2">"K线 趋势线 支撑 压力 画法"</span><span class="w"> </span>-k<span class="w"> </span><span class="m">5</span>
+
+<span class="c1"># demo 图与行情 pilot 图</span>
+python3<span class="w"> </span>scripts/make_demo_chart.py
+python3<span class="w"> </span>scripts/build_charts.py<span class="w"> </span>--markets<span class="w"> </span>a<span class="w"> </span>us<span class="w"> </span>cr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--symbols-per-market<span class="w"> </span><span class="m">4</span><span class="w"> </span>--windows-per-symbol<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>outputs/charts_pilot.jsonl
+
+<span class="c1"># 教师 dry-run / 成本估算（不需要 key）</span>
+python3<span class="w"> </span>scripts/generate_teacher.py<span class="w"> </span>run<span class="w"> </span>--jsonl<span class="w"> </span>outputs/demo/charts.jsonl<span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span><span class="w"> </span>--dry-run
+python3<span class="w"> </span>scripts/generate_teacher.py<span class="w"> </span>estimate<span class="w"> </span>--jsonl<span class="w"> </span>outputs/demo/charts.jsonl<span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span><span class="w"> </span>--budget<span class="w"> </span><span class="m">5</span>
+
+<span class="c1"># 教师批量（需本地 .env 中 MiniMax key）</span>
+python3<span class="w"> </span>scripts/generate_teacher.py<span class="w"> </span>run<span class="w"> </span>--jsonl<span class="w"> </span>outputs/charts_pilot.jsonl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--limit<span class="w"> </span><span class="m">5</span><span class="w"> </span>--workers<span class="w"> </span><span class="m">2</span><span class="w"> </span>--budget<span class="w"> </span><span class="m">2</span><span class="w"> </span>--model<span class="w"> </span>MiniMax-M4
+</code></pre></div>
+
+<h2 id="10-已知限制">10. 已知限制</h2>
+<ul>
+<li>项目<strong>暂停</strong>：20k 教师批量未完成，SFT / GRPO / 量化 / 本机部署 / 评测均未执行。</li>
+<li>v1 仅支持<strong>自有渲染图</strong>；任意截图的比例/坐标轴 OCR 与价格反推未实现。</li>
+<li>图表不含日期/代码，模型不预测收益、不给买卖信号；<strong>本项目无回测</strong>（非目标）。</li>
+<li>教师 API 有额度/限速约束；预算用尽即停。</li>
+<li>本项目仅用于技术研究与形态识别，<strong>不构成任何投资建议</strong>。</li>
+</ul>
+<h2 id="许可">许可</h2>
+<p><a href="https://github.com/Languangxun/sm704/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPL v3.0</a></p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm704" target="_blank" rel="noopener noreferrer">sm704</a>，原始文件 <code>docs/TECHNICAL.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm704/blob/master/docs/TECHNICAL.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm704/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm704 · K 线图像分析 VLM</span></a>
+        <a class="pn-link pn-next" href="/docs/sm704-design-v0-2/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm704 · 方案 v0.2</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

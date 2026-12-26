@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-quant · 需求规格说明 · 獨白文档终端</title>
+<meta name="description" content="2025年营收或利润增长30%以上 探底后回升10-20%，股价再次接近底部 股东人数有减少 目前没有减持迹象或有增持回购消息 产品供不应求或者价格持续回升并会持续半年以上时间 202…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-quant-srs/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-quant · 需求规格说明">
+<meta property="og:description" content="2025年营收或利润增长30%以上 探底后回升10-20%，股价再次接近底部 股东人数有减少 目前没有减持迹象或有增持回购消息 产品供不应求或者价格持续回升并会持续半年以上时间 202…">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-quant-srs/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SQU · 策略工具</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-11-14</span> · <span class="mono">6 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">19</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#老唐提供的需求" data-toc="老唐提供的需求"><span class="toc-n mono">01</span><span class="toc-t">老唐提供的需求：</span></a></li><li class="toc-l2"><a href="#各策略信号逻辑" data-toc="各策略信号逻辑"><span class="toc-n mono">02</span><span class="toc-t">各策略信号逻辑</span></a></li><li class="toc-l2"><a href="#1-均线交叉strategiesma_crosspy" data-toc="1-均线交叉strategiesma_crosspy"><span class="toc-n mono">03</span><span class="toc-t">1. 均线交叉（strategies/ma_cross.py）</span></a></li><li class="toc-l2"><a href="#2-macdstrategiesmacd_strategypy" data-toc="2-macdstrategiesmacd_strategypy"><span class="toc-n mono">04</span><span class="toc-t">2. MACD（strategies/macd_strategy.py）</span></a></li><li class="toc-l2"><a href="#3-rsistrategiesrsi_strategypy" data-toc="3-rsistrategiesrsi_strategypy"><span class="toc-n mono">05</span><span class="toc-t">3. RSI（strategies/rsi_strategy.py）</span></a></li><li class="toc-l2"><a href="#4-布林带strategiesbollinger_strategypy" data-toc="4-布林带strategiesbollinger_strategypy"><span class="toc-n mono">06</span><span class="toc-t">4. 布林带（strategies/bollinger_strategy.py）</span></a></li><li class="toc-l2"><a href="#5-综合策略strategiescomposite_strategypy" data-toc="5-综合策略strategiescomposite_strategypy"><span class="toc-n mono">07</span><span class="toc-t">5. 综合策略（strategies/composite_strategy.py）</span></a></li><li class="toc-l2"><a href="#信号共性特征" data-toc="信号共性特征"><span class="toc-n mono">08</span><span class="toc-t">信号共性特征</span></a></li><li class="toc-l2"><a href="#etf-与个股的核心差异" data-toc="etf-与个股的核心差异"><span class="toc-n mono">09</span><span class="toc-t">ETF 与个股的核心差异</span></a></li><li class="toc-l2"><a href="#一价值因子最经典适合指数宽基个股" data-toc="一价值因子最经典适合指数宽基个股"><span class="toc-n mono">10</span><span class="toc-t">一、价值因子（最经典，适合指数、宽基、个股）</span></a></li><li class="toc-l2"><a href="#二质量因子优质资产长期稳定超额" data-toc="二质量因子优质资产长期稳定超额"><span class="toc-n mono">11</span><span class="toc-t">二、质量因子（优质资产，长期稳定超额）</span></a></li><li class="toc-l2"><a href="#三动量因子趋势交易短线-波段核心" data-toc="三动量因子趋势交易短线-波段核心"><span class="toc-n mono">12</span><span class="toc-t">三、动量因子（趋势交易，短线 / 波段核心）</span></a></li><li class="toc-l2"><a href="#四波动率-风险因子风控对冲仓位管理" data-toc="四波动率-风险因子风控对冲仓位管理"><span class="toc-n mono">13</span><span class="toc-t">四、波动率 / 风险因子（风控、对冲、仓位管理）</span></a></li><li class="toc-l2"><a href="#五规模因子市值因子" data-toc="五规模因子市值因子"><span class="toc-n mono">14</span><span class="toc-t">五、规模因子（市值因子）</span></a></li><li class="toc-l2"><a href="#六流动性因子交易容量避免无法买卖" data-toc="六流动性因子交易容量避免无法买卖"><span class="toc-n mono">15</span><span class="toc-t">六、流动性因子（交易容量，避免无法买卖）</span></a></li><li class="toc-l2"><a href="#七成长因子赛道成长行业专用" data-toc="七成长因子赛道成长行业专用"><span class="toc-n mono">16</span><span class="toc-t">七、成长因子（赛道、成长行业专用）</span></a></li><li class="toc-l2"><a href="#八资金流因子短线资金行为" data-toc="八资金流因子短线资金行为"><span class="toc-n mono">17</span><span class="toc-t">八、资金流因子（短线资金行为）</span></a></li><li class="toc-l2"><a href="#九情绪-市场结构因子宏观择时" data-toc="九情绪-市场结构因子宏观择时"><span class="toc-n mono">18</span><span class="toc-t">九、情绪 / 市场结构因子（宏观择时）</span></a></li><li class="toc-l2"><a href="#十另类高阶因子机构高频-多因子模型" data-toc="十另类高阶因子机构高频-多因子模型"><span class="toc-n mono">19</span><span class="toc-t">十、另类高阶因子（机构高频 / 多因子模型）</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SQU</span><span class="slash">/</span><span class="zh">TOOLS · 策略工具</span>
+        </div>
+        <h1 class="doc-title">stock-quant · 需求规格说明</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-folder"></use></svg><span class="mono">SQU</span><span class="meta-zh">stock-quant</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-11-14</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">6</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">6.1</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">19</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">19</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#老唐提供的需求" data-toc="老唐提供的需求"><span class="toc-n mono">01</span><span class="toc-t">老唐提供的需求：</span></a></li><li class="toc-l2"><a href="#各策略信号逻辑" data-toc="各策略信号逻辑"><span class="toc-n mono">02</span><span class="toc-t">各策略信号逻辑</span></a></li><li class="toc-l2"><a href="#1-均线交叉strategiesma_crosspy" data-toc="1-均线交叉strategiesma_crosspy"><span class="toc-n mono">03</span><span class="toc-t">1. 均线交叉（strategies/ma_cross.py）</span></a></li><li class="toc-l2"><a href="#2-macdstrategiesmacd_strategypy" data-toc="2-macdstrategiesmacd_strategypy"><span class="toc-n mono">04</span><span class="toc-t">2. MACD（strategies/macd_strategy.py）</span></a></li><li class="toc-l2"><a href="#3-rsistrategiesrsi_strategypy" data-toc="3-rsistrategiesrsi_strategypy"><span class="toc-n mono">05</span><span class="toc-t">3. RSI（strategies/rsi_strategy.py）</span></a></li><li class="toc-l2"><a href="#4-布林带strategiesbollinger_strategypy" data-toc="4-布林带strategiesbollinger_strategypy"><span class="toc-n mono">06</span><span class="toc-t">4. 布林带（strategies/bollinger_strategy.py）</span></a></li><li class="toc-l2"><a href="#5-综合策略strategiescomposite_strategypy" data-toc="5-综合策略strategiescomposite_strategypy"><span class="toc-n mono">07</span><span class="toc-t">5. 综合策略（strategies/composite_strategy.py）</span></a></li><li class="toc-l2"><a href="#信号共性特征" data-toc="信号共性特征"><span class="toc-n mono">08</span><span class="toc-t">信号共性特征</span></a></li><li class="toc-l2"><a href="#etf-与个股的核心差异" data-toc="etf-与个股的核心差异"><span class="toc-n mono">09</span><span class="toc-t">ETF 与个股的核心差异</span></a></li><li class="toc-l2"><a href="#一价值因子最经典适合指数宽基个股" data-toc="一价值因子最经典适合指数宽基个股"><span class="toc-n mono">10</span><span class="toc-t">一、价值因子（最经典，适合指数、宽基、个股）</span></a></li><li class="toc-l2"><a href="#二质量因子优质资产长期稳定超额" data-toc="二质量因子优质资产长期稳定超额"><span class="toc-n mono">11</span><span class="toc-t">二、质量因子（优质资产，长期稳定超额）</span></a></li><li class="toc-l2"><a href="#三动量因子趋势交易短线-波段核心" data-toc="三动量因子趋势交易短线-波段核心"><span class="toc-n mono">12</span><span class="toc-t">三、动量因子（趋势交易，短线 / 波段核心）</span></a></li><li class="toc-l2"><a href="#四波动率-风险因子风控对冲仓位管理" data-toc="四波动率-风险因子风控对冲仓位管理"><span class="toc-n mono">13</span><span class="toc-t">四、波动率 / 风险因子（风控、对冲、仓位管理）</span></a></li><li class="toc-l2"><a href="#五规模因子市值因子" data-toc="五规模因子市值因子"><span class="toc-n mono">14</span><span class="toc-t">五、规模因子（市值因子）</span></a></li><li class="toc-l2"><a href="#六流动性因子交易容量避免无法买卖" data-toc="六流动性因子交易容量避免无法买卖"><span class="toc-n mono">15</span><span class="toc-t">六、流动性因子（交易容量，避免无法买卖）</span></a></li><li class="toc-l2"><a href="#七成长因子赛道成长行业专用" data-toc="七成长因子赛道成长行业专用"><span class="toc-n mono">16</span><span class="toc-t">七、成长因子（赛道、成长行业专用）</span></a></li><li class="toc-l2"><a href="#八资金流因子短线资金行为" data-toc="八资金流因子短线资金行为"><span class="toc-n mono">17</span><span class="toc-t">八、资金流因子（短线资金行为）</span></a></li><li class="toc-l2"><a href="#九情绪-市场结构因子宏观择时" data-toc="九情绪-市场结构因子宏观择时"><span class="toc-n mono">18</span><span class="toc-t">九、情绪 / 市场结构因子（宏观择时）</span></a></li><li class="toc-l2"><a href="#十另类高阶因子机构高频-多因子模型" data-toc="十另类高阶因子机构高频-多因子模型"><span class="toc-n mono">19</span><span class="toc-t">十、另类高阶因子（机构高频 / 多因子模型）</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <h2 id="老唐提供的需求">老唐提供的需求：</h2>
+<p>2025年营收或利润增长30%以上
+探底后回升10-20%，股价再次接近底部
+股东人数有减少
+目前没有减持迹象或有增持回购消息
+产品供不应求或者价格持续回升并会持续半年以上时间
+2026年继续营收或利润继续大幅增长20%以上
+股价低位/相对底部区间，北向持续加仓 → 胜率最高
+连续多日流入，不是单日脉冲
+北向持仓占流通股比例持续抬升，不是一日游
+同时成交量配合放大，内资不砸盘</p>
+<h2 id="各策略信号逻辑">各策略信号逻辑</h2>
+<h2 id="1-均线交叉strategiesma_crosspy">1. 均线交叉（strategies/ma_cross.py）</h2>
+<p>买入(1):  快MA从下上穿慢MA  → 金叉
+卖出(-1): 快MA从上下穿慢MA  → 死叉
+检测的是交叉瞬间——前一日未交叉 且 当日已完成交叉。</p>
+<h2 id="2-macdstrategiesmacd_strategypy">2. MACD（strategies/macd_strategy.py）</h2>
+<p>买入(1):  DIF上穿DEA 且 MACD柱&gt;0  → 双确认
+卖出(-1): DIF下穿DEA              → 单条件
+买入需要额外确认（MACD柱为正说明快线在慢线上方），卖出则只看出交叉。</p>
+<h2 id="3-rsistrategiesrsi_strategypy">3. RSI（strategies/rsi_strategy.py）</h2>
+<p>买入(1):  RSI从&lt;30回升到&gt;30  → 超卖反弹
+卖出(-1): RSI从&gt;70回落到&lt;70  → 超买回落
+均值回归逻辑，捕捉RSI离开极端区的时刻。</p>
+<h2 id="4-布林带strategiesbollinger_strategypy">4. 布林带（strategies/bollinger_strategy.py）</h2>
+<p>买入(1):  收盘价从下轨下方弹回  → 下轨支撑
+卖出(-1): 收盘价从上轨上方回落  → 上轨压力
+检测价格脱离布林带边界的瞬间。</p>
+<h2 id="5-综合策略strategiescomposite_strategypy">5. 综合策略（strategies/composite_strategy.py）</h2>
+<p>4个子策略各产生信号(+1/-1/0)，加权求和后与阈值比较：
+买入(1):  Σ(signal_i × weight_i) &gt; threshold
+卖出(-1): Σ(signal_i × weight_i) &lt; -threshold
+——要求多策略共识达到阈值才出信号。</p>
+<h2 id="信号共性特征">信号共性特征</h2>
+<ul>
+<li>全部是离散信号（0/1/-1），非连续概率</li>
+<li>全部检测交叉/突破瞬间，而非持续状态</li>
+<li>每个策略独立运行，互不干扰</li>
+<li>ETF模式下参数放宽（均线间距加大、RSI区间收窄、布林带宽扩、综合阈值提高），适配低波动特性</li>
+</ul>
+<h2 id="etf-与个股的核心差异">ETF 与个股的核心差异</h2>
+<p>在于参数调优，所有策略逻辑相同，仅参数针对 ETF 低波动/强趋势特性做了调整：
+策略  参数  个股  ETF 调优原因
+均线交叉    快线  5   10  ETF 趋势更平滑，拉长周期减少假信号
+    慢线  20  40  同上
+MACD    快线EMA   12  16  ETF 波动小，加宽参数避免频繁交叉
+    慢线EMA   26  32 <br>
+    信号线 9   12 <br>
+RSI 超卖线 30  35  ETF不易极端超卖，收窄区间减少漏信号
+    超买线 70  65  ETF不易极端超买，同上
+布林带 标准差 2.0σ    2.5σ    ETF 振幅小，加宽通道减少碰壁误触发
+综合策略    确认阈值    0.3 0.4 ETF 需更强共识，降低噪声策略干扰
+本质逻辑不变（金叉=买、死叉=卖，RSI超卖反弹，布林碰壁回弹），只是把"敏感度调低"，让信号更稀疏但更可靠，适合 ETF 那种"涨得慢但趋势稳"的特征。</p>
+<h2 id="一价值因子最经典适合指数宽基个股">一、价值因子（最经典，适合指数、宽基、个股）</h2>
+<p>核心逻辑：买入被市场低估、基本面便宜的资产，均值回归获利
+PE-TTM 滚动市盈率
+PB 市净率（周期 / 银行地产优先用 PB）
+PS 市销率（亏损成长股）
+PCF 市现率
+EY 盈利收益率 = 1/PE
+股债收益比（指数基金专用，股票相对债券性价比）
+股息率（高股息宽基、红利指数核心因子）
+应用：低估买入、高估卖出，你做指数基金估值策略核心因子。</p>
+<h2 id="二质量因子优质资产长期稳定超额">二、质量因子（优质资产，长期稳定超额）</h2>
+<p>筛选盈利能力强、财务稳健、暴雷风险低的标的
+ROE 净资产收益率
+ROA 总资产收益率
+毛利率、净利率
+营收净利润同比增速
+经营性现金流 / 净利润
+资产负债率（低负债优质企业）
+商誉占比、应收账款周转（排雷因子）
+适用：宽基增强、长期持有策略；规避基本面恶化个股。</p>
+<h2 id="三动量因子趋势交易短线-波段核心">三、动量因子（趋势交易，短线 / 波段核心）</h2>
+<p>逻辑：强者恒强，上涨趋势延续，下跌趋势延续
+短期动量：5 日、10 日、20 日涨跌幅
+中期动量：60 日、120 日涨幅
+RSI 相对强弱指数
+MACD、DIF 动量
+均线多头排列（价格站上 MA60/MA120）
+相对强弱动量：个股相对大盘超额收益
+反转子因子：短期超跌反转（过去 20 日跌幅最大，博弈反弹）</p>
+<h2 id="四波动率-风险因子风控对冲仓位管理">四、波动率 / 风险因子（风控、对冲、仓位管理）</h2>
+<p>用来控制回撤，区分高低波动资产
+历史波动率（20/60 日收益率标准差）
+Beta 贝塔（相对大盘波动弹性）
+最大回撤
+VIX 恐慌指数（大盘宏观波动）
+残差波动率（剔除大盘后的自身波动）
+用法：低波动因子 —— 长期持有低波动指数 / 个股，降低回撤；高波动适合短线波段。</p>
+<h2 id="五规模因子市值因子">五、规模因子（市值因子）</h2>
+<p>总市值、流通市值
+对数市值
+经典结论：中小盘长期存在超额收益（小盘因子）；牛市大盘占优，熊市小盘弹性大。
+中证 500、中证 1000、微盘指数本质就是规模因子策略。</p>
+<h2 id="六流动性因子交易容量避免无法买卖">六、流动性因子（交易容量，避免无法买卖）</h2>
+<p>衡量成交活跃度，实盘量化必加，防止滑点过大
+日均成交额
+换手率
+流通盘交易量
+买卖价差
+规则：剔除日均成交过低标的，大资金只选高流动性指数 / 个股。</p>
+<h2 id="七成长因子赛道成长行业专用">七、成长因子（赛道、成长行业专用）</h2>
+<p>看未来增长预期，半导体、科创、新能源等高成长赛道核心
+净利润同比增速
+营收增速
+扣非净利润增速
+PEG（市盈率相对盈利增长比率，平衡估值 + 成长）</p>
+<h2 id="八资金流因子短线资金行为">八、资金流因子（短线资金行为）</h2>
+<p>捕捉主力资金进出，适合短线择时
+北向资金净流入 / 持仓变化
+指数 ETF 资金净流入
+大单主动买入占比
+融资余额增减</p>
+<h2 id="九情绪-市场结构因子宏观择时">九、情绪 / 市场结构因子（宏观择时）</h2>
+<p>适合指数基金大仓位择时
+全市场估值分位
+涨跌家数比
+涨停跌停数量
+股权风险溢价（股债利差）
+市场整体换手率</p>
+<h2 id="十另类高阶因子机构高频-多因子模型">十、另类高阶因子（机构高频 / 多因子模型）</h2>
+<p>换手率因子、筹码集中度
+分析师一致预期上调（预期因子）
+季节性因子（日历效应，月度 / 季度行情）
+事件因子：财报披露、分红、解禁、政策催化
+套利因子：期现基差、分级基金折溢价 </p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-quant" target="_blank" rel="noopener noreferrer">stock-quant</a>，原始文件 <code>doc/SRS.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-quant/blob/main/doc/SRS.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-strategy-studio-rust-backtest/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">股票策略工坊 · Rust 回测加速</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-quant-architecture/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-quant · 架构与使用文档</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

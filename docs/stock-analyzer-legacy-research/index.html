@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-analyzer · 形态相似度算法研究（legacy） · 獨白文档终端</title>
+<meta name="description" content="核心思想：「历史形态相似度匹配 + 多维融合 + 多日预测」。把最近一段价格的走势形态，在历史上（自身 + 同行 + 同市值层）找到最相似的样本，统计其后续表现…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-analyzer-legacy-research/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-analyzer · 形态相似度算法研究（legacy）">
+<meta property="og:description" content="核心思想：「历史形态相似度匹配 + 多维融合 + 多日预测」。把最近一段价格的走势形态，在历史上（自身 + 同行 + 同市值层）找到最相似的样本，统计其后续表现…">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-analyzer-legacy-research/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SAN · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">18 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">17</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一算法总览" data-toc="一算法总览"><span class="toc-n mono">01</span><span class="toc-t">一、算法总览</span></a></li><li class="toc-l2"><a href="#二核心参数" data-toc="二核心参数"><span class="toc-n mono">02</span><span class="toc-t">二、核心参数</span></a></li><li class="toc-l2"><a href="#三算法模块详解" data-toc="三算法模块详解"><span class="toc-n mono">03</span><span class="toc-t">三、算法模块详解</span></a></li><li class="toc-l3"><a href="#31-形态匹配与三级样本池" data-toc="31-形态匹配与三级样本池"><span class="toc-n mono">·</span><span class="toc-t">3.1 形态匹配与三级样本池</span></a></li><li class="toc-l3"><a href="#32-量能状态与市场环境筛选" data-toc="32-量能状态与市场环境筛选"><span class="toc-n mono">·</span><span class="toc-t">3.2 量能状态与市场环境筛选</span></a></li><li class="toc-l3"><a href="#33-筹码分布volume-at-price-profile" data-toc="33-筹码分布volume-at-price-profile"><span class="toc-n mono">·</span><span class="toc-t">3.3 筹码分布（Volume-at-Price Profile）</span></a></li><li class="toc-l3"><a href="#34-多维综合评分买卖点核心" data-toc="34-多维综合评分买卖点核心"><span class="toc-n mono">·</span><span class="toc-t">3.4 多维综合评分（买卖点核心）</span></a></li><li class="toc-l3"><a href="#35-加权百分位预测区间" data-toc="35-加权百分位预测区间"><span class="toc-n mono">·</span><span class="toc-t">3.5 加权百分位预测区间</span></a></li><li class="toc-l3"><a href="#36-多日预测曲线t1-t10" data-toc="36-多日预测曲线t1-t10"><span class="toc-n mono">·</span><span class="toc-t">3.6 多日预测曲线（T+1 ~ T+10）</span></a></li><li class="toc-l3"><a href="#36-缓存与多源容灾v31-针对503限流增强" data-toc="36-缓存与多源容灾v31-针对503限流增强"><span class="toc-n mono">·</span><span class="toc-t">3.6 缓存与多源容灾（v3.1 针对503限流增强）</span></a></li><li class="toc-l3"><a href="#51-全样本回测总表按区间收益降序" data-toc="51-全样本回测总表按区间收益降序"><span class="toc-n mono">·</span><span class="toc-t">5.1 全样本回测总表（按区间收益降序）</span></a></li><li class="toc-l3"><a href="#52-适合波段-vs-不适合波段" data-toc="52-适合波段-vs-不适合波段"><span class="toc-n mono">·</span><span class="toc-t">5.2 适合波段 vs 不适合波段</span></a></li><li class="toc-l3"><a href="#53-结论与规律" data-toc="53-结论与规律"><span class="toc-n mono">·</span><span class="toc-t">5.3 结论与规律</span></a></li><li class="toc-l3"><a href="#54-etf-波段回测2026-08-2618-只" data-toc="54-etf-波段回测2026-08-2618-只"><span class="toc-n mono">·</span><span class="toc-t">5.4 ETF 波段回测（2026-08-26，18 只）</span></a></li><li class="toc-l3"><a href="#55-etf-适合波段-vs-不适合波段" data-toc="55-etf-适合波段-vs-不适合波段"><span class="toc-n mono">·</span><span class="toc-t">5.5 ETF 适合波段 vs 不适合波段</span></a></li><li class="toc-l2"><a href="#六已知边界与建议" data-toc="六已知边界与建议"><span class="toc-n mono">04</span><span class="toc-t">六、已知边界与建议</span></a></li><li class="toc-l3"><a href="#61-改进方向" data-toc="61-改进方向"><span class="toc-n mono">·</span><span class="toc-t">6.1 改进方向</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SAN</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">stock-analyzer · 形态相似度算法研究（legacy）</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-chart"></use></svg><span class="mono">SAN</span><span class="meta-zh">stock-analyzer</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">18</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">22.1</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">04</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">17</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一算法总览" data-toc="一算法总览"><span class="toc-n mono">01</span><span class="toc-t">一、算法总览</span></a></li><li class="toc-l2"><a href="#二核心参数" data-toc="二核心参数"><span class="toc-n mono">02</span><span class="toc-t">二、核心参数</span></a></li><li class="toc-l2"><a href="#三算法模块详解" data-toc="三算法模块详解"><span class="toc-n mono">03</span><span class="toc-t">三、算法模块详解</span></a></li><li class="toc-l3"><a href="#31-形态匹配与三级样本池" data-toc="31-形态匹配与三级样本池"><span class="toc-n mono">·</span><span class="toc-t">3.1 形态匹配与三级样本池</span></a></li><li class="toc-l3"><a href="#32-量能状态与市场环境筛选" data-toc="32-量能状态与市场环境筛选"><span class="toc-n mono">·</span><span class="toc-t">3.2 量能状态与市场环境筛选</span></a></li><li class="toc-l3"><a href="#33-筹码分布volume-at-price-profile" data-toc="33-筹码分布volume-at-price-profile"><span class="toc-n mono">·</span><span class="toc-t">3.3 筹码分布（Volume-at-Price Profile）</span></a></li><li class="toc-l3"><a href="#34-多维综合评分买卖点核心" data-toc="34-多维综合评分买卖点核心"><span class="toc-n mono">·</span><span class="toc-t">3.4 多维综合评分（买卖点核心）</span></a></li><li class="toc-l3"><a href="#35-加权百分位预测区间" data-toc="35-加权百分位预测区间"><span class="toc-n mono">·</span><span class="toc-t">3.5 加权百分位预测区间</span></a></li><li class="toc-l3"><a href="#36-多日预测曲线t1-t10" data-toc="36-多日预测曲线t1-t10"><span class="toc-n mono">·</span><span class="toc-t">3.6 多日预测曲线（T+1 ~ T+10）</span></a></li><li class="toc-l3"><a href="#36-缓存与多源容灾v31-针对503限流增强" data-toc="36-缓存与多源容灾v31-针对503限流增强"><span class="toc-n mono">·</span><span class="toc-t">3.6 缓存与多源容灾（v3.1 针对503限流增强）</span></a></li><li class="toc-l3"><a href="#51-全样本回测总表按区间收益降序" data-toc="51-全样本回测总表按区间收益降序"><span class="toc-n mono">·</span><span class="toc-t">5.1 全样本回测总表（按区间收益降序）</span></a></li><li class="toc-l3"><a href="#52-适合波段-vs-不适合波段" data-toc="52-适合波段-vs-不适合波段"><span class="toc-n mono">·</span><span class="toc-t">5.2 适合波段 vs 不适合波段</span></a></li><li class="toc-l3"><a href="#53-结论与规律" data-toc="53-结论与规律"><span class="toc-n mono">·</span><span class="toc-t">5.3 结论与规律</span></a></li><li class="toc-l3"><a href="#54-etf-波段回测2026-08-2618-只" data-toc="54-etf-波段回测2026-08-2618-只"><span class="toc-n mono">·</span><span class="toc-t">5.4 ETF 波段回测（2026-08-26，18 只）</span></a></li><li class="toc-l3"><a href="#55-etf-适合波段-vs-不适合波段" data-toc="55-etf-适合波段-vs-不适合波段"><span class="toc-n mono">·</span><span class="toc-t">5.5 ETF 适合波段 vs 不适合波段</span></a></li><li class="toc-l2"><a href="#六已知边界与建议" data-toc="六已知边界与建议"><span class="toc-n mono">04</span><span class="toc-t">六、已知边界与建议</span></a></li><li class="toc-l3"><a href="#61-改进方向" data-toc="61-改进方向"><span class="toc-n mono">·</span><span class="toc-t">6.1 改进方向</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>版本：v3.1（GUI / CLI 同源算法，<code>stock_gui.py</code> = 唯一算法源，<code>build_cli.py</code> 生成 CLI）
+日期：2026-08-27
+数据源：腾讯→东财→网易163→新浪（多源容灾 + <strong>503限流熔断</strong>）；板块/指数：东方财富；缓存 <code>stock_cache.db</code></p>
+</blockquote>
+<hr>
+<h2 id="一算法总览">一、算法总览</h2>
+<p>核心思想：<strong>「历史形态相似度匹配 + 多维融合 + 多日预测」</strong>。把最近一段价格的走势形态，在历史上（自身 + 同行 + 同市值层）找到最相似的样本，统计其后续表现，生成预测区间与买卖信号；再叠加技术指标/筹码/大盘板块环境做多维综合评分，并提供5-10日中期预测曲线。</p>
+<p>整体分为 7 大模块：</p>
+<div class="hl"><pre><span></span><code>① 形态匹配样本池 (L1/L2/L3 三级)
+② 量能状态 + 大盘/板块环境筛选
+③ 筹码分布 (Volume-at-Price)
+④ 多维综合评分 → 买卖信号 (B/S)
+⑤ 加权百分位预测区间 (P10~P90)
+⑥ 多日预测曲线 (T+1 ~ T+10)
+⑦ 缓存校验与多源容灾
+</code></pre></div>
+
+<hr>
+<h2 id="二核心参数">二、核心参数</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>形态窗口 <code>W_WINDOW</code></td>
+<td>10</td>
+<td>近 10 日归一化收益率序列作为"形态切片"</td>
+</tr>
+<tr>
+<td>Top 相似数 <code>TOPK</code></td>
+<td>10</td>
+<td>每级取最相似的 10 个样本</td>
+</tr>
+<tr>
+<td>L1 权重</td>
+<td>0.6</td>
+<td>自身历史</td>
+</tr>
+<tr>
+<td>L2 权重</td>
+<td>0.3</td>
+<td>同行业</td>
+</tr>
+<tr>
+<td>L3 权重</td>
+<td>0.1</td>
+<td>同市值层</td>
+</tr>
+<tr>
+<td>L2 池大小</td>
+<td>50</td>
+<td>同行业、市值最接近的 N 只</td>
+</tr>
+<tr>
+<td>L3 池大小</td>
+<td>100</td>
+<td>同市值层抽样（同日共享样本，避免重复拉取）</td>
+</tr>
+<tr>
+<td>MA 周期</td>
+<td>5/10/20/30/60</td>
+<td>均线（可勾选显示）</td>
+</tr>
+<tr>
+<td>预测分位</td>
+<td>P10/P25/P50/P75/P90</td>
+<td>加权百分位数</td>
+</tr>
+<tr>
+<td>多日预测天数</td>
+<td>10</td>
+<td>预测T+1到T+10的走势曲线</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="三算法模块详解">三、算法模块详解</h2>
+<h3 id="31-形态匹配与三级样本池">3.1 形态匹配与三级样本池</h3>
+<ol>
+<li><strong>形态切片</strong>：取最近 <code>W_WINDOW=10</code> 日的对数收益率并做 Z-score 归一化 <code>cur</code>。</li>
+<li><strong>L1 自身历史</strong>：在标的自身全部历史中，对每个历史窗口 <code>w</code>（也是 10 日归一化收益率），计算与 <code>cur</code> 的欧氏距离 <code>d_px</code>。</li>
+<li><strong>评分 = 形态距离 + 量能项 + 大盘项 + 板块项</strong>：
+   - 量能距离：<code>0.6 × min(|ln(vr_now/vr_i)|, 2.5)</code>
+   - 大盘距离：<code>min(1.5, 0.3 × |大盘当日 - 大盘历史|)</code>
+   - 板块距离：<code>min(1.2, 0.25 × |板块当日 - 板块历史|)</code></li>
+<li><strong>L2 同行业</strong>：同行业、市值最接近的 50 只股票的近期走势，作为辅助样本池。</li>
+<li><strong>L3 同市值层</strong>：相近市值的 100 只股票，捕捉大小盘轮动。（同日同层共享一份样本，避免重复拉取缓存膨胀）</li>
+<li>三级按 <strong>L1:0.6 / L2:0.3 / L3:0.1</strong> 加权融合。</li>
+</ol>
+<h3 id="32-量能状态与市场环境筛选">3.2 量能状态与市场环境筛选</h3>
+<ul>
+<li><strong>量能 regime</strong>：近 5 日均量 / 前 15 日均量 → <code>放量(&gt;1.2)</code> / <code>平量</code> / <code>缩量(&lt;0.8)</code>。</li>
+<li><strong>分层筛选</strong>：优先取「量能 regime 相同 + 大盘差 ≤0.8pp + 板块差 ≤1.2pp」的样本；不足则按「开盘缺口 ±1%」；再不足用全部样本。</li>
+</ul>
+<h3 id="33-筹码分布volume-at-price-profile">3.3 筹码分布（Volume-at-Price Profile）</h3>
+<ul>
+<li>每根 K 线成交量按 <code>[低,高]</code> 区间均匀摊分到 120 个价格格子。</li>
+<li>历史筹码按换手率衰减（<code>量/中位量 × 2%</code> 启发式）。</li>
+<li>输出：平均成本、获利盘比例、90% 筹码区间、<strong>支撑位/压力位</strong>（现价上下方最密集的筹码峰，用"局部极大值"找峰，抗噪声）。</li>
+</ul>
+<h3 id="34-多维综合评分买卖点核心">3.4 多维综合评分（买卖点核心）</h3>
+<p>每日对 8 个维度打分（<code>+1/0/-1</code>，特定条件 ±2）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>偏多</th>
+<th>偏空</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MACD</td>
+<td>DIF&gt;DEA(+1)，金叉(+2)</td>
+<td>DIF&lt;DEA(-1)，死叉(-2)</td>
+</tr>
+<tr>
+<td>KDJ</td>
+<td>K&gt;D(+1)，低位金叉(+2)</td>
+<td>K&lt;D(-1)，高位死叉(-2)</td>
+</tr>
+<tr>
+<td>RSI6</td>
+<td>&lt;30 超卖(+1)，超卖回升(+2)</td>
+<td>&gt;70 超买(-1)，超买回落(-2)</td>
+</tr>
+<tr>
+<td>量价</td>
+<td>放量上涨(+1)</td>
+<td>放量下跌(-1)</td>
+</tr>
+<tr>
+<td>MA20</td>
+<td>价&gt;MA20 且 MA20↑(+1)</td>
+<td>价&lt;MA20 且 MA20↓(-1)</td>
+</tr>
+<tr>
+<td>筹码</td>
+<td>贴近支撑(+1)</td>
+<td>贴近压力(-1)</td>
+</tr>
+<tr>
+<td>统计预测</td>
+<td>上行概率≥55%(+1)</td>
+<td>上行概率≤45%(-1)</td>
+</tr>
+<tr>
+<td>多日预测</td>
+<td>短期+中期看涨(+1)，短期偏多(+1)</td>
+<td>短期+中期看跌(-1)，短期偏空(-1)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>触发规则</strong>：得分≥2 且前一信号为空/无 → <strong>BUY</strong>；得分≤-2 且前为多/无 → <strong>SELL</strong>；两次信号间隔 ≥5 根 K 线；每日最多一个信号。</p>
+<h3 id="35-加权百分位预测区间">3.5 加权百分位预测区间</h3>
+<p>以今开（或昨收，盘前）为锚，把三级样本的次日 <code>收盘/今开</code> 涨跌幅加权后取分位数：
+<code>预测收盘 = 锚 × (1 + 加权P50)</code>，P10~P90 构成区间；上行概率 = 加权样本中次日上涨的比例。</p>
+<h3 id="36-多日预测曲线t1-t10">3.6 多日预测曲线（T+1 ~ T+10）</h3>
+<p>基于相同样本的统计分布，扩展预测周期至5-10天：</p>
+<ol>
+<li><strong>样本扩展</strong>：每个样本记录T+1到T+10日相对前日收盘的涨跌幅。</li>
+<li><strong>累计涨跌幅计算</strong>：每日预测基于前一日累计，形成连续预测曲线。</li>
+<li><strong>预测区间</strong>：
+   - 收盘预测：P50分位数（中位数）
+   - 最高预测：P75分位数（偏乐观）
+   - 最低预测：P25分位数（偏悲观）</li>
+<li><strong>上行概率</strong>：每日上涨样本占比。</li>
+</ol>
+<p><strong>多日预测融入买卖点评估</strong>：
+- 短期(3日)趋势 &gt; +2% 且 中期(5-10日) &gt; +3% → 看涨(+1)
+- 短期 &lt; -2% 且 中期 &lt; -3% → 看跌(-1)
+- 短期 &gt; +1% → 偏多(+1)
+- 短期 &lt; -1% → 偏空(-1)
+- 其他 → 震荡(0)</p>
+<h3 id="36-缓存与多源容灾v31-针对503限流增强">3.6 缓存与多源容灾（v3.1 针对503限流增强）</h3>
+<ul>
+<li>缓存 <code>stock_cache.db</code> 只增不自动清理（大缓存提升准头）；<strong>ETF 除权除息</strong>日跳变已放宽容差（识别 51/56/58、15/16/18 开头 ETF，+12pp），避免误判为数据异常。</li>
+</ul>
+<h4 id="361-问题503-限流风暴">3.6.1 问题：503 限流风暴</h4>
+<p>腾讯 <code>ifzq</code> 等免费K线接口在被限流时返回 <strong>HTTP 503 / 429</strong>（也伴生 502/504）。旧逻辑的缺陷：</p>
+<ol>
+<li><code>_http_get</code> 对同一 URL 做 0.5s 线性退避 × N 次重试——503 时反复撞同一个限流 IP，白白拖慢请求；</li>
+<li>多源切换没有记忆——下一个请求仍从被限流的腾讯开始，每次都浪费一次完整超时；</li>
+<li>无缓存代码走负缓存前，批量拉样本池时会产生大量串行失败，整体延迟爆炸。</li>
+</ol>
+<h4 id="362-新架构四层防御">3.6.2 新架构：四层防御</h4>
+<div class="hl"><pre><span></span><code>请求 → [L1 全局节流] → [L2 限流感知重试] → [L3 数据源熔断器] → [L4 多级缓存兜底]
+</code></pre></div>
+
+<p><strong>L1 · 全局节流（原有）</strong>
+所有 HTTP 共享一把锁，任意两次请求间隔 ≥ <code>_MIN_INTERVAL=0.16s</code>，降低被限流概率。</p>
+<p><strong>L2 · 限流感知指数退避（新增）</strong></p>
+<div class="hl"><pre><span></span><code>判定 _is_ratelimit_err(e)：
+    HTTPError.code ∈ {429, 502, 503, 504} → 是
+    否则看异常文本是否含 "503/502/504/429"
+
+退避延迟 backoff(a) = min(0.5 × 2^a, 6.0) × U(0.75, 1.25)   # 指数+±25%抖动防雪崩
+有效重试次数：
+    普通错误  → retries（默认3次）
+    限流错误  → min(retries, 2)   # 503只退避重试1次就抛出
+</code></pre></div>
+
+<p>运行逻辑：命中 503 时不再线性死磕，最多再试 1 次（给瞬时抖动一个机会），随即抛错让上层快速切源。抖动因子 <code>U(0.75,1.25)</code> 避免多线程同时重试形成同步脉冲。</p>
+<p><strong>L3 · 数据源熔断器（新增，核心）</strong></p>
+<p>每个数据源维护状态 <code>[连续失败数 fail_n, 熔断截止时间 open_until]</code>：</p>
+<div class="hl"><pre><span></span><code>成功上报 _cb_record(name, True)：
+    fail_n = 0; open_until = 0          # 半开探测成功立即复位
+
+失败上报 _cb_record(name, False, err)：
+    fail_n += 1
+    若 err 为限流类 且 fail_n ≥ 阈值(2)：
+        cooldown = min(60s × 2^(fail_n-2), 600s)   # 60→120→240→…≤600s 指数熔断
+        open_until = max(open_until, now + cooldown)
+</code></pre></div>
+
+<p>多源调度 <code>_fetch_remote_rows()</code>：</p>
+<div class="hl"><pre><span></span><code>① usable = 未处于熔断期的源（按 腾讯→东财→163→新浪 原始优先级遍历）
+② 若全部在冷却期（极端503风暴）→ 半开探测：选 open_until 最早到期的源强行试一次，
+   成功即整体复位，失败则报"所有数据源均失败"
+③ 单次调用内单源至多2次限流重试，失败立刻记熔断并切下一源
+④ 冷却期内该源被完全跳过 → 后续请求零开销直达健康源
+</code></pre></div>
+
+<p>指数熔断时间表：连续 2 次 503 → 冻结 60s；3 次 → 120s；4 次 → 240s；…上限 10 分钟。这样既保护了对方接口（持续打限流 IP 会加重封禁），又保证随时间自动恢复探测。GUI 与 Web 版（<code>stock_web.py::_kline_multi</code>）均内置同一套熔断器。</p>
+<p><strong>L4 · 多级缓存兜底（stale-while-revalidate，原有+强化说明）</strong></p>
+<p><code>get_daily(code)</code> 的读取决策树：</p>
+<div class="hl"><pre><span></span><code>查本地 daily_bars + 异常校验 _bars_anomalous()
+├─ 缓存够新（≥上一工作日）且无涨跌停异常   → 直接返回（0 网络）
+├─ 有缓存但过期/异常 → 尝试远端增量更新；
+│    网络全挂 → **静默降级用旧缓存**（永远有数据返回，不抛错）
+└─ 无任何缓存 → 查 failed 负缓存表（TTL 1h）
+     ├─ 命中负缓存 → 抛出带原因的错误（不重复打网络）
+     └─ 未命中    → 真正发起多源+熔断调度拉取，入库后返回
+</code></pre></div>
+
+<p>关键点：<strong>有缓存的股票在任何网络故障下都能返回结果</strong>，最坏只损失新鲜度；配合 L3 熔断，失效源的等待成本也被消除。负缓存 <code>failed(code, ts, reason)</code> 让从未成功过的垃圾代码 1 小时内不再消耗网络预算。</p>
+<h4 id="363-时序示例503-风暴下的行为对比">3.6.3 时序示例：503 风暴下的行为对比</h4>
+<div class="hl"><pre><span></span><code>旧逻辑（拉10只股票，腾讯被限流）:
+  每只: 腾讯重试3×(~1.5s) → 东财 …        总耗时 ≈ 40~60s，全程带痛
+
+新逻辑:
+  第1只: 腾讯重试1次失败(计fail=1) → 东财成功 [OK]
+  第2只: 腾讯再败(fail=2 → 冻结60s) → 东财成功 [OK]
+  第3~N只: 直接跳过腾讯，秒进东财             总耗时 ≈ 5~10s
+  一分钟后: 半开探测自动试腾讯，恢复则复位
+
+---
+
+## 四、回测方法
+
+回测工具：GUI「工具 → 信号胜率」，底层 `backtest_signals()`。
+
+规则：
+- 按买卖信号模拟交易，**信号日收盘价成交，无手续费、无滑点**。
+- BUY 开仓，SELL 平仓；最后若仍持仓计为「未平仓浮盈」。
+- 指标：交易次数、胜率、区间收益、**年化收益**、**最大回撤**、未平仓浮盈。
+
+&gt; 注：以下数据为**近 120 日信号回测**（`backtest_signals` 基于全部历史信号但展示近端），仅供参考，不构成投资建议。
+
+---
+
+## 五、真实回测数据（2026-08-26，35 只，走缓存快速分析）
+
+### 5.0 回测统计输出说明
+
+CLI/GUI现在会自动显示**样本内全部信号的回测统计**：
+</code></pre></div>
+
+<p>回测统计（样本内全部信号）
+  总交易 6 笔 | 已平仓 5 笔 | 盈利 2 笔
+  胜率 40.0% | 区间收益 +10.1% | 年化收益 +15.7% | 最大回撤 -13.1%
+  未平仓浮盈 +2.7%
+```</p>
+<p><strong>指标说明</strong>：
+| 指标 | 说明 |
+|---|---|
+| 总交易 | BUY+SELL配对次数（含未平仓） |
+| 已平仓 | 已完成SELL的交易数 |
+| 盈利 | 盈利交易数 |
+| 胜率 | 盈利笔数/已平仓笔数 |
+| 区间收益 | 从首个信号到最后一天的累计收益 |
+| 年化收益 | 区间收益换算成年化 |
+| 最大回撤 | 资金曲线最大回撤幅度 |
+| 未平仓浮盈 | 最后一次BUY至今的浮盈 |</p>
+<h3 id="51-全样本回测总表按区间收益降序">5.1 全样本回测总表（按区间收益降序）</h3>
+<p>回测规则同上一节：信号日收盘价成交、无手续费、BUY 开仓 SELL 平仓。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>股票</th>
+<th>交易</th>
+<th>胜率</th>
+<th>区间收益</th>
+<th>年化收益</th>
+<th>最大回撤</th>
+<th>上行概率</th>
+<th>量能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sz002371</td>
+<td>北方华创</td>
+<td>6</td>
+<td>60.0%</td>
+<td>+51.4%</td>
+<td>+75.9%</td>
+<td>-26.0%</td>
+<td>33%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sz300782</td>
+<td>卓胜微</td>
+<td>4</td>
+<td>66.7%</td>
+<td>+28.3%</td>
+<td>+38.6%</td>
+<td>-26.7%</td>
+<td>100%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh603259</td>
+<td>药明康德</td>
+<td>4</td>
+<td>33.3%</td>
+<td>+26.1%</td>
+<td>+33.2%</td>
+<td>-22.6%</td>
+<td>63%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sz000333</td>
+<td>美的集团</td>
+<td>5</td>
+<td>75.0%</td>
+<td>+14.4%</td>
+<td>+17.8%</td>
+<td>-4.4%</td>
+<td>57%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh601088</td>
+<td>中国神华</td>
+<td>5</td>
+<td>50.0%</td>
+<td>+9.8%</td>
+<td>+13.3%</td>
+<td>-14.8%</td>
+<td>100%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh601166</td>
+<td>兴业银行</td>
+<td>6</td>
+<td>60.0%</td>
+<td>+9.5%</td>
+<td>+14.4%</td>
+<td>-6.9%</td>
+<td>67%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh688981</td>
+<td>中芯国际</td>
+<td>4</td>
+<td>75.0%</td>
+<td>+8.9%</td>
+<td>+11.8%</td>
+<td>-18.6%</td>
+<td>40%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh600030</td>
+<td>中信证券</td>
+<td>5</td>
+<td>60.0%</td>
+<td>+6.5%</td>
+<td>+8.4%</td>
+<td>-8.1%</td>
+<td>22%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh600036</td>
+<td>招商银行</td>
+<td>6</td>
+<td>40.0%</td>
+<td>+5.0%</td>
+<td>+7.1%</td>
+<td>-6.3%</td>
+<td>0%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sz000001</td>
+<td>平安银行</td>
+<td>7</td>
+<td>33.3%</td>
+<td>+3.9%</td>
+<td>+5.7%</td>
+<td>-10.6%</td>
+<td>67%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sz002230</td>
+<td>科大讯飞</td>
+<td>3</td>
+<td>66.7%</td>
+<td>+3.8%</td>
+<td>+5.1%</td>
+<td>-18.3%</td>
+<td>25%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sz002594</td>
+<td>比亚迪</td>
+<td>5</td>
+<td>50.0%</td>
+<td>+3.4%</td>
+<td>+5.2%</td>
+<td>-18.4%</td>
+<td>75%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh601899</td>
+<td>紫金矿业</td>
+<td>5</td>
+<td>25.0%</td>
+<td>+2.1%</td>
+<td>+2.6%</td>
+<td>-29.8%</td>
+<td>60%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh600690</td>
+<td>海尔智家</td>
+<td>4</td>
+<td>33.3%</td>
+<td>-0.7%</td>
+<td>-1.0%</td>
+<td>-13.7%</td>
+<td>67%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh600519</td>
+<td>贵州茅台</td>
+<td>6</td>
+<td>33.3%</td>
+<td>-1.0%</td>
+<td>-1.5%</td>
+<td>-16.6%</td>
+<td>30%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh600276</td>
+<td>恒瑞医药</td>
+<td>4</td>
+<td>25.0%</td>
+<td>-1.7%</td>
+<td>-2.2%</td>
+<td>-12.9%</td>
+<td>0%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh600019</td>
+<td>宝钢股份</td>
+<td>5</td>
+<td>20.0%</td>
+<td>-4.5%</td>
+<td>-6.7%</td>
+<td>-15.8%</td>
+<td>33%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sz300760</td>
+<td>迈瑞医疗</td>
+<td>5</td>
+<td>0.0%</td>
+<td>-4.6%</td>
+<td>-6.4%</td>
+<td>-23.0%</td>
+<td>0%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh601318</td>
+<td>中国平安</td>
+<td>6</td>
+<td>40.0%</td>
+<td>-7.4%</td>
+<td>-9.7%</td>
+<td>-21.4%</td>
+<td>30%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh688111</td>
+<td>金山办公</td>
+<td>5</td>
+<td>80.0%</td>
+<td>-7.8%</td>
+<td>-10.5%</td>
+<td>-28.9%</td>
+<td>25%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh600887</td>
+<td>伊利股份</td>
+<td>5</td>
+<td>20.0%</td>
+<td>-8.1%</td>
+<td>-9.7%</td>
+<td>-14.0%</td>
+<td>25%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sz000538</td>
+<td>云南白药</td>
+<td>5</td>
+<td>20.0%</td>
+<td>-8.1%</td>
+<td>-9.9%</td>
+<td>-10.4%</td>
+<td>67%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh600570</td>
+<td>恒生电子</td>
+<td>6</td>
+<td>50.0%</td>
+<td>-8.3%</td>
+<td>-11.6%</td>
+<td>-23.5%</td>
+<td>33%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sz300059</td>
+<td>东方财富</td>
+<td>4</td>
+<td>25.0%</td>
+<td>-11.5%</td>
+<td>-14.5%</td>
+<td>-22.9%</td>
+<td>33%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh688036</td>
+<td>传音控股</td>
+<td>5</td>
+<td>25.0%</td>
+<td>-13.1%</td>
+<td>-18.5%</td>
+<td>-20.8%</td>
+<td>50%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh600111</td>
+<td>北方稀土</td>
+<td>6</td>
+<td>40.0%</td>
+<td>-15.8%</td>
+<td>-21.0%</td>
+<td>-32.8%</td>
+<td>25%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh601633</td>
+<td>长城汽车</td>
+<td>6</td>
+<td>0.0%</td>
+<td>-17.8%</td>
+<td>-25.5%</td>
+<td>-20.2%</td>
+<td>50%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sz300750</td>
+<td>宁德时代</td>
+<td>5</td>
+<td>20.0%</td>
+<td>-19.1%</td>
+<td>-25.3%</td>
+<td>-20.1%</td>
+<td>0%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sz000568</td>
+<td>泸州老窖</td>
+<td>5</td>
+<td>20.0%</td>
+<td>-19.3%</td>
+<td>-25.7%</td>
+<td>-29.3%</td>
+<td>33%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh600809</td>
+<td>山西汾酒</td>
+<td>5</td>
+<td>20.0%</td>
+<td>-23.4%</td>
+<td>-31.8%</td>
+<td>-32.6%</td>
+<td>25%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sz000858</td>
+<td>五粮液</td>
+<td>4</td>
+<td>0.0%</td>
+<td>-23.6%</td>
+<td>-28.6%</td>
+<td>-26.0%</td>
+<td>0%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh600196</td>
+<td>复星医药</td>
+<td>5</td>
+<td>0.0%</td>
+<td>-26.0%</td>
+<td>-30.6%</td>
+<td>-26.4%</td>
+<td>29%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh601012</td>
+<td>隆基绿能</td>
+<td>6</td>
+<td>20.0%</td>
+<td>-26.5%</td>
+<td>-35.8%</td>
+<td>-31.9%</td>
+<td>60%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh600438</td>
+<td>通威股份</td>
+<td>5</td>
+<td>0.0%</td>
+<td>-26.8%</td>
+<td>-33.7%</td>
+<td>-35.4%</td>
+<td>100%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh603501</td>
+<td>韦尔股份</td>
+<td>6</td>
+<td>0.0%</td>
+<td>-31.3%</td>
+<td>-41.8%</td>
+<td>-35.8%</td>
+<td>33%</td>
+<td>平量</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>35 只合计：181 笔交易，平均胜率 ~33.9%，区间收益均值 ~-3.8%</strong>。</p>
+<h3 id="52-适合波段-vs-不适合波段">5.2 适合波段 vs 不适合波段</h3>
+<blockquote>
+<p>判定标准：区间收益 ≥ +5% 且 胜率 ≥ 40% 归为「适合波段」；区间收益 &lt; 0 归为「不适合波段」。</p>
+</blockquote>
+<h4 id="ok-适合波段趋势明确量能配合盈亏比好">[OK] 适合波段（趋势明确、量能配合、盈亏比好）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>股票</th>
+<th>胜率</th>
+<th>区间收益</th>
+<th>年化</th>
+<th>回撤</th>
+<th>特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sz002371</td>
+<td>北方华创</td>
+<td>60%</td>
+<td>+51.4%</td>
+<td>+75.9%</td>
+<td>-26.0%</td>
+<td>半导体龙头、量价齐升</td>
+</tr>
+<tr>
+<td>sz300782</td>
+<td>卓胜微</td>
+<td>67%</td>
+<td>+28.3%</td>
+<td>+38.6%</td>
+<td>-26.7%</td>
+<td>高弹性、强趋势</td>
+</tr>
+<tr>
+<td>sh603259</td>
+<td>药明康德</td>
+<td>33%</td>
+<td>+26.1%</td>
+<td>+33.2%</td>
+<td>-22.6%</td>
+<td>大赢单覆盖小亏</td>
+</tr>
+<tr>
+<td>sz000333</td>
+<td>美的集团</td>
+<td>75%</td>
+<td>+14.4%</td>
+<td>+17.8%</td>
+<td>-4.4%</td>
+<td>低回撤、胜率高</td>
+</tr>
+<tr>
+<td>sh601088</td>
+<td>中国神华</td>
+<td>50%</td>
+<td>+9.8%</td>
+<td>+13.3%</td>
+<td>-14.8%</td>
+<td>红利高股息</td>
+</tr>
+<tr>
+<td>sh601166</td>
+<td>兴业银行</td>
+<td>60%</td>
+<td>+9.5%</td>
+<td>+14.4%</td>
+<td>-6.9%</td>
+<td>稳健、回撤小</td>
+</tr>
+<tr>
+<td>sh688981</td>
+<td>中芯国际</td>
+<td>75%</td>
+<td>+8.9%</td>
+<td>+11.8%</td>
+<td>-18.6%</td>
+<td>半导体</td>
+</tr>
+<tr>
+<td>sh600030</td>
+<td>中信证券</td>
+<td>60%</td>
+<td>+6.5%</td>
+<td>+8.4%</td>
+<td>-8.1%</td>
+<td>券商</td>
+</tr>
+<tr>
+<td>sh600036</td>
+<td>招商银行</td>
+<td>40%</td>
+<td>+5.0%</td>
+<td>+7.1%</td>
+<td>-6.3%</td>
+<td>低回撤</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="warn-不适合波段趋势弱单边下跌回撤大">[WARN] 不适合波段（趋势弱/单边下跌/回撤大）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>股票</th>
+<th>胜率</th>
+<th>区间收益</th>
+<th>年化</th>
+<th>回撤</th>
+<th>特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sz300750</td>
+<td>宁德时代</td>
+<td>20%</td>
+<td>-19.1%</td>
+<td>-25.3%</td>
+<td>-20.1%</td>
+<td>高位杀估值</td>
+</tr>
+<tr>
+<td>sz000858</td>
+<td>五粮液</td>
+<td>0%</td>
+<td>-23.6%</td>
+<td>-28.6%</td>
+<td>-26.0%</td>
+<td>白酒趋势转弱</td>
+</tr>
+<tr>
+<td>sh600809</td>
+<td>山西汾酒</td>
+<td>20%</td>
+<td>-23.4%</td>
+<td>-31.8%</td>
+<td>-32.6%</td>
+<td>白酒</td>
+</tr>
+<tr>
+<td>sh601012</td>
+<td>隆基绿能</td>
+<td>20%</td>
+<td>-26.5%</td>
+<td>-35.8%</td>
+<td>-31.9%</td>
+<td>光伏产能过剩</td>
+</tr>
+<tr>
+<td>sh600438</td>
+<td>通威股份</td>
+<td>0%</td>
+<td>-26.8%</td>
+<td>-33.7%</td>
+<td>-35.4%</td>
+<td>光伏</td>
+</tr>
+<tr>
+<td>sh603501</td>
+<td>韦尔股份</td>
+<td>0%</td>
+<td>-31.3%</td>
+<td>-41.8%</td>
+<td>-35.8%</td>
+<td>半导体景气下行</td>
+</tr>
+<tr>
+<td>sh600196</td>
+<td>复星医药</td>
+<td>0%</td>
+<td>-26.0%</td>
+<td>-30.6%</td>
+<td>-26.4%</td>
+<td>医药</td>
+</tr>
+<tr>
+<td>sh601633</td>
+<td>长城汽车</td>
+<td>0%</td>
+<td>-17.8%</td>
+<td>-25.5%</td>
+<td>-20.2%</td>
+<td>汽车</td>
+</tr>
+<tr>
+<td>sh600111</td>
+<td>北方稀土</td>
+<td>40%</td>
+<td>-15.8%</td>
+<td>-21.0%</td>
+<td>-32.8%</td>
+<td>周期回落</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="53-结论与规律">5.3 结论与规律</h3>
+<ol>
+<li><strong>胜率不高（均值 ~34%）是趋势系统的典型特征</strong>，靠盈亏比取胜：北方华创 +51%、卓胜微 +28% 这类大赢单覆盖多次小亏。</li>
+<li><strong>适合波段的共性</strong>：① 量能配合（放量/平量强趋势）；② 板块景气（半导体设备、高股息银行/红利、券商）；③ 胜率虽不一定极高但<strong>区间收益/年化为正、回撤可控</strong>。</li>
+<li><strong>不适合波段的共性</strong>：① 单边下行/高位杀估值（宁德、白酒、光伏、部分半导体）；② 缩量阴跌；③ 回撤普遍 &gt;25% 甚至 &gt;35%。</li>
+<li><strong>回撤是最大风险</strong>：金山办公胜率 80% 但区间仍 -7.8%（单笔大亏），说明要同时看胜率与盈亏比，别只看胜率。</li>
+<li>大盘环境/板块景气对波段成功率影响显著，建议结合 <code>cur_regime</code>（量能）与行业趋势筛选标的。</li>
+</ol>
+<blockquote>
+<p>[WARN] 以上为近 120 日小样本回测（每只 3~7 笔交易），仅作算法研究演示，<strong>不构成投资建议</strong>。</p>
+</blockquote>
+<h3 id="54-etf-波段回测2026-08-2618-只">5.4 ETF 波段回测（2026-08-26，18 只）</h3>
+<p>ETF 无个股基本面风险、无涨跌停大跳变，是波段交易的重要工具。以下为 18 只宽基/行业 ETF 的实测回测：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>ETF</th>
+<th>交易</th>
+<th>胜率</th>
+<th>区间收益</th>
+<th>年化收益</th>
+<th>最大回撤</th>
+<th>上行概率</th>
+<th>量能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sh588000</td>
+<td>科创50ETF</td>
+<td>4</td>
+<td>75.0%</td>
+<td>+48.6%</td>
+<td>+76.4%</td>
+<td>-10.4%</td>
+<td>71%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh512480</td>
+<td>半导体ETF</td>
+<td>4</td>
+<td>50.0%</td>
+<td>+31.2%</td>
+<td>+47.9%</td>
+<td>-27.0%</td>
+<td>75%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh515880</td>
+<td>通信ETF</td>
+<td>5</td>
+<td>75.0%</td>
+<td>+25.7%</td>
+<td>+38.7%</td>
+<td>-10.6%</td>
+<td>50%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh512660</td>
+<td>军工ETF</td>
+<td>4</td>
+<td>50.0%</td>
+<td>+24.2%</td>
+<td>+37.0%</td>
+<td>-8.8%</td>
+<td>40%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh510500</td>
+<td>中证500ETF</td>
+<td>4</td>
+<td>100.0%</td>
+<td>+14.7%</td>
+<td>+24.4%</td>
+<td>-9.4%</td>
+<td>50%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh516160</td>
+<td>新能源ETF</td>
+<td>4</td>
+<td>66.7%</td>
+<td>+9.2%</td>
+<td>+12.9%</td>
+<td>-11.4%</td>
+<td>44%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sz159941</td>
+<td>纳指ETF</td>
+<td>5</td>
+<td>40.0%</td>
+<td>+8.1%</td>
+<td>+13.1%</td>
+<td>-12.7%</td>
+<td>33%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sz159732</td>
+<td>消费电子ETF</td>
+<td>5</td>
+<td>50.0%</td>
+<td>+7.8%</td>
+<td>+12.9%</td>
+<td>-18.5%</td>
+<td>67%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sz159915</td>
+<td>创业板ETF</td>
+<td>5</td>
+<td>50.0%</td>
+<td>+5.3%</td>
+<td>+7.7%</td>
+<td>-12.6%</td>
+<td>67%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh510300</td>
+<td>沪深300ETF</td>
+<td>5</td>
+<td>40.0%</td>
+<td>+3.6%</td>
+<td>+5.0%</td>
+<td>-5.1%</td>
+<td>71%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sz159819</td>
+<td>人工智能ETF</td>
+<td>4</td>
+<td>50.0%</td>
+<td>+3.1%</td>
+<td>+4.7%</td>
+<td>-19.5%</td>
+<td>50%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh510880</td>
+<td>红利ETF</td>
+<td>5</td>
+<td>25.0%</td>
+<td>+1.6%</td>
+<td>+2.2%</td>
+<td>-15.8%</td>
+<td>50%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh513100</td>
+<td>纳指ETF</td>
+<td>6</td>
+<td>16.7%</td>
+<td>+1.4%</td>
+<td>+2.1%</td>
+<td>-7.9%</td>
+<td>67%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh510050</td>
+<td>上证50ETF</td>
+<td>6</td>
+<td>33.3%</td>
+<td>+0.4%</td>
+<td>+0.5%</td>
+<td>-7.4%</td>
+<td>80%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh512800</td>
+<td>银行ETF</td>
+<td>6</td>
+<td>40.0%</td>
+<td>-1.6%</td>
+<td>-2.6%</td>
+<td>-6.2%</td>
+<td>75%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh512880</td>
+<td>证券ETF</td>
+<td>4</td>
+<td>50.0%</td>
+<td>-4.6%</td>
+<td>-6.5%</td>
+<td>-14.7%</td>
+<td>0%</td>
+<td>平量</td>
+</tr>
+<tr>
+<td>sh512010</td>
+<td>医药ETF</td>
+<td>5</td>
+<td>20.0%</td>
+<td>-6.0%</td>
+<td>-8.4%</td>
+<td>-22.3%</td>
+<td>50%</td>
+<td>缩量</td>
+</tr>
+<tr>
+<td>sh512690</td>
+<td>酒ETF</td>
+<td>5</td>
+<td>20.0%</td>
+<td>-13.6%</td>
+<td>-20.5%</td>
+<td>-24.6%</td>
+<td>0%</td>
+<td>缩量</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>18 只 ETF 合计：87 笔交易，平均胜率 ~46%，区间收益均值 ~+9.0%</strong>。</p>
+<h3 id="55-etf-适合波段-vs-不适合波段">5.5 ETF 适合波段 vs 不适合波段</h3>
+<blockquote>
+<p>判定标准与个股一致：区间收益 ≥ +5% 且 胜率 ≥ 40% = 适合波段；区间收益 &lt; 0 = 不适合波段。</p>
+</blockquote>
+<h4 id="ok-适合波段的-etf弹性大趋势强">[OK] 适合波段的 ETF（弹性大、趋势强）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>ETF</th>
+<th>胜率</th>
+<th>区间收益</th>
+<th>年化</th>
+<th>回撤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sh588000</td>
+<td>科创50ETF</td>
+<td>75%</td>
+<td>+48.6%</td>
+<td>+76.4%</td>
+<td>-10.4%</td>
+</tr>
+<tr>
+<td>sh512480</td>
+<td>半导体ETF</td>
+<td>50%</td>
+<td>+31.2%</td>
+<td>+47.9%</td>
+<td>-27.0%</td>
+</tr>
+<tr>
+<td>sh515880</td>
+<td>通信ETF</td>
+<td>75%</td>
+<td>+25.7%</td>
+<td>+38.7%</td>
+<td>-10.6%</td>
+</tr>
+<tr>
+<td>sh512660</td>
+<td>军工ETF</td>
+<td>50%</td>
+<td>+24.2%</td>
+<td>+37.0%</td>
+<td>-8.8%</td>
+</tr>
+<tr>
+<td>sh510500</td>
+<td>中证500ETF</td>
+<td>100%</td>
+<td>+14.7%</td>
+<td>+24.4%</td>
+<td>-9.4%</td>
+</tr>
+<tr>
+<td>sh516160</td>
+<td>新能源ETF</td>
+<td>67%</td>
+<td>+9.2%</td>
+<td>+12.9%</td>
+<td>-11.4%</td>
+</tr>
+<tr>
+<td>sz159941</td>
+<td>纳指ETF</td>
+<td>40%</td>
+<td>+8.1%</td>
+<td>+13.1%</td>
+<td>-12.7%</td>
+</tr>
+<tr>
+<td>sz159732</td>
+<td>消费电子ETF</td>
+<td>50%</td>
+<td>+7.8%</td>
+<td>+12.9%</td>
+<td>-18.5%</td>
+</tr>
+<tr>
+<td>sz159915</td>
+<td>创业板ETF</td>
+<td>50%</td>
+<td>+5.3%</td>
+<td>+7.7%</td>
+<td>-12.6%</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="warn-不适合波段的-etf震荡阴跌回撤大">[WARN] 不适合波段的 ETF（震荡/阴跌/回撤大）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>ETF</th>
+<th>胜率</th>
+<th>区间收益</th>
+<th>年化</th>
+<th>回撤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sh512690</td>
+<td>酒ETF</td>
+<td>20%</td>
+<td>-13.6%</td>
+<td>-20.5%</td>
+<td>-24.6%</td>
+</tr>
+<tr>
+<td>sh512010</td>
+<td>医药ETF</td>
+<td>20%</td>
+<td>-6.0%</td>
+<td>-8.4%</td>
+<td>-22.3%</td>
+</tr>
+<tr>
+<td>sh512880</td>
+<td>证券ETF</td>
+<td>50%</td>
+<td>-4.6%</td>
+<td>-6.5%</td>
+<td>-14.7%</td>
+</tr>
+<tr>
+<td>sh512800</td>
+<td>银行ETF</td>
+<td>40%</td>
+<td>-1.6%</td>
+<td>-2.6%</td>
+<td>-6.2%</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="etf-波段要点">ETF 波段要点</h4>
+<ul>
+<li><strong>宽基里成长型（科创50/创业板/中证500）波段弹性好</strong>；价值型（上证50/银行/红利）波动小、波段利润薄。</li>
+<li><strong>行业 ETF 里科技成长（半导体/通信/军工）波段收益显著</strong>；消费医药（酒/医药）当前处于下行/震荡，波段易被套。</li>
+<li>ETF 平均胜率（~46%）高于个股（~34%），且无个股黑天鹅/退市风险，<strong>更适合作波段标的</strong>；但需注意行业 ETF 的板块 beta，回撤可能同样大（半导体 -27%）。</li>
+</ul>
+<hr>
+<h2 id="六已知边界与建议">六、已知边界与建议</h2>
+<ol>
+<li><strong>回测样本偏小</strong>（个股 35 只/181 笔、ETF 18 只/87 笔），单笔大盈亏影响明显，需更长历史/更多标的验证。</li>
+<li><strong>胜率不高</strong>（~34%）是趋势系统的典型特征，应重点看<strong>盈亏比/年化/回撤</strong>而非单纯胜率。</li>
+<li><strong>ETF 除权</strong>已放宽容差，但极端跳变（&gt;25%）仍会触发异常重新下载；已实现MAD平滑处理。</li>
+<li>预测为<strong>统计推断</strong>，非收益保证；信号每日最多 1 个，买卖自然配对。</li>
+<li><strong>适合波段标的</strong>往往需结合行业景气与量能 regime 动态筛选，单一静态池会随行情切换而变化。</li>
+<li><strong>多日预测局限</strong>：基于历史样本统计分布，未考虑突发事件/政策变化，中长期预测（T+5以上）误差累积较大，建议仅作为趋势参考而非精确点位。</li>
+</ol>
+<h3 id="61-改进方向">6.1 改进方向</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>方向</th>
+<th>当前状态</th>
+<th>改进思路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>样本池扩展</td>
+<td>L1/L2/L3三级</td>
+<td>引入板块轮动、市场情绪因子</td>
+</tr>
+<tr>
+<td>预测模型</td>
+<td>统计分位数</td>
+<td>尝试LSTM/Transformer时序预测</td>
+</tr>
+<tr>
+<td>买卖信号</td>
+<td>多维打分</td>
+<td>引入强化学习动态调仓</td>
+</tr>
+<tr>
+<td>风险控制</td>
+<td><strong>已实现ATR止损+移动止盈</strong></td>
+<td>自适应ATR倍数、分批止盈</td>
+</tr>
+<tr>
+<td>多日预测</td>
+<td><strong>已实现均值回归修正</strong></td>
+<td>多时间框架共振过滤</td>
+</tr>
+<tr>
+<td>回测框架</td>
+<td>简单模拟</td>
+<td>添加手续费/滑点/资金管理</td>
+</tr>
+<tr>
+<td>弱势过滤</td>
+<td><strong>已实现大盘/板块弱势过滤</strong></td>
+<td>细分震荡/下跌/趋势弱</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<p><em>作者：獨白 · &lt;邮箱&gt; · QQ 2180287399</em>
+<em>免责声明：本文档及程序输出仅为历史数据的技术统计与个人研究用途，不构成任何投资建议或收益承诺。股市有风险，据此操作盈亏自负。</em></p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-analyzer" target="_blank" rel="noopener noreferrer">stock-analyzer</a>，原始文件 <code>research/legacy/RESEARCH.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-analyzer/blob/main/research/legacy/RESEARCH.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-analyzer-baseline/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-analyzer · Baseline 基线</span></a>
+        <a class="pn-link pn-next" href="/docs/market-sniper/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">market-sniper · 超短线研究与实时交易</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

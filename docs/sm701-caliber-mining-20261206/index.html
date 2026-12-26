@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm701 · 口径挖掘报告（2026-12-06） · 獨白文档终端</title>
+<meta name="description" content="IC 升级与收益复测之后，对评估/执行口径本身做挖掘与修复。 脚本：eval_hold_micro.py（重叠持仓+成本敏感性）、eval_bear_micro.py（熊市窗口）、 e…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm701-caliber-mining-20261206/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm701 · 口径挖掘报告（2026-12-06）">
+<meta property="og:description" content="IC 升级与收益复测之后，对评估/执行口径本身做挖掘与修复。 脚本：eval_hold_micro.py（重叠持仓+成本敏感性）、eval_bear_micro.py（熊市窗口）、 e…">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm701-caliber-mining-20261206/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM701 · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">15 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">17</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-重叠持仓-vs-日换仓近似" data-toc="1-重叠持仓-vs-日换仓近似"><span class="toc-n mono">01</span><span class="toc-t">1. 重叠持仓 vs 日换仓近似</span></a></li><li class="toc-l2"><a href="#2-期货成本口径掩盖信号重要" data-toc="2-期货成本口径掩盖信号重要"><span class="toc-n mono">02</span><span class="toc-t">2. 期货成本口径掩盖信号（重要）</span></a></li><li class="toc-l2"><a href="#3-熊市窗口样本外训练2021-早停-2022h1-测试-2022h2" data-toc="3-熊市窗口样本外训练2021-早停-2022h1-测试-2022h2"><span class="toc-n mono">03</span><span class="toc-t">3. 熊市窗口样本外（训练≤2021 / 早停 2022H1 / 测试 2022H2）</span></a></li><li class="toc-l2"><a href="#4-api-口径缺陷与修复已上线验证" data-toc="4-api-口径缺陷与修复已上线验证"><span class="toc-n mono">04</span><span class="toc-t">4. API 口径缺陷与修复（已上线验证）</span></a></li><li class="toc-l2"><a href="#5-a-股熊市-walk-forward训练2021-验证-2022-holdout-2024" data-toc="5-a-股熊市-walk-forward训练2021-验证-2022-holdout-2024"><span class="toc-n mono">05</span><span class="toc-t">5. A 股熊市 walk-forward（训练≤2021 / 验证 2022 / holdout 2024+）</span></a></li><li class="toc-l2"><a href="#5b-预测池口径对齐2026-12-06-追加" data-toc="5b-预测池口径对齐2026-12-06-追加"><span class="toc-n mono">06</span><span class="toc-t">5b. 预测池口径对齐（2026-12-06 追加）</span></a></li><li class="toc-l2"><a href="#6-数据新鲜度口径差已部分修复" data-toc="6-数据新鲜度口径差已部分修复"><span class="toc-n mono">07</span><span class="toc-t">6. 数据新鲜度口径差（已部分修复）</span></a></li><li class="toc-l2"><a href="#7-结论" data-toc="7-结论"><span class="toc-n mono">08</span><span class="toc-t">7. 结论</span></a></li><li class="toc-l2"><a href="#8-观潮-quant-站回测上新2026-12-06" data-toc="8-观潮-quant-站回测上新2026-12-06"><span class="toc-n mono">09</span><span class="toc-t">8. 观潮 /quant 站回测上新（2026-12-06）</span></a></li><li class="toc-l2"><a href="#9-版本号规范化-官方回测单一展示2026-12-06" data-toc="9-版本号规范化-官方回测单一展示2026-12-06"><span class="toc-n mono">10</span><span class="toc-t">9. 版本号规范化 + 官方回测单一展示（2026-12-06）</span></a></li><li class="toc-l2"><a href="#10-服务口径统一到-v12052026-12-06-收尾" data-toc="10-服务口径统一到-v12052026-12-06-收尾"><span class="toc-n mono">11</span><span class="toc-t">10. 服务口径统一到 v1205（2026-12-06 收尾）</span></a></li><li class="toc-l2"><a href="#11-港股太强审计2026-12-06与修复" data-toc="11-港股太强审计2026-12-06与修复"><span class="toc-n mono">12</span><span class="toc-t">11. 港股&quot;太强&quot;审计（2026-12-06）与修复</span></a></li><li class="toc-l2"><a href="#12-ic-正确性复核2026-12-06" data-toc="12-ic-正确性复核2026-12-06"><span class="toc-n mono">13</span><span class="toc-t">12. IC 正确性复核（2026-12-06）</span></a></li><li class="toc-l2"><a href="#13-融资自动杠杆-生产就绪2026-12-06" data-toc="13-融资自动杠杆-生产就绪2026-12-06"><span class="toc-n mono">14</span><span class="toc-t">13. 融资自动杠杆 + 生产就绪（2026-12-06）</span></a></li><li class="toc-l2"><a href="#14-融资杠杆改为信号置信度口径用户设计2026-12-06" data-toc="14-融资杠杆改为信号置信度口径用户设计2026-12-06"><span class="toc-n mono">15</span><span class="toc-t">14. 融资杠杆改为信号置信度口径（用户设计，2026-12-06）</span></a></li><li class="toc-l2"><a href="#15-双向多空实测2026-12-06" data-toc="15-双向多空实测2026-12-06"><span class="toc-n mono">16</span><span class="toc-t">15. 双向（多空）实测（2026-12-06）</span></a></li><li class="toc-l2"><a href="#16-投入生产港股双向上线2026-12-06" data-toc="16-投入生产港股双向上线2026-12-06"><span class="toc-n mono">17</span><span class="toc-t">16. 投入生产：港股双向上线（2026-12-06）</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM701</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">sm701 · 口径挖掘报告（2026-12-06）</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-cpu"></use></svg><span class="mono">SM701</span><span class="meta-zh">sm701</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">15</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">19.1</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">17</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">17</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-重叠持仓-vs-日换仓近似" data-toc="1-重叠持仓-vs-日换仓近似"><span class="toc-n mono">01</span><span class="toc-t">1. 重叠持仓 vs 日换仓近似</span></a></li><li class="toc-l2"><a href="#2-期货成本口径掩盖信号重要" data-toc="2-期货成本口径掩盖信号重要"><span class="toc-n mono">02</span><span class="toc-t">2. 期货成本口径掩盖信号（重要）</span></a></li><li class="toc-l2"><a href="#3-熊市窗口样本外训练2021-早停-2022h1-测试-2022h2" data-toc="3-熊市窗口样本外训练2021-早停-2022h1-测试-2022h2"><span class="toc-n mono">03</span><span class="toc-t">3. 熊市窗口样本外（训练≤2021 / 早停 2022H1 / 测试 2022H2）</span></a></li><li class="toc-l2"><a href="#4-api-口径缺陷与修复已上线验证" data-toc="4-api-口径缺陷与修复已上线验证"><span class="toc-n mono">04</span><span class="toc-t">4. API 口径缺陷与修复（已上线验证）</span></a></li><li class="toc-l2"><a href="#5-a-股熊市-walk-forward训练2021-验证-2022-holdout-2024" data-toc="5-a-股熊市-walk-forward训练2021-验证-2022-holdout-2024"><span class="toc-n mono">05</span><span class="toc-t">5. A 股熊市 walk-forward（训练≤2021 / 验证 2022 / holdout 2024+）</span></a></li><li class="toc-l2"><a href="#5b-预测池口径对齐2026-12-06-追加" data-toc="5b-预测池口径对齐2026-12-06-追加"><span class="toc-n mono">06</span><span class="toc-t">5b. 预测池口径对齐（2026-12-06 追加）</span></a></li><li class="toc-l2"><a href="#6-数据新鲜度口径差已部分修复" data-toc="6-数据新鲜度口径差已部分修复"><span class="toc-n mono">07</span><span class="toc-t">6. 数据新鲜度口径差（已部分修复）</span></a></li><li class="toc-l2"><a href="#7-结论" data-toc="7-结论"><span class="toc-n mono">08</span><span class="toc-t">7. 结论</span></a></li><li class="toc-l2"><a href="#8-观潮-quant-站回测上新2026-12-06" data-toc="8-观潮-quant-站回测上新2026-12-06"><span class="toc-n mono">09</span><span class="toc-t">8. 观潮 /quant 站回测上新（2026-12-06）</span></a></li><li class="toc-l2"><a href="#9-版本号规范化-官方回测单一展示2026-12-06" data-toc="9-版本号规范化-官方回测单一展示2026-12-06"><span class="toc-n mono">10</span><span class="toc-t">9. 版本号规范化 + 官方回测单一展示（2026-12-06）</span></a></li><li class="toc-l2"><a href="#10-服务口径统一到-v12052026-12-06-收尾" data-toc="10-服务口径统一到-v12052026-12-06-收尾"><span class="toc-n mono">11</span><span class="toc-t">10. 服务口径统一到 v1205（2026-12-06 收尾）</span></a></li><li class="toc-l2"><a href="#11-港股太强审计2026-12-06与修复" data-toc="11-港股太强审计2026-12-06与修复"><span class="toc-n mono">12</span><span class="toc-t">11. 港股&quot;太强&quot;审计（2026-12-06）与修复</span></a></li><li class="toc-l2"><a href="#12-ic-正确性复核2026-12-06" data-toc="12-ic-正确性复核2026-12-06"><span class="toc-n mono">13</span><span class="toc-t">12. IC 正确性复核（2026-12-06）</span></a></li><li class="toc-l2"><a href="#13-融资自动杠杆-生产就绪2026-12-06" data-toc="13-融资自动杠杆-生产就绪2026-12-06"><span class="toc-n mono">14</span><span class="toc-t">13. 融资自动杠杆 + 生产就绪（2026-12-06）</span></a></li><li class="toc-l2"><a href="#14-融资杠杆改为信号置信度口径用户设计2026-12-06" data-toc="14-融资杠杆改为信号置信度口径用户设计2026-12-06"><span class="toc-n mono">15</span><span class="toc-t">14. 融资杠杆改为信号置信度口径（用户设计，2026-12-06）</span></a></li><li class="toc-l2"><a href="#15-双向多空实测2026-12-06" data-toc="15-双向多空实测2026-12-06"><span class="toc-n mono">16</span><span class="toc-t">15. 双向（多空）实测（2026-12-06）</span></a></li><li class="toc-l2"><a href="#16-投入生产港股双向上线2026-12-06" data-toc="16-投入生产港股双向上线2026-12-06"><span class="toc-n mono">17</span><span class="toc-t">16. 投入生产：港股双向上线（2026-12-06）</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <p>IC 升级与收益复测之后，对评估/执行口径本身做挖掘与修复。
+脚本：<code>eval_hold_micro.py</code>（重叠持仓+成本敏感性）、<code>eval_bear_micro.py</code>（熊市窗口）、
+<code>eval_api_caliber.py</code>（API universe 截断误差）。数据：<code>output/returns_micro/</code>（快照在 reports/returns_micro_20261205/ 与本报告同目录 csv）。</p>
+<h2 id="1-重叠持仓-vs-日换仓近似">1. 重叠持仓 vs 日换仓近似</h2>
+<p>日换仓近似（<code>topk_stats</code> 口径）把 h 日收益折日、成本按 h 摊，MDD 用日频近似曲线；
+重叠持仓（A 股 <code>run_hold_backtest</code> 同机制：vintage 等权、成本=往返×单边换手）更真实。
+跨市场复测结论：<strong>方向基本一致，幅度与 MDD 有差</strong>（港股 h5 全段旧 1.16%→新 1.09% 在重叠口径下
+略反转为旧优；MDD 重叠口径普遍更深更真实）。今后市场级收益报告以重叠口径为准。</p>
+<h2 id="2-期货成本口径掩盖信号重要">2. 期货成本口径掩盖信号（重要）</h2>
+<p>旧报告用股票万 15×2=0.3% 往返成本套期货，全段皆负、"无参考意义"。
+重叠口径 + 成本敏感性（Top10 全段年化净）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>h</th>
+<th>往返 0.05% 旧→新</th>
+<th>往返 0.1% 旧→新</th>
+<th>往返 0.3% 旧→新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td>+1.39→<strong>+1.77%</strong></td>
+<td>−1.05→−0.67%</td>
+<td>−10.8→−10.4%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>+1.55→<strong>+3.51%</strong></td>
+<td>+0.32→<strong>+2.28%</strong></td>
+<td>−4.61→−2.66%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>期货 h10 在真实成本档（0.05–0.1%）新模型为正且约为旧模型 2–7 倍</strong>；2026 段 0.1% 档
+旧 +6.6%→新 +12.2%。h1 各档皆负（换手过高）。结论：期货不是"没信号"，是成本口径错配；
+生产评估应改用 0.1% 往返（含滑点保守档）。</p>
+<h2 id="3-熊市窗口样本外训练2021-早停-2022h1-测试-2022h2">3. 熊市窗口样本外（训练≤2021 / 早停 2022H1 / 测试 2022H2）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>h</th>
+<th>IC 旧→新</th>
+<th>Top10 年化净 旧→新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>港股</td>
+<td>5</td>
+<td>0.0865→<strong>0.0953</strong></td>
+<td>+167→+34.7%（2022H2 港股 V 型反弹，皆正）</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>10</td>
+<td>0.0810→<strong>0.0845</strong></td>
+<td><strong>−90.2→+52.1%</strong></td>
+</tr>
+<tr>
+<td>美股</td>
+<td>5</td>
+<td>0.0178→0.0078</td>
+<td>+6.6→+14.4%</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>10</td>
+<td>0.0302→<strong>0.0338</strong></td>
+<td>+37.9→+35.3%</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>5</td>
+<td>0.0419→0.0401</td>
+<td>−8.6→−2.4%</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>10</td>
+<td>0.0852→0.0637</td>
+<td>+8.5→+5.7%（旧 best=9 近单树，不稳）</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>5</td>
+<td>0.0365→<strong>0.0686</strong></td>
+<td>+2.1→<strong>+4.7%</strong></td>
+</tr>
+<tr>
+<td>加密</td>
+<td>10</td>
+<td>0.0580→<strong>0.0643</strong></td>
+<td>+18.6→+3.6%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>港股熊市 h10 由深负转强正 + IC 升：micro 增量在熊市成立</strong>，不是牛市 beta。</li>
+<li>加密熊市 IC 升但 h10 尾部收益降——与牛市段一致的"IC≠尾部"张力，跨 regime 稳健。</li>
+<li>美股/期货熊市信号弱且混合，维持"辅助参考"定位。</li>
+<li>注意：港/美股票池为当前快照，2022 窗口含幸存者偏差（README 已注）；2022H2 港股含 V 型反弹，
+  "熊市"标签对港股不完全纯。A 股 2018 窗口因 DATA_START=2018 无法训练（wf 跳过），2022 窗口见 §5。</li>
+</ul>
+<h2 id="4-api-口径缺陷与修复已上线验证">4. API 口径缺陷与修复（已上线验证）</h2>
+<p>量化（<code>eval_api_caliber.py</code>，港股 top400 universe vs 全市场）：
+概率 MAE 0.023–0.029、秩相关 0.73–0.82、<strong>Top10 重叠仅 3–6/10</strong>——universe 截断不可接受。</p>
+<p>修复（<code>deploy/smapi/daily.py</code> + <code>factors_sm701.py</code>，已推送量机并重启）：
+1. <em><em>全市场截面 r_</em> 覆盖</em>*：<em>load_full 读全市场 550 天，重算 tech+micro 的 19 个 r</em>* 覆盖 universe 值；
+2. <strong>micro 原始特征也改全市场 df</strong>：beta60/ivol 依赖组内等权 mkt1，top400 均值≠全市场均值（残差主因）；
+3. <strong>std ddof 对齐</strong>：纯 Python port 的 _std 由 ddof=0 改 ddof=1（pandas rolling.std 训练口径）；
+4. venv-smapi 补 scikit-learn（lgbm_train_backtest 依赖，缺失曾致修复静默降级）。</p>
+<p>验证：API hk:00700/00005 = <strong>0.5265/0.5431</strong>，与全市场基准复算<strong>四位小数完全一致</strong>（修复前偏差 0.019）。
+另发现并修复<strong>重启脚本 pgrep 自匹配自杀坑</strong>（<code>pgrep -f "stockmodel.app"</code> 匹配到 ssh 命令自身→kill 自己→
+API 夜间断服）：改锚定 <code>pgrep -f "^~/venv-smapi/bin/python -m stockmodel"</code>。</p>
+<h2 id="5-a-股熊市-walk-forward训练2021-验证-2022-holdout-2024">5. A 股熊市 walk-forward（训练≤2021 / 验证 2022 / holdout 2024+）</h2>
+<p>新栈 tech+micro+micro2（<code>ablation_output_wf_micro/</code>）vs 旧 tech（<code>ablation_output_wf_tech/</code>）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>h</th>
+<th>窗口</th>
+<th>IC 旧→新</th>
+<th>ICIR 旧→新</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5</td>
+<td><strong>2022 熊市</strong></td>
+<td>0.1030→<strong>0.1092</strong></td>
+<td>1.03→<strong>1.22</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>2022 熊市</strong></td>
+<td>0.1247→<strong>0.1308</strong></td>
+<td>1.18→<strong>1.35</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>holdout 2024+</td>
+<td>0.0922→0.0934</td>
+<td>0.59→0.58</td>
+</tr>
+<tr>
+<td>10</td>
+<td>holdout 2024+</td>
+<td>0.1132→0.1170</td>
+<td>0.69→0.69</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A 股 micro 增量在熊市窗口成立且 ICIR 改善</strong>；holdout 与 horizon 跑一致（协议自洽）。
+2018 窗口因 DATA_START=2018 无训练样本跳过。</p>
+<h2 id="5b-预测池口径对齐2026-12-06-追加">5b. 预测池口径对齐（2026-12-06 追加）</h2>
+<ul>
+<li>训练池 = stock_cache 全历史 ≥250 根（hk 2624 码）；unified HK 2907、本地表 3105——三池不一致
+  曾致 API/本地/训练截面排名互偏。导出 <code>production/hk_pool.json</code> 清单，本地 predict_code 与
+  API <code>_load_full</code> 共用；us/fut 用 ≥250 根窗口过滤（与训练滤池等价）。</li>
+<li>API hk/us/fut 特征行改<strong>全市场 pandas 计算</strong>（<code>_full_feats</code>），取代纯 Python port
+  （ddof/RSI 近似残差 ~0.006 量级）；port 仅作降级兜底。</li>
+<li>对齐后 API 与本地 hk 概率残差 ~0.006（float32 存储舍入等微差），方向/排序结论不受影响；
+  列为遗留微差项。</li>
+</ul>
+<h2 id="6-数据新鲜度口径差已部分修复">6. 数据新鲜度口径差（已部分修复）</h2>
+<p>量机 unified 库 hk/us/fut/crypto 更新至 <strong>2026-12-04</strong>，本地 stock_cache 停在 <strong>2026-11-06</strong>
+（11-07 事故后本地多市场表未再同步）。API 与本地 predict_code 的"差异"大部分是这一个月的行情。</p>
+<p>已执行（2026-12-06）：
+- <strong>hk/us/fut 增量同步完成</strong>（11-07→12-04：HK 53,198 / US 429 / FUT 1,560 行，INSERT OR REPLACE）；
+  同步前验证重叠日（11-06）OHLCV 与本地完全一致、增量 source 与重叠日同源。
+- <strong>加密增量回滚</strong>：unified CRYPTO 的 volume 是<strong>基础币量</strong>（BTC 11453）而本地是<strong>报价额</strong>
+  （USDT 1.30e9），且 close 异源（75850.1 vs 75844.0）——混入会污染 logvol/amihud/quote_vol 口径。
+  540 行已 DELETE 回滚。<strong>跨库同步必须先验单位与源</strong>（本条入运维纪律）。
+- 加密改走小时线聚合：quant <code>crypto_hourly.db</code> 经 <strong>sqlite backup API 一致快照</strong>拉取
+  （直接 rsync 活 WAL 库得到坏库，README §20 同类事故；坏库留档 <code>crypto_hourly.db.corrupt-20261206</code>），
+  按 UTC 日聚合 OHLCV（vol=Σquote）<strong>已完成补至 2026-12-05</strong>（560 行；聚合口径对 11-06 存量
+  验证四位小数一致：75844.0 / 1304297511.9）。
+- <strong>CSV 往返前导零坑</strong>：港股增量首入时 read_csv 把 '00700' 读成 700，53,198 行入错码——
+  已回滚重入（dtype={'code': str}）。跨库同步验收必须按主键抽查，不能只看行数/最大日期。
+- 待办：sync_quant_crypto.sh 已改 backup 快照模式（根治活库拷贝坏库）。</p>
+<h2 id="7-结论">7. 结论</h2>
+<ul>
+<li>口径修复三件：期货成本档、API 全市场排名/micro、std ddof；均已验证。</li>
+<li>重叠持仓为市场级收益主口径；日换仓近似仅作快速筛查。</li>
+<li>micro 增量在<strong>港股与 A 股的熊市窗口均成立</strong>（A 股 2022 h5/h10 IC +0.006、ICIR 升；
+  港股 h10 收益由 −90% 转 +52%）；加密"IC 升/尾部降"跨 regime 稳健，选币层建议新旧融合或 vol tilt（待决策）。</li>
+<li>遗留：A 股 wf 熊市结果、本地数据同步、加密 topk 历史 csv 快照差（方向结论不受影响）。</li>
+</ul>
+<h2 id="8-观潮-quant-站回测上新2026-12-06">8. 观潮 /quant 站回测上新（2026-12-06）</h2>
+<ul>
+<li>该站回测卡数据源 = <code>ai-quant/backtest/results/real_backtest_summary.json</code> + 各市场
+  <code>multi-*-long.json</code> 净值曲线（渲染器 <code>scripts/quant_status_web.py</code>）。</li>
+<li>引擎 <code>sm701_universal</code> 走 44 维 port 特征，新模型（85 列）下缺 micro 会退化：
+  本次在本地全市场 pandas 口径预计算 prob=mean(p_h1,p_h5,p_h10)（<code>make_backtest_probs.py</code>），
+  经 <code>factors/sm701_prob_cache.py</code> 查表覆盖（hk/fut，覆盖 port 近似）。</li>
+<li>重跑（2023-01-03 起，r5 调仓 Top5 thr0.55，单边 0.1%）：港股多头
+  <strong>全区间 +35.1%→+212.0%</strong>、2024+ <strong>+10.2%→+93.7%</strong>（MDD −20.6%）；
+  期货 <strong>+62.6%→+36.5%</strong>、2024+ <strong>−15.7%→−35.2%</strong>（如实上新，阈值策略口径下变差）。</li>
+<li>图表 eqMulti 为多市场共同区间裁剪（其余曲线止于 10-23，故绘图截至 10-23；
+  新曲线已确认在图中，比值与新 json 一致）。</li>
+<li>站点运维坑：重启探活脚本用 5s 超时会把预热中的 8080 服务反复杀（已改单次重启）；
+  renderer 优先列表把 v2_recheck 旧文件降为兜底。</li>
+<li>物料归档 <code>deploy/aiquant/</code>（渲染器/概率缓存/策略补丁/summary）。</li>
+<li><strong>smmodel（StockModel /platform）同步</strong>：docs 的 19 条收益明细原为硬编码旧数，
+  改为动态读取同一份 <code>real_backtest_summary.json</code>（5 分钟缓存），与 /quant 永久同源；
+  港股多头 +212.0%（2024+ +93.7%）、期货 +36.5%（2024+ −35.2%）已上 docs 页；
+  changelog 记 v1.3。</li>
+</ul>
+<h2 id="9-版本号规范化-官方回测单一展示2026-12-06">9. 版本号规范化 + 官方回测单一展示（2026-12-06）</h2>
+<ul>
+<li><strong>版本号 = 定稿日期 MMDD</strong>（类 DeepSeek 0324）：生产 micro 模型 <strong>v1205</strong>；
+  服务口径 legacy 通用模型 v1018（cn/fund/crypto 日线）、美股 P1 v1120、加密小时级 v1115。
+  <code>production/model_version.json</code> 为准；<code>/v1/models</code> 返回 <code>version</code> + 日期后缀 <code>name</code>；
+  <code>predict_code</code> 输出模型版本。</li>
+<li><strong>展示收敛为「官方回测数据」单一口径</strong>（两站同源 <code>official_backtest.json</code>）：
+  5 市场 × 普通/融资，2024+ 样本外，重叠持仓 Top10/持有10日；不再展示 19 条多口径/原理长文。
+  /quant 卡片+净值图（普通+融资 10 条曲线）；/platform docs 同表；changelog v1.4。</li>
+<li><strong>融资口径</strong>：2x 名义（1x 自有+1x 融入），融入部分按年化计息
+  （cn/hk/us 6.0–6.5%、crypto 8%、期货 0% 保证金 inherent），成本随杠杆放大。</li>
+<li>官方结果（2024+）：A股 普通 +73.3%/SR0.93 vs 融资 +111.2%/SR0.80（MDD −29.6%→−52.0%）；
+  港股 +95.4%/SR1.91 vs +207.3%/SR1.67；美股 +55.7%/0.67 vs +57.4%/0.56；
+  期货 +1.2%/0.10 vs −2.3%/0.10；加密 +37.2%/0.55 vs +24.7%/0.39。
+  加密融资累计低于普通 = 高 MDD 拖累复利（年化仍更高）。</li>
+<li>遗留：A股净值曲线止于 11-06（本地 daily_bars 未同步，其余市场已到 12-04/05）。</li>
+</ul>
+<h2 id="10-服务口径统一到-v12052026-12-06-收尾">10. 服务口径统一到 v1205（2026-12-06 收尾）</h2>
+<ul>
+<li>API 日线 cn/crypto/us 全部改走 production micro 模型（ml.PROD_MPRE 增 cn/crypto，
+  候选目录加 ~/sm701/production）；cn 特征用 ai-quant 本机 cli 库全市场 pandas 口径，
+  crypto 用 unified（基础币量 × close 折报价额）——与训练同源。</li>
+<li>实测：cn sh600519 → 200 / prob 0.4936 / model v1205（首调 ~3 分钟全市场构建，之后缓存30分钟）；
+  us AAPL → 200 / sm701-prod-us / v1205（P1 仅在 SMAPI_US_P1=1 时启用）；
+  crypto 仍 403（挂价未开通，路径已就绪）；fund 保持 v1018（无 micro 基金模型）。</li>
+<li><code>/v1/models</code> 全部带 version + 日期后缀 name；响应 results[] 带 model_version。</li>
+<li>两站脚注同步：API 日线统一 v1205（基金 v1018；加密未开通）。</li>
+</ul>
+<h2 id="11-港股太强审计2026-12-06与修复">11. 港股"太强"审计（2026-12-06）与修复</h2>
+<p>用户质疑港股 +95%/融资+207% 过强，逐项核查：</p>
+<ol>
+<li><strong>零价占位数据（真问题，已修）</strong>：hk_daily 有 92,304 行 OHLC≤0 的停牌占位
+   （A股 89,451 / 美股 367），会产生 inf 特征/收益。已审计导出
+   <code>output/data_clean_20261206/zero_*.csv.gz</code> 后删除，integrity ok。</li>
+<li><strong>临时验证脚本符号 bug（非官方问题）</strong>：我的 ad-hoc 脚本误写 <code>shift(+10)</code>
+   （用了过去价格）导致"打乱预测爆炸到 1e17"的假象；官方代码 <code>shift(-H)</code> 正确，
+   对拍复现一致。教训：验证脚本必须与官方逐字对拍符号。</li>
+<li><strong>打乱预测对照（模型贡献检验）</strong>：全池口径下官方 hk +99.0%/SR1.96 vs
+   打乱 −10~−17%/SR−0.2；流动性约束口径下 +43.8%/SR0.96 vs 打乱 <strong>−34%/SR−0.46</strong>
+   ——模型排序贡献真实，不是纯 beta。</li>
+<li><strong>流动性口径（真问题，已修）</strong>：官方 Top10 有 <strong>76% 入选日成交额&lt;500万HKD
+   （中位仅37万）</strong>，仙股不可承载资金。已在官方回测加下限
+   （A股/港股信号日成交额≥1000万、加密≥500万USDT）并重算：
+   - A股 +73.3%→<strong>+64.9%</strong>（SR 0.93→1.10，MDD −29.6→−19.2%）
+   - 港股 +99.0%→<strong>+43.8%</strong>（年化 13.8%，SR 0.96，MDD −12.3%）
+   - 加密 +37.2%→<strong>+14.8%</strong>（SR 0.31）；美股/期货基本不变</li>
+<li><strong>剩余已知偏差（不硬找）</strong>：池为当前上市快照（98/2622 码止于10月前；更早退市缺失）
+   存在幸存者偏差；港股 2024–26 为牛市样本。</li>
+<li>结论：原 +95% 主要由<strong>仙股动量+牛市 beta</strong>贡献；加流动性后 +43.8% 是可投资口径下
+   更可信的数字，且仍然显著优于随机选股（−34%）。</li>
+</ol>
+<h2 id="12-ic-正确性复核2026-12-06">12. IC 正确性复核（2026-12-06）</h2>
+<p>用户在收益审计后追问「IC 是对的？」——逐项复核：</p>
+<ol>
+<li><strong>清理前后对比</strong>：零价数据删除后重算展示 IC，与旧值<strong>逐位一致</strong>
+   （A股/期货/加密完全相同；港股仅 h5 +0.0002；美股 −0.002 内）。
+   秩相关对脏数据稳健（isfinite 已排除 inf；有限极值仅占一个秩位）。</li>
+<li><strong>配对口径</strong>：p_h1/5/10 各自对 R_1/5/10；2024+ 样本外；PIT 特征已审计。</li>
+<li><strong>流动性对 IC 的影响（关键）</strong>：港股 h10 IC 全池 <strong>0.1414</strong>（与展示一致），
+   流动性达标子集（信号日成交额≥1000万HKD）<strong>0.1318</strong>，前400成交额 0.1324——
+   <strong>排序技能在可投资域几乎不掉</strong>（ICIR 1.77→0.81 因每日只数变少更噪，仍显著为正）。</li>
+<li>结论：IC 正确且可投资；此前 +99% 收益虚高是"用同一信号去交易不可承载资金的
+   仙股"造成的容量问题，不是 IC 的问题。IC 与收益两张表的差异是设计使然
+   （IC=全截面排序技能；收益=加流动性约束的可执行口径）。</li>
+</ol>
+<h2 id="13-融资自动杠杆-生产就绪2026-12-06">13. 融资自动杠杆 + 生产就绪（2026-12-06）</h2>
+<ul>
+<li><strong>融资口径改为自动杠杆</strong>：L_t = clip(目标年化波动 / 60日已实现波动_{t-1}, 1, 上限)，
+  目标 15%（加密 30%）；上限 A股/港/美 2x（融资融券/Reg T）、期货 6x（保证金）、加密 3x；
+  融入部分按年化计息。实测平均杠杆：A股1.17/港股1.26/美股1.00/期货1.31/加密1.45。</li>
+<li><strong>融资≠更高收益</strong>（如实）：A股 +64.9%→+60.6%（波动拖累+利息），港股 +43.8%→+47.8%，
+  美股杠杆因波动&gt;目标基本不触发（1.00x），期货/加密变差。vol-target 主要控波动，
+  当前策略波动已接近目标，杠杆空间有限。</li>
+<li><strong>生产就绪审计（明日开盘）</strong>：本地-量机-vendors 全链路模型 md5 一致（v1205）；
+  数据 cn cli/HK/US/FUT 至 12-04 收盘、CRYPTO 12-05（周五收盘=周一信号日）；
+  API 200；行情更新/状态任务 cron 在跑；web 归 systemd <code>quant-status-web</code> 管理（已用 systemd 重启）。
+  注意：本地 stock_cache 多市场表仍停 11-06（生产走量机，不受影响）。</li>
+</ul>
+<h2 id="14-融资杠杆改为信号置信度口径用户设计2026-12-06">14. 融资杠杆改为信号置信度口径（用户设计，2026-12-06）</h2>
+<p>用户指出融资杠杆应基于"模型置信度"而非波动率。实测支持（港股 Top10 置信度
+= 平均(p−0.5) 五分位 → 未来10日 Top10 收益 Q1 0.49% / Q5 1.46%，秩相关 +0.075）。</p>
+<p>实现：L_t = 1 + (上限−1) × clip(2×(置信度252日滚动分位−0.5), 0, 1)，低于中位数不加杠杆；
+因果滞后一日；融入计息。上限不变（A/港/美 2x / 期货 6x / 加密 3x）。</p>
+<p>结果（2024+ 样本外，流动性约束）：
+| 市场 | 普通 | 置信度融资 | 均杠杆 | 判读 |
+|---|---|---|---|---|
+| A股 | +64.9%/SR1.10 | <strong>+69.9%/SR0.94</strong> | 1.28 | 小幅增益 |
+| 港股 | +43.8%/SR0.96 | <strong>+48.0%/SR0.84</strong> | 1.27 | 小幅增益 |
+| 美股 | +59.0%/SR0.70 | <strong>+106.8%/SR0.78</strong> | 1.36 | 大幅增益（低波+高置信） |
+| 期货 | +1.2%/SR0.10 | <strong>−24.3%</strong> | 2.30 | <strong>负增益</strong>：信号弱，杠杆放大亏损 |
+| 加密 | +14.8%/SR0.31 | <strong>−28.5%</strong> | 1.55 | <strong>负增益</strong>（IC 升但尾部赔率弱） |</p>
+<p>结论：置信度杠杆 = 把"模型有 edge 的市场"放大、把"没 edge 的市场"放大亏损——
+它是对信号质量的诚实检验。期货/加密不建议开融资（普通口径也不建议上杠杆）。
+注：模型输出是"跑赢中位数概率"而非预期收益；置信度用概率边际代理。
+若要做真正的预期收益 sizing，需要回归头（cross_rank 变体，此前 IC 略差）。</p>
+<h2 id="15-双向多空实测2026-12-06">15. 双向（多空）实测（2026-12-06）</h2>
+<p>此前官方回测纯多头；本次用 v1205 + 官方口径补齐（T+1 开盘、h=10、流动性约束、
+空头借券 cn8.5/hk5/us3/fut0/crypto10%）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>0.5多+0.5空</th>
+<th>1+1</th>
+<th>纯空 Bottom10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A股</td>
+<td>+212.7% / SR2.00</td>
+<td>+754.5% / SR2.00</td>
+<td>+375.5% / SR1.44</td>
+</tr>
+<tr>
+<td>港股</td>
+<td>+644.2% / SR3.65</td>
+<td>+4825.0% / SR3.65</td>
+<td>+3076.8% / SR2.99</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>−6.0% / SR−0.12</td>
+<td>−15.2% / SR−0.12</td>
+<td>−50.6% / SR−1.39</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>+9.4% / SR0.42</td>
+<td>+17.2% / SR0.42</td>
+<td>+13.4% / SR0.35</td>
+</tr>
+<tr>
+<td>加密</td>
+<td>+62.4% / SR0.91</td>
+<td>+133.5% / SR0.91</td>
+<td>+49.0% / SR0.52</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>核对与审计</strong>：
+- 直接算术对拍（不作弊）：港股 Top10 R10 均值 +0.88%，Bottom10 <strong>−6.39%</strong>（69.5% 为负），
+  引擎数字量级正确，不是计算错误。
+- 空头 alpha 扛住流动性：≥5000万档底10 −5.24%；<strong>≥2亿档仍 −3.65%</strong> —— 不是仙股假象。
+- 与旧站记录（港股多空 −44%~−85%）相反：旧模型（v1018, IC 0.05）底部选股与新型
+  micro 模型底部选股差异巨大；说明该多空结果对模型/regime 高度敏感。</p>
+<p><strong>不立即上线的理由（实质性风险）</strong>：
+1. HK 中小盘<strong>融券可得性</strong>/借券费率未建模（5% 或远不够，热门做空标 20–50%+）；
+2. 空头腿存在<strong>挤空/停牌</strong>尾部风险（纯空 MDD 未纳入本表，需补）；
+3. SR 3.65、纯空 +3077% 属于"好到需要怀疑"的水平，且美股（最可做空市场）纯空 −50.6%
+   给出反例——<strong>如果空头 alpha 只在港股出现，先假定它是对冲工具/借券环境缺失的产物</strong>。
+4. 建议：港股双向先纸面跟踪 2–3 个月；或改用<strong>指数期货对冲</strong>（HSI/恒指期货）做 beta 中性，
+   而不是个股空头。A股同理（融券券源稀缺，优先 IC/IM 对冲）。</p>
+<h2 id="16-投入生产港股双向上线2026-12-06">16. 投入生产：港股双向上线（2026-12-06）</h2>
+<ul>
+<li>生产实盘体系：港股/美股 = 长桥模拟盘（<code>sim.longbridge_run --live</code>，daily_status 08:00 调度）；
+  A股 = stock 引擎（无空头能力）；加密 = Binance 合约引擎（当前纯多头，SELL 仅平仓）；期货 = 多头。</li>
+<li><strong>已启用港股做空</strong>（<code>config/markets.yaml: hk.short.enabled=true</code>，备份 .bak-20261206）：
+  Top3 / 单票 10% / 概率≤0.45 / 借券 5%/年；引擎三重门控（保证金、short_sellable、min_hold）。</li>
+<li>干跑验证：输出"做空已启用：Top3 / 单票10% / 分数&lt;=0.45 / 借券5.0%/年"，保证金可用
+  （最大融资 3.2M HKD），非交易日正确跳过。</li>
+<li>其他市场不启用：美股纯空 −50.6%（负 alpha）；A股引擎无空头；加密引擎不支持开空。</li>
+<li>置信度杠杆未接入实盘引擎（当前按固定 capital 等权，杠杆需要保证金 sizing 代码改动）——
+  列为后续项。</li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm701" target="_blank" rel="noopener noreferrer">sm701</a>，原始文件 <code>reports/口径挖掘_20261206.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm701/blob/master/reports/%E5%8F%A3%E5%BE%84%E6%8C%96%E6%8E%98_20261206.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm701-micro-factors-round1/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm701 · micro 因子第一轮实验</span></a>
+        <a class="pn-link pn-next" href="/docs/sm701-micro-backtest-20261205/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm701 · micro 生产升级回测复测</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

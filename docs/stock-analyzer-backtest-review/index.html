@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-analyzer · 回测复核报告 · 獨白文档终端</title>
+<meta name="description" content="模型本身未变：v4 模型 IC 与旧报告几乎一致（ml IC 0.0157→0.0159）， 以下差异主要来自成交时点 + 样本口径，不是模型重训效果变化。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-analyzer-backtest-review/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-analyzer · 回测复核报告">
+<meta property="og:description" content="模型本身未变：v4 模型 IC 与旧报告几乎一致（ml IC 0.0157→0.0159）， 以下差异主要来自成交时点 + 样本口径，不是模型重训效果变化。">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-analyzer-backtest-review/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SAN · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">16 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">24</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一本次修复的口径为什么旧数字作废" data-toc="一本次修复的口径为什么旧数字作废"><span class="toc-n mono">01</span><span class="toc-t">一、本次修复的口径（为什么旧数字作废）</span></a></li><li class="toc-l2"><a href="#二每股策略消融全a-5520-只训练验证-7525" data-toc="二每股策略消融全a-5520-只训练验证-7525"><span class="toc-n mono">02</span><span class="toc-t">二、每股策略消融（全A 5520 只，训练/验证 75/25）</span></a></li><li class="toc-l2"><a href="#三组合回测每股消融选型聚合slot" data-toc="三组合回测每股消融选型聚合slot"><span class="toc-n mono">03</span><span class="toc-t">三、组合回测（每股消融选型聚合，slot）</span></a></li><li class="toc-l3"><a href="#31-验证段2025-08-29-2026-09-11241-日5205-只样本外" data-toc="31-验证段2025-08-29-2026-09-11241-日5205-只样本外"><span class="toc-n mono">·</span><span class="toc-t">3.1 验证段（2025-08-29 ~ 2026-09-11，241 日，5205 只，样本外）</span></a></li><li class="toc-l3"><a href="#32-全样本近端-1000-日2022-08-01-2026-09-115328-只含选型训练段" data-toc="32-全样本近端-1000-日2022-08-01-2026-09-115328-只含选型训练段"><span class="toc-n mono">·</span><span class="toc-t">3.2 全样本近端 1000 日（2022-08-01 ~ 2026-09-11，5328 只，含选型训练段）</span></a></li><li class="toc-l2"><a href="#四v4-全awalk-forward-ml-三档5411-只" data-toc="四v4-全awalk-forward-ml-三档5411-只"><span class="toc-n mono">04</span><span class="toc-t">四、v4 全A（Walk-Forward ML + 三档，5411 只）</span></a></li><li class="toc-l2"><a href="#五退出层消融与滚动复核" data-toc="五退出层消融与滚动复核"><span class="toc-n mono">05</span><span class="toc-t">五、退出层消融与滚动复核</span></a></li><li class="toc-l2"><a href="#六每日荐股回测去未来池过滤后" data-toc="六每日荐股回测去未来池过滤后"><span class="toc-n mono">06</span><span class="toc-t">六、每日荐股回测（去未来池过滤后）</span></a></li><li class="toc-l2"><a href="#七激进双引擎创业板低价彩票" data-toc="七激进双引擎创业板低价彩票"><span class="toc-n mono">07</span><span class="toc-t">七、激进双引擎（创业板·低价彩票）</span></a></li><li class="toc-l2"><a href="#八其他脚本修复后口径" data-toc="八其他脚本修复后口径"><span class="toc-n mono">08</span><span class="toc-t">八、其他脚本（修复后口径）</span></a></li><li class="toc-l2"><a href="#九factor_lab-筹码越界修复与样本复核" data-toc="九factor_lab-筹码越界修复与样本复核"><span class="toc-n mono">09</span><span class="toc-t">九、factor_lab 筹码越界修复与样本复核</span></a></li><li class="toc-l2"><a href="#十结论" data-toc="十结论"><span class="toc-n mono">10</span><span class="toc-t">十、结论</span></a></li><li class="toc-l2"><a href="#十一复现命令" data-toc="十一复现命令"><span class="toc-n mono">11</span><span class="toc-t">十一、复现命令</span></a></li><li class="toc-l2"><a href="#附录新旧差异的隔离实验v4-full激进" data-toc="附录新旧差异的隔离实验v4-full激进"><span class="toc-n mono">12</span><span class="toc-t">附录：新旧差异的隔离实验（v4 full:激进）</span></a></li><li class="toc-l2"><a href="#附录-b成交假设对比t1-收盘-vs-t1-开盘" data-toc="附录-b成交假设对比t1-收盘-vs-t1-开盘"><span class="toc-n mono">13</span><span class="toc-t">附录 B：成交假设对比（T+1 收盘 vs T+1 开盘）</span></a></li><li class="toc-l3"><a href="#b1-v4-三档同一预测同一-252-日窗口" data-toc="b1-v4-三档同一预测同一-252-日窗口"><span class="toc-n mono">·</span><span class="toc-t">B1. v4 三档（同一预测、同一 252 日窗口）</span></a></li><li class="toc-l3"><a href="#b2-每股消融组合slot样本外-val-252-日" data-toc="b2-每股消融组合slot样本外-val-252-日"><span class="toc-n mono">·</span><span class="toc-t">B2. 每股消融组合（slot，样本外 val 252 日）</span></a></li><li class="toc-l3"><a href="#b3-退出消融-full默认" data-toc="b3-退出消融-full默认"><span class="toc-n mono">·</span><span class="toc-t">B3. 退出消融 Full(默认)</span></a></li><li class="toc-l3"><a href="#b4-结论" data-toc="b4-结论"><span class="toc-n mono">·</span><span class="toc-t">B4. 结论</span></a></li><li class="toc-l2"><a href="#附录-cv5-优化实验横截面组合2026-09-14" data-toc="附录-cv5-优化实验横截面组合2026-09-14"><span class="toc-n mono">14</span><span class="toc-t">附录 C：V5 优化实验（横截面组合，2026-09-14）</span></a></li><li class="toc-l3"><a href="#c1-模型分数横截面v4-预测缓存500-日窗口开盘成交" data-toc="c1-模型分数横截面v4-预测缓存500-日窗口开盘成交"><span class="toc-n mono">·</span><span class="toc-t">C1. 模型分数横截面（v4 预测缓存，500 日窗口，开盘成交）</span></a></li><li class="toc-l3"><a href="#c2-v4-决策层跨段复核同一预测500-日窗口两段各-300200-日" data-toc="c2-v4-决策层跨段复核同一预测500-日窗口两段各-300200-日"><span class="toc-n mono">·</span><span class="toc-t">C2. v4 决策层跨段复核（同一预测，500 日窗口两段各 300/200 日）</span></a></li><li class="toc-l3"><a href="#c3-稳定因子集横截面factor_lab-稳定因子量能l2同行业l3同市值" data-toc="c3-稳定因子集横截面factor_lab-稳定因子量能l2同行业l3同市值"><span class="toc-n mono">·</span><span class="toc-t">C3. 稳定因子集横截面（factor_lab 稳定因子：量能/L2同行业/L3同市值/</span></a></li><li class="toc-l3"><a href="#c4-结论" data-toc="c4-结论"><span class="toc-n mono">·</span><span class="toc-t">C4. 结论</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SAN</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">stock-analyzer · 回测复核报告</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-chart"></use></svg><span class="mono">SAN</span><span class="meta-zh">stock-analyzer</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">16</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">21.3</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">14</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">24</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一本次修复的口径为什么旧数字作废" data-toc="一本次修复的口径为什么旧数字作废"><span class="toc-n mono">01</span><span class="toc-t">一、本次修复的口径（为什么旧数字作废）</span></a></li><li class="toc-l2"><a href="#二每股策略消融全a-5520-只训练验证-7525" data-toc="二每股策略消融全a-5520-只训练验证-7525"><span class="toc-n mono">02</span><span class="toc-t">二、每股策略消融（全A 5520 只，训练/验证 75/25）</span></a></li><li class="toc-l2"><a href="#三组合回测每股消融选型聚合slot" data-toc="三组合回测每股消融选型聚合slot"><span class="toc-n mono">03</span><span class="toc-t">三、组合回测（每股消融选型聚合，slot）</span></a></li><li class="toc-l3"><a href="#31-验证段2025-08-29-2026-09-11241-日5205-只样本外" data-toc="31-验证段2025-08-29-2026-09-11241-日5205-只样本外"><span class="toc-n mono">·</span><span class="toc-t">3.1 验证段（2025-08-29 ~ 2026-09-11，241 日，5205 只，样本外）</span></a></li><li class="toc-l3"><a href="#32-全样本近端-1000-日2022-08-01-2026-09-115328-只含选型训练段" data-toc="32-全样本近端-1000-日2022-08-01-2026-09-115328-只含选型训练段"><span class="toc-n mono">·</span><span class="toc-t">3.2 全样本近端 1000 日（2022-08-01 ~ 2026-09-11，5328 只，含选型训练段）</span></a></li><li class="toc-l2"><a href="#四v4-全awalk-forward-ml-三档5411-只" data-toc="四v4-全awalk-forward-ml-三档5411-只"><span class="toc-n mono">04</span><span class="toc-t">四、v4 全A（Walk-Forward ML + 三档，5411 只）</span></a></li><li class="toc-l2"><a href="#五退出层消融与滚动复核" data-toc="五退出层消融与滚动复核"><span class="toc-n mono">05</span><span class="toc-t">五、退出层消融与滚动复核</span></a></li><li class="toc-l2"><a href="#六每日荐股回测去未来池过滤后" data-toc="六每日荐股回测去未来池过滤后"><span class="toc-n mono">06</span><span class="toc-t">六、每日荐股回测（去未来池过滤后）</span></a></li><li class="toc-l2"><a href="#七激进双引擎创业板低价彩票" data-toc="七激进双引擎创业板低价彩票"><span class="toc-n mono">07</span><span class="toc-t">七、激进双引擎（创业板·低价彩票）</span></a></li><li class="toc-l2"><a href="#八其他脚本修复后口径" data-toc="八其他脚本修复后口径"><span class="toc-n mono">08</span><span class="toc-t">八、其他脚本（修复后口径）</span></a></li><li class="toc-l2"><a href="#九factor_lab-筹码越界修复与样本复核" data-toc="九factor_lab-筹码越界修复与样本复核"><span class="toc-n mono">09</span><span class="toc-t">九、factor_lab 筹码越界修复与样本复核</span></a></li><li class="toc-l2"><a href="#十结论" data-toc="十结论"><span class="toc-n mono">10</span><span class="toc-t">十、结论</span></a></li><li class="toc-l2"><a href="#十一复现命令" data-toc="十一复现命令"><span class="toc-n mono">11</span><span class="toc-t">十一、复现命令</span></a></li><li class="toc-l2"><a href="#附录新旧差异的隔离实验v4-full激进" data-toc="附录新旧差异的隔离实验v4-full激进"><span class="toc-n mono">12</span><span class="toc-t">附录：新旧差异的隔离实验（v4 full:激进）</span></a></li><li class="toc-l2"><a href="#附录-b成交假设对比t1-收盘-vs-t1-开盘" data-toc="附录-b成交假设对比t1-收盘-vs-t1-开盘"><span class="toc-n mono">13</span><span class="toc-t">附录 B：成交假设对比（T+1 收盘 vs T+1 开盘）</span></a></li><li class="toc-l3"><a href="#b1-v4-三档同一预测同一-252-日窗口" data-toc="b1-v4-三档同一预测同一-252-日窗口"><span class="toc-n mono">·</span><span class="toc-t">B1. v4 三档（同一预测、同一 252 日窗口）</span></a></li><li class="toc-l3"><a href="#b2-每股消融组合slot样本外-val-252-日" data-toc="b2-每股消融组合slot样本外-val-252-日"><span class="toc-n mono">·</span><span class="toc-t">B2. 每股消融组合（slot，样本外 val 252 日）</span></a></li><li class="toc-l3"><a href="#b3-退出消融-full默认" data-toc="b3-退出消融-full默认"><span class="toc-n mono">·</span><span class="toc-t">B3. 退出消融 Full(默认)</span></a></li><li class="toc-l3"><a href="#b4-结论" data-toc="b4-结论"><span class="toc-n mono">·</span><span class="toc-t">B4. 结论</span></a></li><li class="toc-l2"><a href="#附录-cv5-优化实验横截面组合2026-09-14" data-toc="附录-cv5-优化实验横截面组合2026-09-14"><span class="toc-n mono">14</span><span class="toc-t">附录 C：V5 优化实验（横截面组合，2026-09-14）</span></a></li><li class="toc-l3"><a href="#c1-模型分数横截面v4-预测缓存500-日窗口开盘成交" data-toc="c1-模型分数横截面v4-预测缓存500-日窗口开盘成交"><span class="toc-n mono">·</span><span class="toc-t">C1. 模型分数横截面（v4 预测缓存，500 日窗口，开盘成交）</span></a></li><li class="toc-l3"><a href="#c2-v4-决策层跨段复核同一预测500-日窗口两段各-300200-日" data-toc="c2-v4-决策层跨段复核同一预测500-日窗口两段各-300200-日"><span class="toc-n mono">·</span><span class="toc-t">C2. v4 决策层跨段复核（同一预测，500 日窗口两段各 300/200 日）</span></a></li><li class="toc-l3"><a href="#c3-稳定因子集横截面factor_lab-稳定因子量能l2同行业l3同市值" data-toc="c3-稳定因子集横截面factor_lab-稳定因子量能l2同行业l3同市值"><span class="toc-n mono">·</span><span class="toc-t">C3. 稳定因子集横截面（factor_lab 稳定因子：量能/L2同行业/L3同市值/</span></a></li><li class="toc-l3"><a href="#c4-结论" data-toc="c4-结论"><span class="toc-n mono">·</span><span class="toc-t">C4. 结论</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>触发：过拟合/前视偏差审计后的口径修复。所有数字均为<strong>修复后口径</strong>重跑，
+与 README 旧版（2026-09-13 白天及以前）不可直接比较。</p>
+<p>原始日志与耗时：<code>research/rerun_20260913/{status.txt,*.log}</code>。
+修订代码：<code>stock_gui.py</code>（算法源）、<code>stock_predict.py</code>（自动生成）、
+<code>backtest_strategy_portfolio.py</code>、<code>backtest_picks.py</code>、
+<code>backtest_exit_ablation.py</code>、<code>backtest_exit_roll.py</code>、
+<code>backtest_portfolio_overlay_opt.py</code>、<code>backtest_aggr_lottery.py</code>、
+<code>factor_lab/chips.py</code> 等。</p>
+</blockquote>
+<hr>
+<h2 id="一本次修复的口径为什么旧数字作废">一、本次修复的口径（为什么旧数字作废）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>问题</th>
+<th>修复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>同日成交前视</strong>：因子/模型含 T 日收盘，却按 T 日收盘价成交</td>
+<td>改为<strong>早盘信号</strong>：决策只用 T-1 及以前信息，T 日收盘执行；止损单在前一日收盘后设定、T 日盘中触发。覆盖 <code>backtest_signals</code> / <code>_bt_events</code> / <code>_v4_portfolio_sim</code> / 组合 slot/sleeve</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>验证集参与选型</strong>：消融推荐档按 val Calmar 选</td>
+<td>推荐档改为只看训练集 Calmar，验证集仅报告</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>幸存者偏差</strong>：组合回测按"结束日距最新日 ≤45 天"剔除退市股</td>
+<td>统一近端窗口（val 252 日 / 全样本 1000 日），窗口内退市/长停持仓按最后收盘价了结（20 根无 bar）</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>选股池未来信息</strong>：<code>backtest_picks</code> 用回测末日价格&lt;2、当前 ST 名称预筛</td>
+<td>仙股过滤改为评估日当天；不再用当前名称预剔 ST</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>hfq 绝对价格失真</strong>：彩票策略按后复权价做低价分位</td>
+<td>按 <code>_get_adjust</code> 转现价口径（离线库 1366/1367 只缺系数，仍在报告中提示失真）</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>同日止损前视</strong>：ATR/Q10 用含当日 high/low/close 的值判当日盘中</td>
+<td>止损用 T-1 的 ATR/Q10，T 日盘中触发</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>涨停价成交假设</strong>：<code>--allow-limit-up-tiers</code> 默认含激进档</td>
+<td>默认全档禁止涨停价买入（显式参数可复现旧口径）</td>
+</tr>
+<tr>
+<td>8</td>
+<td>参数网格同段选优（彩票 48 组）</td>
+<td>彩票网格改为前 2/3 选参、后 1/3 holdout</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>factor_lab/chips.py</code> 负索引越界（25 只股票异常）</td>
+<td>网格边界钳制，样本复核 400/400 无异常</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>daily_picks</code> 可荐出陈旧/退市股；盘后仍伪装盘中</td>
+<td>只取近 10 日有 bar 且未登记退市的代码；盘中 live 限 9:25–15:00</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>模型本身未变</strong>：v4 模型 IC 与旧报告几乎一致（ml IC 0.0157→0.0159），
+以下差异主要来自<strong>成交时点 + 样本口径</strong>，不是模型重训效果变化。</p>
+<hr>
+<h2 id="二每股策略消融全a-5520-只训练验证-7525">二、每股策略消融（全A 5520 只，训练/验证 75/25）</h2>
+<p>产物：<code>research/strategy_ablation_{per_stock,summary}.json</code>（22:21 重跑，184s）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>训练集年化中位</th>
+<th><strong>验证集年化中位</strong></th>
+<th>验证集胜率中位</th>
+<th>验证集回撤中位</th>
+<th>验证交易数中位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>+18.6%</td>
+<td><strong>-1.6%</strong></td>
+<td>40.0%</td>
+<td>-15.5%</td>
+<td>8</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>+22.0%</td>
+<td><strong>-2.1%</strong></td>
+<td>40.0%</td>
+<td>-19.6%</td>
+<td>9</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>选型算法分布（稳健档）：RSI 21.0% / 布林 19.3% / 多维评分 16.9% / KDJ 16.6% / MACD 12.3% / L1 10.9% / MA趋势 3.2%。</li>
+<li>牛/熊分段（训练段）：稳健 牛+28.6% / 熊+10.2%；均衡 牛+38.3% / 熊+7.8%。</li>
+<li><strong>结论</strong>：逐股选型在训练段很漂亮（+18~22%），到样本外中位数归零转负；
+  这是典型的选择偏差（每只股票在 ~21 个候选里挑），不能当作可交易收益。</li>
+</ul>
+<hr>
+<h2 id="三组合回测每股消融选型聚合slot">三、组合回测（每股消融选型聚合，slot）</h2>
+<p>产物：<code>research/strategy_portfolio_slot_{val,all}.json</code>。</p>
+<h3 id="31-验证段2025-08-29-2026-09-11241-日5205-只样本外">3.1 验证段（2025-08-29 ~ 2026-09-11，241 日，5205 只，样本外）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>年化</th>
+<th>回撤</th>
+<th>Calmar</th>
+<th>Sharpe</th>
+<th>胜率</th>
+<th>PF</th>
+<th>交易</th>
+<th>超额(vs 上证)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td><strong>+2.5%</strong></td>
+<td>-10.4%</td>
+<td>0.24</td>
+<td>0.25</td>
+<td>37.0%</td>
+<td>1.06</td>
+<td>135</td>
+<td><strong>+1.8pp</strong></td>
+</tr>
+<tr>
+<td>均衡（原冠军：弱市覆盖+停开仓）</td>
+<td>-30.6%</td>
+<td>-35.9%</td>
+<td>-0.85</td>
+<td>-2.46</td>
+<td>23.9%</td>
+<td>0.36</td>
+<td>88</td>
+<td>-31.3pp</td>
+</tr>
+<tr>
+<td>激进（覆盖不停开仓）</td>
+<td>-21.3%</td>
+<td>-25.4%</td>
+<td>-0.84</td>
+<td>-1.54</td>
+<td>28.4%</td>
+<td>0.51</td>
+<td>81</td>
+<td>-22.1pp</td>
+</tr>
+<tr>
+<td>基准 上证</td>
+<td>+0.8%</td>
+<td>-11.3%</td>
+<td>0.07</td>
+<td>0.13</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-全样本近端-1000-日2022-08-01-2026-09-115328-只含选型训练段">3.2 全样本近端 1000 日（2022-08-01 ~ 2026-09-11，5328 只，含选型训练段）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>年化</th>
+<th>回撤</th>
+<th>Calmar</th>
+<th>Sharpe</th>
+<th>胜率</th>
+<th>PF</th>
+<th>交易</th>
+<th>超额</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>+13.8%</td>
+<td>-21.7%</td>
+<td>0.64</td>
+<td>0.82</td>
+<td>37.5%</td>
+<td>1.27</td>
+<td>579</td>
+<td>+9.4pp</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>+10.0%</td>
+<td>-31.5%</td>
+<td>0.32</td>
+<td>0.58</td>
+<td>36.2%</td>
+<td>1.16</td>
+<td>334</td>
+<td>+5.6pp</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>+17.7%</td>
+<td>-22.9%</td>
+<td>0.77</td>
+<td>0.95</td>
+<td>38.3%</td>
+<td>1.34</td>
+<td>311</td>
+<td>+13.3pp</td>
+</tr>
+<tr>
+<td>基准 上证</td>
+<td>+4.4%</td>
+<td>-20.4%</td>
+<td>0.21</td>
+<td>0.36</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>注意：全样本含每股选型的训练段（75%），本身偏乐观；样本外只有 3.1 的 val。
+弱市覆盖层（均衡/激进）在修正口径下从"增强"变成"拖累"；覆盖层寻优协议
+（<code>portfolio_overlay_opt.json</code>）在 train→val 下对均衡/激进选中的也是
+<strong>"基线（无弱市覆盖）"</strong>，且参数平台检查多为"孤峰"。</p>
+</blockquote>
+<hr>
+<h2 id="四v4-全awalk-forward-ml-三档5411-只">四、v4 全A（Walk-Forward ML + 三档，5411 只）</h2>
+<p>产物：<code>research/v4_report.json</code> / <code>v4_factors.json</code>（22:18 重训完成，耗时 8316s）。</p>
+<p><strong>组合窗口：2025-08-15 ~ 2026-08-28（252 日，5100 只；退市股保留）</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>IC</th>
+<th>方向命中</th>
+<th>样本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LightGBM (H=1/5/10 动态)</td>
+<td>0.0159</td>
+<td>50.5%</td>
+<td>1.90M</td>
+</tr>
+<tr>
+<td>q50</td>
+<td>0.0120</td>
+<td>50.7%</td>
+<td>1.90M</td>
+</tr>
+<tr>
+<td>p_up</td>
+<td>0.0104</td>
+<td>50.8%</td>
+<td>1.90M</td>
+</tr>
+<tr>
+<td>adaptive</td>
+<td>0.0048</td>
+<td>50.2%</td>
+<td>1.90M</td>
+</tr>
+<tr>
+<td>L1 形态</td>
+<td>0.0038</td>
+<td>50.5%</td>
+<td>1.90M</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>过拟合标记：是</strong>。LightGBM 训练段 IC 中位 <strong>0.645</strong> vs 测试段 <strong>0.0159</strong>（差 0.63）。</li>
+<li>分位数覆盖：10–90 档 76.2%（目标 80%），pinball 0.012–0.026。</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略（252 日）</th>
+<th>年化</th>
+<th>回撤</th>
+<th>Calmar</th>
+<th>Sharpe</th>
+<th>交易</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baseline:激进（多维评分）</td>
+<td>-19.8%</td>
+<td>-26.9%</td>
+<td>-0.73</td>
+<td>-0.66</td>
+<td>126</td>
+</tr>
+<tr>
+<td>adaptive:平衡</td>
+<td>-39.3%</td>
+<td>-47.9%</td>
+<td>-0.82</td>
+<td>-1.73</td>
+<td>204</td>
+</tr>
+<tr>
+<td>full:保守</td>
+<td>-7.2%</td>
+<td>-25.3%</td>
+<td>-0.29</td>
+<td>-0.32</td>
+<td>205</td>
+</tr>
+<tr>
+<td><strong>full:平衡（旧文档主推 exit_p=0.50）</strong></td>
+<td><strong>-43.2%</strong></td>
+<td>-61.0%</td>
+<td>-0.71</td>
+<td>-1.33</td>
+<td>338</td>
+</tr>
+<tr>
+<td>full:激进</td>
+<td>-3.0%</td>
+<td>-56.6%</td>
+<td>-0.05</td>
+<td>+0.15</td>
+<td>149</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>旧报告（同日成交 + 45 天对齐）：full:保守 +12.4% / full:平衡 +1.1% / full:激进 +13.6%；
+新口径下分别变为 -7.2% / -43.2% / -3.0%。<strong>旧头部策略数字全部作废。</strong></p>
+</blockquote>
+<hr>
+<h2 id="五退出层消融与滚动复核">五、退出层消融与滚动复核</h2>
+<p>产物：<code>research/v4_exit_ablation_{aggr,bal}.json</code>、<code>v4_exit_roll_*.json</code>。</p>
+<p><strong>激进档（窗口前 126/252 日 vs 后 126 日）</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>变体</th>
+<th>年化</th>
+<th>回撤</th>
+<th>Calmar</th>
+<th>前半段年化</th>
+<th>后半段年化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full(默认)</td>
+<td>-3.0%</td>
+<td>-56.6%</td>
+<td>-0.05</td>
+<td>+?</td>
+<td>-?</td>
+</tr>
+<tr>
+<td>无升档再入场（选优第一）</td>
+<td>+37.0%</td>
+<td>-45.3%</td>
+<td>0.82</td>
+<td>+91%</td>
+<td>-0%</td>
+</tr>
+<tr>
+<td>Q25 mkt&lt;-2.0%</td>
+<td>+20.0%</td>
+<td>-42.6%</td>
+<td>0.47</td>
+<td>+59%</td>
+<td>-9%</td>
+</tr>
+<tr>
+<td>min_hold=5</td>
+<td>+19.5%</td>
+<td>-49.7%</td>
+<td>0.39</td>
+<td>+37%</td>
+<td>+5%</td>
+</tr>
+<tr>
+<td>Q50棘轮（最差）</td>
+<td>-73.5%</td>
+<td>-74.7%</td>
+<td>-0.98</td>
+<td>-77%</td>
+<td>-72%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>收益几乎全部来自 2026-06 之前的窗口，2026 下半段普遍回吐；这些变体是在
+  <strong>同一 252 日窗口全样本排序</strong>得到的头部候选，包含明显选择偏差。</li>
+<li>滚动 walk-forward（<code>v4_exit_roll</code>）：激进 Full 2025 段 +12.5%、2026 段 -15.6%（回撤-56.6%）；</li>
+</ul>
+<p><code>Q25 mkt&lt;-2.0%</code> 是少数 2026 仍为正的变体（+5.2%），但默认参数与前半段差异不大，
+  单窗口证据不足。</p>
+<p><strong>进出场寻优（<code>v4_entry_exit_opt.json</code>，T12 选参 / S3 留出）</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>选参赢家</th>
+<th>S1 年化</th>
+<th>S2 年化</th>
+<th><strong>S3 留出年化</strong></th>
+<th>滚动 WF（仅 1 折）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保守</td>
+<td>a_th-0.2 + 无Q10止损</td>
+<td>+7.6%</td>
+<td>+47.0%</td>
+<td><strong>+25.3%</strong></td>
+<td>test +106% vs 默认 +53%</td>
+</tr>
+<tr>
+<td>平衡</td>
+<td>weak Q25 mkt&lt;-0.6%+exitP.55</td>
+<td>+34.0%</td>
+<td>-39.4%</td>
+<td><strong>-82.0%</strong></td>
+<td>test -82.9%</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>无再入场升档</td>
+<td>+3.0%</td>
+<td>+147.6%</td>
+<td><strong>-73.4%</strong></td>
+<td>test -79.3%</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>只有保守档留出段为正；平衡/激进留出段崩掉。WF 只有 1 折（2026-06-17~08-28），
+不构成稳健证据。</p>
+</blockquote>
+<hr>
+<h2 id="六每日荐股回测去未来池过滤后">六、每日荐股回测（去未来池过滤后）</h2>
+<p>产物：<code>research/picks_backtest.json</code>（T 日收盘打分 → T+1 开盘成交；250 日/步长5）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>年化</th>
+<th>回撤</th>
+<th>Calmar</th>
+<th>Sharpe</th>
+<th>胜率</th>
+<th>PF</th>
+<th>交易</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旧（当前 ST/末日价预筛 = 幸存者/未来信息）</td>
+<td>+2.9%</td>
+<td>-28.5%</td>
+<td>0.10</td>
+<td>0.58</td>
+<td>35.8%</td>
+<td>1.04</td>
+<td>109</td>
+</tr>
+<tr>
+<td><strong>本次修复后（时点价格、全池）</strong></td>
+<td><strong>-33.6%</strong></td>
+<td>-37.7%</td>
+<td>-0.89</td>
+<td>-3.20</td>
+<td>28.2%</td>
+<td>0.48</td>
+<td>110</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>这是本次复核中变化最大的单项：旧结果几乎完全依赖"未来不会退市/不会变 ST /
+最后一期价格≥2元"的股票池筛选。修复后当前荐股逻辑在该窗口为明显亏损。</p>
+</blockquote>
+<hr>
+<h2 id="七激进双引擎创业板低价彩票">七、激进双引擎（创业板·低价彩票）</h2>
+<p>产物：<code>research/aggr_lottery_chinext_val_{big,small,grid}.json</code>
+（旧 <code>_final</code> 文件为旧口径，不再引用）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>区间</th>
+<th>收益/回撤</th>
+<th>Calmar</th>
+<th>基准（创业板指）</th>
+<th>超额</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大资金（股票核心 top20/40日 + 彩票10%）</td>
+<td>2025-03-18~09-04</td>
+<td>+48.6% / -22.2%</td>
+<td>1.40</td>
+<td>+47.5% / -25.8%</td>
+<td>约 +0.7pp/年</td>
+</tr>
+<tr>
+<td>小资金（ETF核心MA60 + 彩票20%）</td>
+<td>同上</td>
+<td>+69.6% / -14.0%</td>
+<td>3.10</td>
+<td>同上</td>
+<td>约 +13pp/年</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>网格留出（前 2/3 选参 2025-03-18~2026-03-13，后 1/3 holdout 2026-03-16~09-04，48 组）</strong></p>
+<ul>
+<li>selection 最优（lot_frac=0.10, lot_k=20, hold=5, vr=1.5, drop=-6%）：
+  选参段 +36.1%/年、Calmar 2.12 → <strong>holdout +18.3%/年、Calmar 0.99、胜率 63.2%</strong>。</li>
+<li>48 组 holdout 年化全部为正（+10.1% ~ +24.7%，中位 +19.5%）。</li>
+<li><strong>但</strong>：① holdout 段创业板指本身上涨；② 离线库 1366/1367 只股票缺 adjust 系数，
+  低价分位/价格上限仍用 hfq 原值，彩票选股逻辑可能失真；③ 大资金档相对指数
+  超额接近 0（彩票右尾主要来自 beta）。</li>
+</ul>
+<hr>
+<h2 id="八其他脚本修复后口径">八、其他脚本（修复后口径）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>脚本/产物</th>
+<th>关键结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backtest_t5.py</code></td>
+<td>T+5 方向命中 51.2%、IC +0.0343 (t=2.30)；k=1.3 时 P25-P75 覆盖 48.3%、P10-P90 71.9%</td>
+</tr>
+<tr>
+<td><code>backtest_calib3.py</code></td>
+<td>k=1.4 覆盖 51.0% / 74.7%；k=1.5 覆盖 53.9% / 78.5%</td>
+</tr>
+<tr>
+<td><code>backtest_confirm.py</code></td>
+<td>C1 生产口径 IC 0.1375 (t=3.37)、C2 指数加权 0.1040 (t=2.55)、C3 L1only 0.1172 (t=2.87)，n=600</td>
+</tr>
+<tr>
+<td><code>backtest_mega.py</code></td>
+<td>M1 等权+衰减 IC 0.0299 (t=2.01)；M2 无衰减 0.0237 (t=1.59)</td>
+</tr>
+<tr>
+<td><code>backtest_l2hybrid.py</code></td>
+<td>L1+L2混合 IC 0.1416；L1+L2精确行业 0.0393</td>
+</tr>
+<tr>
+<td><code>backtest_l2type.py</code></td>
+<td>L1+L2类型(60/100) IC 0.1416</td>
+</tr>
+<tr>
+<td><code>backtest_l3risk.py</code></td>
+<td>L1+L2 IC 0.0830；L1+L2+L3旧 0.1253</td>
+</tr>
+<tr>
+<td><code>backtest_levels.py</code></td>
+<td>L1+L2+L3 IC 0.0880；L1 only 0.0734</td>
+</tr>
+<tr>
+<td><code>backtest_bsmatrix.py</code></td>
+<td>趋势策略 69 股/83 笔，加权胜率 30.9%，年化中位 -9.1%</td>
+</tr>
+<tr>
+<td><code>sweep_risk.py</code></td>
+<td>三档风险参数网格（<strong>样本内选择，脚本已加注</strong>）</td>
+</tr>
+<tr>
+<td><code>backtest_trade.py</code></td>
+<td><svg class="bi bi-star" aria-hidden="true"><use href="/assets/img/icons.svg#i-star"></use></svg>th&gt;1.0% 年化 +336%（74 笔）——<strong>样本内尖峰，不可采信</strong>（已加注）</td>
+</tr>
+<tr>
+<td><code>backtest_roll_cont.py</code></td>
+<td>连续权益口径：Q25 mkt&lt;-2.0% +20.0%/-42.6%；其余变体 -26%~-34%</td>
+</tr>
+<tr>
+<td><code>research/check_rot_t10.py</code></td>
+<td>T+10 信号分段 IC：段1 +0.0745 → <strong>段2 -0.0040</strong> → 段3 +0.0245；无轮动 T10only -12.0%</td>
+</tr>
+<tr>
+<td><code>backtest_factor_ablation.py</code>（全量）</td>
+<td>超时（rc=124）；全量因子穷举未跑完，改用 400 只样本复核（见第九节）</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="九factor_lab-筹码越界修复与样本复核">九、factor_lab 筹码越界修复与样本复核</h2>
+<ul>
+<li><strong>bug</strong>：<code>factor_lab/chips.py</code> 在个股当前 bar 完全落在热身段价格区间之外时，
+  <code>chips[b_hi]</code> 出现负索引越界（全量运行 25 只异常）。已钳制 <code>b_lo/b_hi</code> 到 <code>[0, nbin]</code>；
+  400 只样本复跑 <strong>Pass A 400/400 异常 0</strong>，修复有效。</li>
+<li>全量旧产物 <code>research/factor_lab/validate_results.json</code>（2026-09-12，已恢复保留）结论仍然有效，
+  且是最重要的负面证据：<strong>2^21 组合穷举后取训练 Top-10k，用 BH-FDR 在验证段校正，
+  通过数 = 0</strong>；训练/验证全组合 IC 相关仅 0.43。</li>
+<li>修复后 400 只分层样本全流程复跑（<code>--stage all --sample 400</code>，1818s），产物：
+  <code>research/factor_lab/sample400_recheck/</code>（panel/enum/validate JSON），日志
+  <code>/tmp/opencode/factor_sample400.log</code>。关键结果：</li>
+<li>BH-FDR：训练 Top-10k 在验证段 <strong>pass=0</strong>（train/val 全组合 IC 相关 0.384）；</li>
+<li>Walk-Forward（5 折）：平均 IC +0.0114，<strong>仅 2/5 折为正</strong>；</li>
+<li>逐股时序交叉验证：稳定集等权 IC 中位 +0.0300、正 IC 占比 67.6%、事件次日均值 +0.077%；
+    框架 12 维 IC 中位 +0.0091；</li>
+<li>LASSO 仅保留「筹码压力、BIAS60」两个非零权重因子。</li>
+<li>结论与全量一致：少数因子在验证段有微弱正向（量能/BIAS/筹码压力），
+    但 2^21 全组合搜索没有组合能通过多重检验校正。</li>
+</ul>
+<hr>
+<h2 id="十结论">十、结论</h2>
+<ol>
+<li><strong>最重要的发现：旧文档的"跑赢"主要来自口径，而不是策略。</strong>
+   同日收盘成交、只留活到最后的股票、用 val 调参、未来信息选池，这四件事叠加
+   把大量负期望策略包装成了正收益。修复后：
+   - 每股消融组合样本外（val 252 日）：只有稳健档勉强正超额（+1.8pp）；
+   - v4 所有主推策略（含旧"冠军"平衡档）在 252 日窗口为负；
+   - 每日荐股从 +2.9% 变为 -33.6%。</li>
+<li><strong>v4 模型仍有微弱预测力</strong>（IC ~1.6%、命中 ~50.5%），但训练/测试 IC 差距
+   0.63，过拟合标记为真；在扣除交易摩擦与决策层选择偏差后不足以支撑正收益。</li>
+<li><strong>仍为正的部分</strong>：彩票双引擎在创业板 val 与大/小资金档为正且 holdout 通过，
+   但其超额主要在大资金档接近 0、小资金档依赖强 beta 段；且 hfq/现价口径缺
+   数据，需补 adjust 系数后复核。</li>
+<li><strong>旧结论处理</strong>：README 已加更正说明；<code>research/</code> 下带 <code>_final</code>/旧时间戳的
+   策略 JSON 不再代表当前口径，报告与 README 以本报告数字为准。</li>
+</ol>
+<h2 id="十一复现命令">十一、复现命令</h2>
+<div class="hl"><pre><span></span><code><span class="c1"># 1) v4 全A（含重训，约 2.3 小时；已有缓存时分钟级）</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--v4
+<span class="c1"># 2) 每股消融（约 3 分钟）</span>
+python<span class="w"> </span>backtest_strategy_ablation.py
+<span class="c1"># 3) 组合 val / 全样本</span>
+python<span class="w"> </span>backtest_strategy_portfolio.py<span class="w"> </span>--tier<span class="w"> </span>all<span class="w"> </span>--segment<span class="w"> </span>val<span class="w"> </span>--benchmark<span class="w"> </span>sh000001
+python<span class="w"> </span>backtest_strategy_portfolio.py<span class="w"> </span>--tier<span class="w"> </span>all<span class="w"> </span>--segment<span class="w"> </span>all<span class="w"> </span>--benchmark<span class="w"> </span>sh000001
+<span class="c1"># 4) 退出层 / 滚动 / 寻优</span>
+python<span class="w"> </span>backtest_exit_ablation.py<span class="w"> </span>--tier<span class="w"> </span>激进<span class="w"> </span>--tag<span class="w"> </span>aggr
+python<span class="w"> </span>backtest_exit_ablation.py<span class="w"> </span>--tier<span class="w"> </span>平衡<span class="w"> </span>--tag<span class="w"> </span>bal
+python<span class="w"> </span>backtest_exit_roll.py
+python<span class="w"> </span>backtest_v4_entry_exit_opt.py
+python<span class="w"> </span>backtest_portfolio_overlay_opt.py
+<span class="c1"># 5) 荐股 / 彩票（含 holdout）</span>
+python<span class="w"> </span>backtest_picks.py<span class="w"> </span>--days<span class="w"> </span><span class="m">250</span><span class="w"> </span>--step<span class="w"> </span><span class="m">5</span>
+python<span class="w"> </span>backtest_aggr_lottery.py<span class="w"> </span>--universe<span class="w"> </span>chinext<span class="w"> </span>--segment<span class="w"> </span>val<span class="w"> </span>--grid
+<span class="c1"># 6) 因子实验室（样本复核）</span>
+python<span class="w"> </span>backtest_factor_ablation.py<span class="w"> </span>--stage<span class="w"> </span>all<span class="w"> </span>--sample<span class="w"> </span><span class="m">400</span><span class="w"> </span>--chip-sample<span class="w"> </span><span class="m">100</span><span class="w"> </span>--workers<span class="w"> </span><span class="m">8</span>
+</code></pre></div>
+
+<p><em>免责声明：全部为历史统计研究，不构成投资建议。</em></p>
+<hr>
+<h2 id="附录新旧差异的隔离实验v4-full激进">附录：新旧差异的隔离实验（v4 full:激进）</h2>
+<p>同一份当前 <code>v4_preds.pkl</code>、同一股票池，只切换成交时点与窗口：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>组合</th>
+<th>年化</th>
+<th>回撤</th>
+<th>交易</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 旧窗口（496 日，45 天对齐） + <strong>同日收盘成交</strong>（旧口径）</td>
+<td>+5.5%</td>
+<td>-55.4%</td>
+<td>218</td>
+</tr>
+<tr>
+<td>B 旧窗口 + <strong>早盘信号</strong>（新口径）</td>
+<td><strong>-5.4%</strong></td>
+<td>-54.1%</td>
+<td>210</td>
+</tr>
+<tr>
+<td>C 新窗口（252 日统一） + 早盘信号</td>
+<td>-3.0%</td>
+<td>-56.6%</td>
+<td>149</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>成交时点单独贡献约 -11pp</strong>（A→B）；窗口/生存者口径再贡献约 +2pp（B→C）。</li>
+<li>A 未能精确复现旧报告 +13.6%，差额来自：v4 缓存已按当前数据库重训
+  （数据指纹变化，折边界与预测有差异）、旧代码 <code>highest</code> 初始化/停牌了结等
+  细节；模型 IC 未变（0.0157→0.0159），可排除"模型退化"。</li>
+<li>结论：对均持仓 4~9 日、接近满仓的高换手策略，<strong>"收盘价看到信号再按同一收盘价
+  成交"本身贡献了旧结果的大部分收益</strong>；这与每日荐股（旧池 +2.9% → 新池 -33.6%）
+  相互独立地指向同一结论。</li>
+</ul>
+<hr>
+<h2 id="附录-b成交假设对比t1-收盘-vs-t1-开盘">附录 B：成交假设对比（T+1 收盘 vs T+1 开盘）</h2>
+<p>引擎新增 <code>EXEC_PX=open</code> / <code>--exec open</code> 口径：决策仍只用 T-1 信息，成交价从
+"次日收盘"改为"次日开盘"（跳空包含在成交价内）。预测缓存、窗口、股票池不变。</p>
+<h3 id="b1-v4-三档同一预测同一-252-日窗口">B1. v4 三档（同一预测、同一 252 日窗口）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>收盘成交</th>
+<th>开盘成交</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>full:保守</td>
+<td>-7.2% / -25.3%</td>
+<td>-9.8% / -24.1%</td>
+</tr>
+<tr>
+<td>full:平衡</td>
+<td>-43.2% / -61.0%</td>
+<td>-61.3% / -74.3%</td>
+</tr>
+<tr>
+<td><strong>full:激进</strong></td>
+<td>-3.0% / -56.6%</td>
+<td><strong>+4.0% / -55.9%</strong></td>
+</tr>
+<tr>
+<td>baseline:激进</td>
+<td>-19.8% / -26.9%</td>
+<td>-39.7% / -43.0%</td>
+</tr>
+<tr>
+<td>adaptive:平衡</td>
+<td>-39.3% / -47.9%</td>
+<td>-66.1% / -69.5%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="b2-每股消融组合slot样本外-val-252-日">B2. 每股消融组合（slot，样本外 val 252 日）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>稳健</th>
+<th>均衡</th>
+<th>激进</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>收盘选型 + 收盘成交（基准）</td>
+<td>+2.5% / -10.4%</td>
+<td>-30.6% / -35.9%</td>
+<td>-21.3% / -25.4%</td>
+</tr>
+<tr>
+<td>收盘选型 + <strong>开盘成交</strong></td>
+<td>+0.6% / -12.4%</td>
+<td>-13.4% / -17.7%</td>
+<td>-3.7% / -11.3%</td>
+</tr>
+<tr>
+<td>开盘选型 + 开盘成交</td>
+<td>-14.6% / -22.5%</td>
+<td>-21.3% / -27.0%</td>
+<td>-26.5% / -29.9%</td>
+</tr>
+</tbody>
+</table></div>
+<p>全样本 1000 日：收盘口径 稳健 +13.8% / 均衡 +10.0% / 激进 +17.7%；
+收盘选型+开盘成交变为 +9.0% / -10.2% / +4.3%；开盘选型+开盘成交 +16.1% / +9.8% / +4.1%。</p>
+<ul>
+<li>消融选型本身也随成交价变化：训练集年化中位 稳健 +18.6%→+20.1%、均衡 +22.0%→+23.3%，
+  但验证集年化中位仍在 -1.3~-1.9%（与收盘口径一致），说明<strong>换成交价不改变"选型样本外归零"的结论</strong>。</li>
+</ul>
+<h3 id="b3-退出消融-full默认">B3. 退出消融 Full(默认)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>收盘成交</th>
+<th>开盘成交</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>激进</td>
+<td>-3.0% / -56.6%</td>
+<td>+4.0% / -55.9%（前半段 +104%，后半段 -47%）</td>
+</tr>
+<tr>
+<td>平衡</td>
+<td>-43.2% / -61.0%</td>
+<td>-61.3% / -74.3%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>开盘口径下的头部变体仍集中在"前半段赚钱、后半段回吐"（激进档 top：目标Q90 +37.4%，
+  前半段 +154%、后半段 -25%），选择偏差问题不因成交价改变。</li>
+</ul>
+<h3 id="b4-结论">B4. 结论</h3>
+<ol>
+<li>结果对成交假设<strong>高度敏感</strong>（±10~20pp/年），且方向因策略而异：
+   动量追买类（baseline/adaptive）开盘成交更差（买在跳空上），
+   模型打分类 full:激进 开盘略好；组合层均衡/激进在开盘成交下反而回撤更小。</li>
+<li><strong>没有任何一种成交假设能救回旧报告的数字</strong>：最优组合仍只有个位数年化或为负，
+   且样本外选型依旧归零。旧结论的核心问题不是成交价，而是同日成交 + 幸存者
+   偏差 + val 选参的叠加。</li>
+<li>每日荐股回测本来就是 T+1 开盘成交（无需切换），修复后 -33.6%。</li>
+<li>实盘更接近哪一种：9:30 之后按开盘价/盘中价下单 → 参考 B 节"开盘成交"；
+   尾盘按收盘价下单 → 参考正文"收盘成交"。建议以两者中较差者为决策依据。</li>
+</ol>
+<hr>
+<h2 id="附录-cv5-优化实验横截面组合2026-09-14">附录 C：V5 优化实验（横截面组合，2026-09-14）</h2>
+<p>背景：每股独立选策略被证明样本外归零；v4 决策层在 2026 段亏损。改为测试
+<strong>横截面组合</strong>（每日早盘按 T-1 分数选 TopN 等权、持有 N 日轮换、可加指数
+趋势闸门），统一用"前 60% 选参 / 后 40% 留出"协议。脚本：
+<code>backtest_v5_cross_section.py</code>、<code>backtest_v5_factor_cs.py</code>。</p>
+<h3 id="c1-模型分数横截面v4-预测缓存500-日窗口开盘成交">C1. 模型分数横截面（v4 预测缓存，500 日窗口，开盘成交）</h3>
+<ul>
+<li>单分数（ml_dyn / p_up / q50）× Top{10,20} × 持有{5,10,20} × 闸门{无,MA20,MA60}
+  = 54 组：设计段最优组留出段 <strong>-23.8%</strong>；全部 54 组留出段年化中位 <strong>-30.3%</strong>、
+  最好 +1.0%。</li>
+<li>三模型集成分 + 反转因子（rev5/rev20）扩到 108 组：留出段中位 -41.5%。
+  表现最好的 <code>ens Top20 持有20</code>（设计 +8.0% / 留出 +8.2%）在换切分后不稳：
+  设计比例 0.5 时留出 -25.6%，Top30/40 留出 -2.7%/-3.0%。</li>
+</ul>
+<h3 id="c2-v4-决策层跨段复核同一预测500-日窗口两段各-300200-日">C2. v4 决策层跨段复核（同一预测，500 日窗口两段各 300/200 日）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th>设计段</th>
+<th>留出段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>full:保守</td>
+<td>-10.9%</td>
+<td>+3.5%</td>
+</tr>
+<tr>
+<td>full:平衡</td>
+<td>-21.0%</td>
+<td>-49.2%</td>
+</tr>
+<tr>
+<td>full:激进</td>
+<td>+0.1%</td>
+<td>-23.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>（此前 252 日窗口 full:激进 开盘 +4.0% 属于特定窗口，跨段不复现。）</p>
+<h3 id="c3-稳定因子集横截面factor_lab-稳定因子量能l2同行业l3同市值">C3. 稳定因子集横截面（factor_lab 稳定因子：量能/L2同行业/L3同市值/</h3>
+<p>筹码压力/BIAS20/BIAS60/VOLA20；方向由训练段定，验证段测试；250 只面板）</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>H1 年化</th>
+<th>H2 年化</th>
+<th>全段年化/回撤/Calmar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top20 持有5（无闸门）</td>
+<td>+60.6%</td>
+<td>-35.7%</td>
+<td>+14.1% / -27.1% / 0.52</td>
+</tr>
+<tr>
+<td>Top10 持有5 + MA20 闸门</td>
+<td>+28.6%</td>
+<td><strong>+2.6%</strong></td>
+<td>+14.9% / -19.4% / 0.77</td>
+</tr>
+<tr>
+<td>上证基准（同区间）</td>
+<td>+35.5%</td>
+<td>-7.8%</td>
+<td>+11.7%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>这是唯一"两段都为正"的候选：Top10+持有5+MA20 全段超额约 +3pp、H2 抗跌
+  （+2.6% vs 指数 -7.8%），但 H1 跑输指数，且配置邻域不稳（Top20 持有5 H2 -11%、
+  持有10 H2 -30%），不能据此宣称稳健 alpha。</li>
+<li><strong>全 A 面板复测进行中</strong>（重建 5077 只面板 → 自动跑 Top10/20/30、持有5/10），
+  结果见 <code>research/v5_factor_cs_full_*.json</code> 与 <code>research/rerun_20260913/
+  factor_cs_full.log</code>。若全市场复测同样成立，才考虑作为 V5 备选策略。</li>
+</ul>
+<h3 id="c4-结论">C4. 结论</h3>
+<ol>
+<li>在现有数据/信号上，<strong>没有找到既稳健又显著优于基准的可交易 alpha</strong>；
+   横截面 ML 排序、集成、反转、v4 决策层在留出段全部失败。</li>
+<li>稳定因子合成分 + 趋势闸门是唯一有正迹象的方向，但证据强度不足，
+   依赖面板范围与参数邻域，需全 A 复测确认。</li>
+<li>若全 A 复测失败，V5 的正确定位应是"分析与风控工具"（低换手、基准对照、
+   诚实披露），而不是高收益策略；进一步提升需要新数据源（资金流/分钟级/
+   基本面）或改变目标函数。</li>
+</ol>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-analyzer" target="_blank" rel="noopener noreferrer">stock-analyzer</a>，原始文件 <code>reports/回测复核报告_20260913.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-analyzer/blob/main/reports/%E5%9B%9E%E6%B5%8B%E5%A4%8D%E6%A0%B8%E6%8A%A5%E5%91%8A_20260913.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-analyzer-code-review/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-analyzer · 代码审查</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-analyzer-overfit-check/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-analyzer · 过拟合自检</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

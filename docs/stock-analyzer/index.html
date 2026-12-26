@@ -1,0 +1,2821 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-analyzer · 多市场统计研究工具 · 獨白文档终端</title>
+<meta name="description" content="多市场股票统计研究工具：历史形态相似度匹配 + sm701 模型直出 + 三档组合策略 + 全量回测，本地 GUI 与 CLI。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-analyzer/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-analyzer · 多市场统计研究工具">
+<meta property="og:description" content="多市场股票统计研究工具：历史形态相似度匹配 + sm701 模型直出 + 三档组合策略 + 全量回测，本地 GUI 与 CLI。">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-analyzer/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SAN · 策略工具</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">113 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">40</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#功能亮点" data-toc="功能亮点"><span class="toc-n mono">01</span><span class="toc-t">功能亮点</span></a></li><li class="toc-l3"><a href="#截图" data-toc="截图"><span class="toc-n mono">·</span><span class="toc-t">截图</span></a></li><li class="toc-l2"><a href="#快速开始" data-toc="快速开始"><span class="toc-n mono">02</span><span class="toc-t">快速开始</span></a></li><li class="toc-l3"><a href="#环境" data-toc="环境"><span class="toc-n mono">·</span><span class="toc-t">环境</span></a></li><li class="toc-l3"><a href="#gui推荐" data-toc="gui推荐"><span class="toc-n mono">·</span><span class="toc-t">GUI（推荐）</span></a></li><li class="toc-l3"><a href="#cli" data-toc="cli"><span class="toc-n mono">·</span><span class="toc-t">CLI</span></a></li><li class="toc-l3"><a href="#一键全量回测gui-内置-桌面快捷方式" data-toc="一键全量回测gui-内置-桌面快捷方式"><span class="toc-n mono">·</span><span class="toc-t">一键全量回测（GUI 内置 / 桌面快捷方式）</span></a></li><li class="toc-l3"><a href="#数据准备可选首次换机" data-toc="数据准备可选首次换机"><span class="toc-n mono">·</span><span class="toc-t">数据准备（可选，首次/换机）</span></a></li><li class="toc-l2"><a href="#回测报告2026-12-13-批次数据截至-2026-12-11" data-toc="回测报告2026-12-13-批次数据截至-2026-12-11"><span class="toc-n mono">03</span><span class="toc-t">回测报告（2026-12-13 批次，数据截至 2026-12-11）</span></a></li><li class="toc-l3"><a href="#全期-四口径-三档组合相位平均含全部费用" data-toc="全期-四口径-三档组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">全期 · 四口径 × 三档（组合相位平均，含全部费用）</span></a></li><li class="toc-l3"><a href="#auto-三档切换回测v731大盘-boll-三等分" data-toc="auto-三档切换回测v731大盘-boll-三等分"><span class="toc-n mono">·</span><span class="toc-t">auto 三档切换回测（v7.3.1，大盘 BOLL 三等分）</span></a></li><li class="toc-l3"><a href="#分段组合总收益稳健-均衡-激进" data-toc="分段组合总收益稳健-均衡-激进"><span class="toc-n mono">·</span><span class="toc-t">分段（组合总收益：稳健 / 均衡 / 激进）</span></a></li><li class="toc-l3"><a href="#10-万元荐股组合回测v620-新增backtestsbacktest_picks10py" data-toc="10-万元荐股组合回测v620-新增backtestsbacktest_picks10py"><span class="toc-n mono">·</span><span class="toc-t">10 万元荐股组合回测（v6.2.0 新增，backtests/backtest_picks10.py）</span></a></li><li class="toc-l3"><a href="#选股回测验证v755659backtestsselection_validationpy" data-toc="选股回测验证v755659backtestsselection_validationpy"><span class="toc-n mono">·</span><span class="toc-t">选股回测验证（v7.5.56~59，backtests/selection_validation.py）</span></a></li><li class="toc-l3"><a href="#sm701精选1205与选股风格验证v75782024-01-起前向验证" data-toc="sm701精选1205与选股风格验证v75782024-01-起前向验证"><span class="toc-n mono">·</span><span class="toc-t">sm701精选(1205)与选股风格验证（v7.5.78，2024-01 起前向验证）</span></a></li><li class="toc-l2"><a href="#三档策略v623-定版稳健档-v631-收紧v650-重构v730-起-test-实验档已删除sm701-改外接算法" data-toc="三档策略v623-定版稳健档-v631-收紧v650-重构v730-起-test-实验档已删除sm701-改外接算法"><span class="toc-n mono">04</span><span class="toc-t">三档策略（v6.2.3 定版；稳健档 v6.3.1 收紧；v6.5.0 重构；v7.3.0 起 test 实验档已删除，sm701 改外接算法）</span></a></li><li class="toc-l3"><a href="#全a-口径full" data-toc="全a-口径full"><span class="toc-n mono">·</span><span class="toc-t">全A 口径（full）</span></a></li><li class="toc-l3"><a href="#沪深主板-口径main" data-toc="沪深主板-口径main"><span class="toc-n mono">·</span><span class="toc-t">沪深主板 口径（main）</span></a></li><li class="toc-l3"><a href="#etf-口径etf与-全a含etfall_etfv612" data-toc="etf-口径etf与-全a含etfall_etfv612"><span class="toc-n mono">·</span><span class="toc-t">ETF 口径（etf）与 全A含ETF（all_etf）（v6.1.2）</span></a></li><li class="toc-l3"><a href="#sm701-外接算法v730test-实验档已删除v740-兼容新克隆" data-toc="sm701-外接算法v730test-实验档已删除v740-兼容新克隆"><span class="toc-n mono">·</span><span class="toc-t">sm701 外接算法（v7.3.0；test 实验档已删除；v7.4.0 兼容新克隆）</span></a></li><li class="toc-l3"><a href="#sm701-全库对照v664是否替换三档生产策略" data-toc="sm701-全库对照v664是否替换三档生产策略"><span class="toc-n mono">·</span><span class="toc-t">sm701 全库对照（v6.6.4，是否替换三档生产策略）</span></a></li><li class="toc-l3"><a href="#sm701-全库对照v664是否替换三档生产策略_1" data-toc="sm701-全库对照v664是否替换三档生产策略_1"><span class="toc-n mono">·</span><span class="toc-t">sm701 全库对照（v6.6.4，是否替换三档生产策略）</span></a></li><li class="toc-l3"><a href="#策略原理" data-toc="策略原理"><span class="toc-n mono">·</span><span class="toc-t">策略原理</span></a></li><li class="toc-l3"><a href="#激进档-板块轮动策略v623-定名原高风险档-v619-开发" data-toc="激进档-板块轮动策略v623-定名原高风险档-v619-开发"><span class="toc-n mono">·</span><span class="toc-t">激进档 = 板块轮动策略（v6.2.3 定名，原高风险档 v6.1.9 开发）</span></a></li><li class="toc-l3"><a href="#三档引擎实现细则" data-toc="三档引擎实现细则"><span class="toc-n mono">·</span><span class="toc-t">三档引擎实现细则</span></a></li><li class="toc-l3"><a href="#消融算法细则13-类信号全部本地计算ai-不参与" data-toc="消融算法细则13-类信号全部本地计算ai-不参与"><span class="toc-n mono">·</span><span class="toc-t">消融算法细则（13 类信号，全部本地计算、AI 不参与）</span></a></li><li class="toc-l3"><a href="#消融的事件回测口径与选优" data-toc="消融的事件回测口径与选优"><span class="toc-n mono">·</span><span class="toc-t">消融的事件回测口径与选优</span></a></li><li class="toc-l3"><a href="#性能与-numpy-加速v613" data-toc="性能与-numpy-加速v613"><span class="toc-n mono">·</span><span class="toc-t">性能与 numpy 加速（v6.1.3）</span></a></li><li class="toc-l3"><a href="#界面与主题v615-ui-优化" data-toc="界面与主题v615-ui-优化"><span class="toc-n mono">·</span><span class="toc-t">界面与主题（v6.1.5 UI 优化）</span></a></li><li class="toc-l2"><a href="#外部策略股票策略工坊导入v660" data-toc="外部策略股票策略工坊导入v660"><span class="toc-n mono">05</span><span class="toc-t">外部策略（股票策略工坊导入，v6.6.0）</span></a></li><li class="toc-l2"><a href="#运行与复现" data-toc="运行与复现"><span class="toc-n mono">06</span><span class="toc-t">运行与复现</span></a></li><li class="toc-l3"><a href="#研究复现脚本全在-backtests" data-toc="研究复现脚本全在-backtests"><span class="toc-n mono">·</span><span class="toc-t">研究复现（脚本全在 backtests/）</span></a></li><li class="toc-l3"><a href="#生产端-guipython-stock_guipy" data-toc="生产端-guipython-stock_guipy"><span class="toc-n mono">·</span><span class="toc-t">生产端 · GUI（python stock_gui.py）</span></a></li><li class="toc-l3"><a href="#生产端-clipython-stock_predictpy" data-toc="生产端-clipython-stock_predictpy"><span class="toc-n mono">·</span><span class="toc-t">生产端 · CLI（python stock_predict.py）</span></a></li><li class="toc-l2"><a href="#旧结论与历史说明" data-toc="旧结论与历史说明"><span class="toc-n mono">07</span><span class="toc-t">旧结论与历史说明</span></a></li><li class="toc-l2"><a href="#数据与缓存" data-toc="数据与缓存"><span class="toc-n mono">08</span><span class="toc-t">数据与缓存</span></a></li><li class="toc-l2"><a href="#项目文件" data-toc="项目文件"><span class="toc-n mono">09</span><span class="toc-t">项目文件</span></a></li><li class="toc-l2"><a href="#已知局限" data-toc="已知局限"><span class="toc-n mono">10</span><span class="toc-t">已知局限</span></a></li><li class="toc-l2"><a href="#文档索引" data-toc="文档索引"><span class="toc-n mono">11</span><span class="toc-t">文档索引</span></a></li><li class="toc-l2"><a href="#许可证" data-toc="许可证"><span class="toc-n mono">12</span><span class="toc-t">许可证</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SAN</span><span class="slash">/</span><span class="zh">TOOLS · 策略工具</span>
+        </div>
+        <h1 class="doc-title">stock-analyzer · 多市场统计研究工具</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-chart"></use></svg><span class="mono">SAN</span><span class="meta-zh">stock-analyzer</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">113</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">139.7</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">12</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">40</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#功能亮点" data-toc="功能亮点"><span class="toc-n mono">01</span><span class="toc-t">功能亮点</span></a></li><li class="toc-l3"><a href="#截图" data-toc="截图"><span class="toc-n mono">·</span><span class="toc-t">截图</span></a></li><li class="toc-l2"><a href="#快速开始" data-toc="快速开始"><span class="toc-n mono">02</span><span class="toc-t">快速开始</span></a></li><li class="toc-l3"><a href="#环境" data-toc="环境"><span class="toc-n mono">·</span><span class="toc-t">环境</span></a></li><li class="toc-l3"><a href="#gui推荐" data-toc="gui推荐"><span class="toc-n mono">·</span><span class="toc-t">GUI（推荐）</span></a></li><li class="toc-l3"><a href="#cli" data-toc="cli"><span class="toc-n mono">·</span><span class="toc-t">CLI</span></a></li><li class="toc-l3"><a href="#一键全量回测gui-内置-桌面快捷方式" data-toc="一键全量回测gui-内置-桌面快捷方式"><span class="toc-n mono">·</span><span class="toc-t">一键全量回测（GUI 内置 / 桌面快捷方式）</span></a></li><li class="toc-l3"><a href="#数据准备可选首次换机" data-toc="数据准备可选首次换机"><span class="toc-n mono">·</span><span class="toc-t">数据准备（可选，首次/换机）</span></a></li><li class="toc-l2"><a href="#回测报告2026-12-13-批次数据截至-2026-12-11" data-toc="回测报告2026-12-13-批次数据截至-2026-12-11"><span class="toc-n mono">03</span><span class="toc-t">回测报告（2026-12-13 批次，数据截至 2026-12-11）</span></a></li><li class="toc-l3"><a href="#全期-四口径-三档组合相位平均含全部费用" data-toc="全期-四口径-三档组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">全期 · 四口径 × 三档（组合相位平均，含全部费用）</span></a></li><li class="toc-l3"><a href="#auto-三档切换回测v731大盘-boll-三等分" data-toc="auto-三档切换回测v731大盘-boll-三等分"><span class="toc-n mono">·</span><span class="toc-t">auto 三档切换回测（v7.3.1，大盘 BOLL 三等分）</span></a></li><li class="toc-l3"><a href="#分段组合总收益稳健-均衡-激进" data-toc="分段组合总收益稳健-均衡-激进"><span class="toc-n mono">·</span><span class="toc-t">分段（组合总收益：稳健 / 均衡 / 激进）</span></a></li><li class="toc-l3"><a href="#10-万元荐股组合回测v620-新增backtestsbacktest_picks10py" data-toc="10-万元荐股组合回测v620-新增backtestsbacktest_picks10py"><span class="toc-n mono">·</span><span class="toc-t">10 万元荐股组合回测（v6.2.0 新增，backtests/backtest_picks10.py）</span></a></li><li class="toc-l3"><a href="#选股回测验证v755659backtestsselection_validationpy" data-toc="选股回测验证v755659backtestsselection_validationpy"><span class="toc-n mono">·</span><span class="toc-t">选股回测验证（v7.5.56~59，backtests/selection_validation.py）</span></a></li><li class="toc-l3"><a href="#sm701精选1205与选股风格验证v75782024-01-起前向验证" data-toc="sm701精选1205与选股风格验证v75782024-01-起前向验证"><span class="toc-n mono">·</span><span class="toc-t">sm701精选(1205)与选股风格验证（v7.5.78，2024-01 起前向验证）</span></a></li><li class="toc-l2"><a href="#三档策略v623-定版稳健档-v631-收紧v650-重构v730-起-test-实验档已删除sm701-改外接算法" data-toc="三档策略v623-定版稳健档-v631-收紧v650-重构v730-起-test-实验档已删除sm701-改外接算法"><span class="toc-n mono">04</span><span class="toc-t">三档策略（v6.2.3 定版；稳健档 v6.3.1 收紧；v6.5.0 重构；v7.3.0 起 test 实验档已删除，sm701 改外接算法）</span></a></li><li class="toc-l3"><a href="#全a-口径full" data-toc="全a-口径full"><span class="toc-n mono">·</span><span class="toc-t">全A 口径（full）</span></a></li><li class="toc-l3"><a href="#沪深主板-口径main" data-toc="沪深主板-口径main"><span class="toc-n mono">·</span><span class="toc-t">沪深主板 口径（main）</span></a></li><li class="toc-l3"><a href="#etf-口径etf与-全a含etfall_etfv612" data-toc="etf-口径etf与-全a含etfall_etfv612"><span class="toc-n mono">·</span><span class="toc-t">ETF 口径（etf）与 全A含ETF（all_etf）（v6.1.2）</span></a></li><li class="toc-l3"><a href="#sm701-外接算法v730test-实验档已删除v740-兼容新克隆" data-toc="sm701-外接算法v730test-实验档已删除v740-兼容新克隆"><span class="toc-n mono">·</span><span class="toc-t">sm701 外接算法（v7.3.0；test 实验档已删除；v7.4.0 兼容新克隆）</span></a></li><li class="toc-l3"><a href="#sm701-全库对照v664是否替换三档生产策略" data-toc="sm701-全库对照v664是否替换三档生产策略"><span class="toc-n mono">·</span><span class="toc-t">sm701 全库对照（v6.6.4，是否替换三档生产策略）</span></a></li><li class="toc-l3"><a href="#sm701-全库对照v664是否替换三档生产策略_1" data-toc="sm701-全库对照v664是否替换三档生产策略_1"><span class="toc-n mono">·</span><span class="toc-t">sm701 全库对照（v6.6.4，是否替换三档生产策略）</span></a></li><li class="toc-l3"><a href="#策略原理" data-toc="策略原理"><span class="toc-n mono">·</span><span class="toc-t">策略原理</span></a></li><li class="toc-l3"><a href="#激进档-板块轮动策略v623-定名原高风险档-v619-开发" data-toc="激进档-板块轮动策略v623-定名原高风险档-v619-开发"><span class="toc-n mono">·</span><span class="toc-t">激进档 = 板块轮动策略（v6.2.3 定名，原高风险档 v6.1.9 开发）</span></a></li><li class="toc-l3"><a href="#三档引擎实现细则" data-toc="三档引擎实现细则"><span class="toc-n mono">·</span><span class="toc-t">三档引擎实现细则</span></a></li><li class="toc-l3"><a href="#消融算法细则13-类信号全部本地计算ai-不参与" data-toc="消融算法细则13-类信号全部本地计算ai-不参与"><span class="toc-n mono">·</span><span class="toc-t">消融算法细则（13 类信号，全部本地计算、AI 不参与）</span></a></li><li class="toc-l3"><a href="#消融的事件回测口径与选优" data-toc="消融的事件回测口径与选优"><span class="toc-n mono">·</span><span class="toc-t">消融的事件回测口径与选优</span></a></li><li class="toc-l3"><a href="#性能与-numpy-加速v613" data-toc="性能与-numpy-加速v613"><span class="toc-n mono">·</span><span class="toc-t">性能与 numpy 加速（v6.1.3）</span></a></li><li class="toc-l3"><a href="#界面与主题v615-ui-优化" data-toc="界面与主题v615-ui-优化"><span class="toc-n mono">·</span><span class="toc-t">界面与主题（v6.1.5 UI 优化）</span></a></li><li class="toc-l2"><a href="#外部策略股票策略工坊导入v660" data-toc="外部策略股票策略工坊导入v660"><span class="toc-n mono">05</span><span class="toc-t">外部策略（股票策略工坊导入，v6.6.0）</span></a></li><li class="toc-l2"><a href="#运行与复现" data-toc="运行与复现"><span class="toc-n mono">06</span><span class="toc-t">运行与复现</span></a></li><li class="toc-l3"><a href="#研究复现脚本全在-backtests" data-toc="研究复现脚本全在-backtests"><span class="toc-n mono">·</span><span class="toc-t">研究复现（脚本全在 backtests/）</span></a></li><li class="toc-l3"><a href="#生产端-guipython-stock_guipy" data-toc="生产端-guipython-stock_guipy"><span class="toc-n mono">·</span><span class="toc-t">生产端 · GUI（python stock_gui.py）</span></a></li><li class="toc-l3"><a href="#生产端-clipython-stock_predictpy" data-toc="生产端-clipython-stock_predictpy"><span class="toc-n mono">·</span><span class="toc-t">生产端 · CLI（python stock_predict.py）</span></a></li><li class="toc-l2"><a href="#旧结论与历史说明" data-toc="旧结论与历史说明"><span class="toc-n mono">07</span><span class="toc-t">旧结论与历史说明</span></a></li><li class="toc-l2"><a href="#数据与缓存" data-toc="数据与缓存"><span class="toc-n mono">08</span><span class="toc-t">数据与缓存</span></a></li><li class="toc-l2"><a href="#项目文件" data-toc="项目文件"><span class="toc-n mono">09</span><span class="toc-t">项目文件</span></a></li><li class="toc-l2"><a href="#已知局限" data-toc="已知局限"><span class="toc-n mono">10</span><span class="toc-t">已知局限</span></a></li><li class="toc-l2"><a href="#文档索引" data-toc="文档索引"><span class="toc-n mono">11</span><span class="toc-t">文档索引</span></a></li><li class="toc-l2"><a href="#许可证" data-toc="许可证"><span class="toc-n mono">12</span><span class="toc-t">许可证</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <p><strong>多市场统计研究工具（A股 / 港股 / 美股 / 期货 / 加密）</strong>：历史形态相似度匹配 +
+sm701 多市场模型直出 + 三档组合策略（A股）+ 全量回测。本地桌面 GUI 与命令行两种
+用法，计算全部在本地完成，AI 分析为可选增强。</p>
+<blockquote>
+<p><strong>免责声明</strong>：所有输出仅为历史数据的统计推断与研究用途，<strong>不构成任何投资建议</strong>。
+股市有风险，入市需谨慎。</p>
+</blockquote>
+<h2 id="功能亮点">功能亮点</h2>
+<ul>
+<li><strong>多市场（v7.0.1，v7.3.0 外接算法化）——港股 / 美股 / 期货 / 加密 一键切换</strong>：
+  顶栏市场下拉，代码前缀 <code>hk00700 / usaapl / fugc / cryptobtcusdt</code>；
+  K线/分时/快照/预测与 A股同库同链路（<strong>v7.5.27 两机协同拉取</strong>：quant 机
+  与本地直连源并行竞速、谁快用谁，日K实测 0.8~1.9s；快照 quant <code>/api/live</code>
+  秒级实时 tick 优先；旧分级链保留为兜底：加密=币安→quant→Yahoo，
+  港美期=quant→TD/Yahoo；加密分时优先 Kraken 公共 OHLC，失败回落 Yahoo）；
+  <strong>实时K线（v7.5.27，行情图表式）</strong>：交易时段（加密 7×24 / 港股
+  09:30-16:00 / 美股 21:30-次日05:00 北京 / 期货日盘+夜盘）最后一根蜡烛
+  与量柱每 3 秒原地变动，不再等 60 秒刷新；<code>ini [predict] live_chart=0</code> 可关；
+  <strong>纳斯达克 23/5 交易（v7.5.34 提前准备）</strong>：2026-12-06 21:00 ET 起美股
+  时段自动切换为周日21:00→周五20:00（ET）、每日 20:00-21:00 维护暂停 +
+  03:55-04:00 切换暂停；夜盘（21:00-03:55 ET）tick/1分K 实时、阶段标注
+  「夜盘·计下一交易日」，日K 不合成夜盘 bar（官方收盘仍 16:00 ET）；
+  <code>ini [predict] us_235=auto/1/0</code>（auto=到点自动生效，可强制开/关）；
+  <strong>这些市场的买卖点由 sm70x 外接算法直出</strong>（cn/hk/us/futures/crypto 各三周期；
+  算法本体在 <code>external/sm701_ext.py</code>，ini <code>[predict] sm701_ext=0</code> 可断开——
+  断开则只看行情）；
+  策略工坊策略可按市场绑定应用（优先于 sm701）；
+  自选池、交易记录账本、指标参数均按市场独立（期货/加密支持杠杆与 T+0）；
+  <strong>加密按 UTC 切日</strong>（v7.5.2）：日K只缓存已完成的 UTC 昨日，盘中实时
+  T 日 bar 由 UTC 快照合成（7×24，显示「UTC 盘中」），不再套 A 股
+  9:30~15:00；sm70x 副本库落后时自动用 quant 机源（同源）/ Yahoo 补齐最新段；
+  网页面板含「多市场 sm701 信号概览」。</li>
+<li><strong>启动动画（v7.7.2，Tk 仿 Qt 纯黑全屏启动页）</strong>：纯黑全屏居中 164px
+  圆角 Logo（PIL 平滑缩放 + 圆角裁剪，缺图回落金色 S）+ 细标题 +
+  200×2px 极简进度条 + 灰色加载提示；窗口透明度 280ms 淡入、加载完成
+  320ms 淡出后显示主窗（最短展示 900ms；无 alpha 平台静默降级）。</li>
+<li><strong>分屏标签页（行情图表式；v7.5.92 行情图表式标签；v7.5.94 工具标签页+新标签页）</strong>：
+  顶部标签统一承载<strong>图表布局 / 7 个工具 / 新标签页</strong>（信号胜率、基本面、数据工具、
+  策略工坊、热力图、行业强度、多股同屏各自为独立标签，不再共用「工具」单标签+内嵌
+  Notebook）；<code>+</code>/<code>Ctrl+T</code>/工具栏「工具」打开 <strong>桌面行情式新标签页</strong>（超级图表、
+  新建图表标签与工具卡片，点卡片即在该标签打开；v7.7.2 修复卡片悬浮经过
+  第三行时按钮高亮闪烁/跳动：卡片固定 88/92px 高度，子控件间移动延迟复查，
+  不再误触发 Leave 复位）；标签支持<strong>拖拽排序</strong>（限制在标签条
+  内、拖出即取消不飞出，蓝色插入线）与<strong>空白处拖拽平移</strong>，也支持滚轮横滚、活动强调线
+  与悬浮反馈、
+  标签显示「布局名 · 标的」、双击就地重命名、中键关闭、右键重命名/新建/
+  左右移/关闭组；<strong>键盘精灵</strong>：任意处直接键入代码/名称自动聚焦代码框并弹出
+  候选浮层（代码前缀优先 + 名称子串，↑↓选择、Enter分析、Esc关闭、点击切换）；快捷键 Ctrl+T 新建、Ctrl+W 关闭、Ctrl+Tab/Ctrl+Shift+Tab
+  切换、F2 重命名；每个标签记忆活动 pane 并随配置持久化；工具栏「分屏」或
+  <code>Ctrl+1/2/4</code> 切 1/2/4 屏，
+  <strong>4 屏默认自选前四</strong>；每屏独立标的/副图指标/缩放/画线/分时，点击后台屏聚焦；
+  顶栏画线工具组（v7.5.64：铅笔左键直接启用直线/右键菜单，直线 / 水平线 /
+  方框 / 撤销 / 清空 / 自动画线 / 自动线显隐，图标全部用 Canvas 矢量绘制、
+  无 emoji），按下工具即启用并可连续画线（Esc/再点退出）；右键拖拽=直线、
+  Ctrl+左键=方框，工具栏菜单也可撤销/清空本股画线。每个图表标题栏有<strong>副图指标下拉</strong>（也可单击副图左上角指标名）；
+  多市场日K优先读本地库（落后时立即显示、后台补最新），港股/美股秒开。</li>
+<li><strong>选股回测验证（v7.5.56；v7.5.57~59 补成本/涨跌停约束、dps 与 sm701 臂、权重 walk-forward）</strong>：
+  <code>backtests/selection_validation.py</code> 三臂同口径对比——多因子 <code>mf</code>（动量20/60、低波、均线、
+  52周高、量能）、<code>dps</code>（<code>daily_pick_score</code> 21 因子 + MA 空头闸门）、<strong><code>sm701</code> 概率</strong>
+  （h1 概率 ≥0.55 选 Top20）；T 日打分 → T+1 开盘买入 → 持有 10 日 → 开盘卖出，
+  含佣金/滑点/印花税、涨停不可买、跌停顺延；输出 IC/ICIR、TopN 净超额、
+  止盈 +10%/止损 -6% 命中率、逐年表；<code>--wf</code> 训练段搜权重（6 因子方向约束
+  Dirichlet 200 组）、验证段只跑一次确认（防过拟合），并给手工权重基线与过拟合差；
+  股票池只取 <code>sh60/sh68/sz00/sz30</code> 个股（v7.5.59 修复：此前按成交额取样会把
+  加密/ETF 混进 A 股横截面）；产物 <code>reports/selection_validation_*.md</code>、
+  <code>reports/selection_walkforward_*.md</code>，结果见「选股回测验证」；</li>
+<li><strong>指数成交量单位修复 + 画线标签可读性（v7.5.63 / v7.5.62）</strong>：通达信指数日K
+  成交量以「手」上报、通用解析按个股「股」/100 → 上证/深成/创业板/科创50 成交量
+  被缩小 <strong>100 倍</strong>；已对指数 ×100 并把库内 4 个指数历史行迁移（对腾讯校验比值 100.0），
+  量图轴/5日均量改用 <code>fmt_vol_cn</code>（亿/万自适应）。自动/AI 画线的区间·方框标签
+  改为深色底框 + 亮色文字（此前与方框同色看不清）；</li>
+<li><strong>画线工具顶栏化 + 自动线可读性（v7.5.64）</strong>：手动画线做成顶栏矢量图标组
+  （铅笔左键直接启用直线、右键菜单；直线/水平线/方框/撤销/清空/自动画线/
+  自动线显隐，32px 纯 Canvas 绘制、不用 emoji），工具<strong>按下即启用并保持</strong>
+  可连续画线（Esc/再点退出）；自动画线改为 400 根长周期两段式（快速预览
+  立即显示→多轮精修擦除重绘）并按语义分色（支撑绿/压力红/趋势金/通道紫/
+  区间蓝），最近的支撑压力加粗、左上角图例、标签自动避让，破位提示带引线，
+  区间淡填充；另：<strong>加密/期货分钟图可手动画线</strong>、国内期货补新浪直连日K/报价
+  与夜盘交易日口径；</li>
+<li><strong>量图均量线（v7.5.65）</strong>：量图副图的「5日均量」改为逐根移动平均
+  折线（不再是全窗一根水平虚线），能直接看出量能是抬升还是衰减；</li>
+<li><strong>A/H溢价策略（v7.5.71）</strong>：双重上市港股新增消融候选「A/H溢价均值回归」——
+  溢价=A股价÷汇率(默认0.92)÷H股价−1，滚动z分数越±1σ时港股低溢价买入/高溢价卖出（A股镜像）；
+  配对自动识别（实测 105 对），无配对的股票该候选自动落选。</li>
+<li><strong>AI 交易知识库（v7.5.53；v7.5.67 加对冲专题）</strong>：内置 18 篇经典书籍/公开文章要点综述（道氏、价格行为、K线、趋势、威科夫、风险仓位、宽度板块、心理、A股规则、回测验证 + <strong>对冲与套期保值</strong>（源自 Hull《期权、期货及其他衍生产品》、Hull &amp; White、Johnson/Ederington 论文与中信套保专题的改写综述：基差、最小方差对冲比、交叉对冲、四项原则、股指期货/期权实务）+ 国家队救市/CEO离任/黑天鹅/政策事件/全球冲击/行业监管/日历效应等七类真实事件复盘），<code>search_knowledge</code> 检索时按标题切块 + 同义扩展；<strong>系统提示词新增【对冲提醒】</strong>：涉及持仓风险/下跌保护或问到相关其他股时顺带提醒对冲工具（股指期货按 β 定手数、ETF 期权保护性认沽、同板块配对须看 β/R²）与基差/展期代价。</li>
+<li><strong>AI 识图（v7.5.51）</strong>：AI 侧栏「带图」开启后，把最近 120 根 K 线（MA5/20/60</li>
+<li>成交量）渲染成 PNG 随消息发送，识图模型可直接看图判形态；「实盘」授权
+  （默认关）控制是否允许 AI 读取持仓/交易记录。<strong>图片 RAG（v7.5.69）</strong>：
+  问题命中经典形态时，自动把《金融市场技术分析》标准形态参考图
+  （头肩/双重底/三角形/旗形/楔形/矩形等 16 张，<code>knowledge/images/</code>）
+  一并附上供多模态模型对照判读（颈线/突破/量能逐项核对），也可调用
+  <code>search_pattern_images</code> 工具检索判读要点。<strong>微型看图模型回退
+  （v7.5.70）</strong>：主模型无原生视觉（DeepSeek 官方纯文本等）时，带图
+  先由本地视觉小模型（默认 <code>qwen2.5vl:3b</code>，ini <code>[ai] vision_model</code>）
+  读图转中文结论再注入主模型（图片不直发文本模型；缺模型/失败时
+  状态提示并回退纯文本）；原生多模态模型仍直发图片。本地路由请求
+  自动 <code>max_tokens=8192</code>+温度≤0.2（sm703 长推理不被截断），且带图
+  工具轮未调 <code>draw_lines</code> 时自动补一轮【画线未完成】强制重试。</li>
+<li><strong>AI Agent（v7.5.36 增强；v7.5.87 接入 Fuyao 新数据；v7.5.88 DuckDB 多窗口兼容）</strong>：可自行 <code>open_stock</code>
+  打开任意股票/ETF/港美期/加密的 K线页并分析；<code>get_order_book</code> 读盘口五档/竞价/
+  挂单量；<code>get_market_overview</code> 拿涨跌家数、涨停/跌停家数、板块涨幅前/后三、
+  主要指数与市场简报，配置 Fuyao Key 时附盘面摘要；新增 <strong>Fuyao 数据工具</strong>
+  <code>get_market_heatmap</code>（全市场/自选热力图与行业强弱）、<code>get_industry_strength</code>
+  （行业强度矩阵与成分）、<code>get_limit_overview</code>（涨停情绪/连板天梯/三池）、
+  <code>get_hot_radar</code>（热股榜/飙升榜/排名走势）、<code>get_dragon_tiger</code>（龙虎榜）、
+  <code>get_watchlist_anomaly</code>（自选异动与严重异动监控），未配 Key 时明确提示并
+  回退本地口径；画线支持水平线/斜线/标注/区间（zones）自由落图。</li>
+<li><strong>分市场交易/融资（v7.5.7；v7.5.12 加密回撤平仓 + 置信度杠杆）</strong>：设置→交易/融资
+  按市场勾选「允许融资」「允许做空」并设杠杆倍数（1~20）；默认关闭/1倍。
+  K线多头显示 B/S，开启做空后空头侧显示 空/多；工具→信号胜率可选
+  总共/多头/空头，分别给出收益/胜率/回撤，总=多空反转系统（不叠加）。
+  <strong>v7.5.9</strong>：回测逐笔同时显示价格收益与<strong>杠杆后收益</strong>（<code>ret_lev</code>），
+  按 0.5% 维持保证金模拟<strong>强平/爆仓</strong>（日内 low/high 触发；跳空按开盘价）；
+  <strong>爆仓后净值重置为 1 继续回测</strong>，曲线标「爆仓重置」、明细标「爆仓（净值重置）」，
+  不再把后段钉死在 0。<strong>置信度自适应杠杆</strong>取自 quant
+  （<code>ai-quant/trading/leverage.py</code>）：<code>1+(上限-1)×clip((概率-conf_lo)/(conf_hi-conf_lo))</code>，
+  设置里的倍数就是上限（融资关闭/无概率=1×；加密默认 conf 0.55→0.60）。
+  K线<strong>买卖点悬停</strong>显示 <code>多/空 X.Xx（上限 Nx）· 调仓至 B 成（名义 E 成）</code>；
+  B 为 quant 单票基准（A股1成、港美期1.92成、加密3.2成，10/5/3 仓口径），
+  E=B×实际杠杆；未融资显示 1.0x，未开做空的 SELL 显示「平多」。
+  加密另默认启用 <strong>MA60 趋势闸门</strong>（BUY 需站上 MA60，开空需跌破 MA60，
+  平仓不受限）；被拦截的 BUY 仍画空心「B闸」并悬停提示，SELL 正常显示。
+  <strong>加密回撤平仓（v7.5.12）</strong>：仅 crypto，权益从峰值回撤达到设定%
+  （默认 50，ini <code>[trade] maxdd_crypto</code>，0=关闭）时平仓，<strong>可继续开仓</strong>；
+  A股/港美期不生效。未计融资利息/融券费、跳空穿价与资金费率。
+  交易记录插件同步读取 <code>[trade]</code> 杠杆（融资关闭=1倍，开启后按倍数）。</li>
+<li><strong>三档组合策略（稳健 / 均衡 / 激进）——v6.2.3 定版，稳健档 v6.3.1 收紧、v6.4.2 再收紧，v6.5.0 重构</strong>：信号只用 T-1 及以前数据、T 日收盘成交，
+  含滑点/佣金/印花税/涨跌停/整手/停牌/退市的完整交易约束；<strong>激进 = 板块轮动策略</strong>——
+  以板块轮动为进攻主线（强势行业选股 + 行业广度闸门、大盘权重降至 40% 让阀门开得更久），
+  Top5/10 日切换、允许打板；<strong>均衡 v6.5.0 起 = 老稳健算法</strong>（v6.4.2 口径：<code>blend</code> 等权 Top10 +
+  <strong>IC 确认层</strong>（历史信号 IC 显著为正 + MA20/60 趋势在场）+ <strong>换仓缓冲带10</strong> + <strong>8%回撤熔断</strong>，
+  10 日调仓、上证 MA20 闸门，中期持有档；原 beta-Top5 / blend_mom-Top20 均衡策略淘汰），
+  <strong>稳健 v6.5.0 起 = 老稳健拉长持有</strong>（Top10 + IC + <strong>8%熔断</strong> 不变，调仓 10→<strong>20 日</strong>、
+  缓冲带 10→<strong>20</strong>，长期低换手档；reb/buffer 取自然数未寻优），
+  详见「三档策略」；
+  （档位沿革：原四档「稳健/均衡/激进/高风险」，v6.2.3 起原稳健策略淘汰、
+  原均衡→稳健、原激进→均衡、原高风险→激进；<strong>v6.5.0 起原 beta/blend_mom 均衡淘汰、
+  均衡接管 v6.4.2 老稳健（10 日），新稳健=老稳健拉长至 20 日</strong>）；</li>
+<li><strong>标准回测</strong>：四口径（全A / 沪深主板 / ETF / 全A含ETF）× 四类产品（组合 / 荐股 /
+  参数敏感性 / 分段），自动生成版本化产物、SVG 图表与本地网页仪表盘；</li>
+<li><strong>个股分析</strong>：形态相似度匹配、买卖点风险偏好（保守/稳健/激进；v6.4.1 起可选
+  <code>test</code>=sm701 模型直出、不消融）信号回放、筹码分布（同花顺口径）、
+  MA/BOLL/MACD/KDJ/RSI/ADX、T+1/T+5 预测与幽灵K线；副图指标 13 种
+  （MACD/KDJ/RSI/ADX/量比 + v7.5.25 新增 CCI/WR/BIAS/OBV/MFI/ROC/PSY/ATR，
+  图例按线色分段着色、多空状态随行情变色）；<strong>预测匹配只参考自身</strong>
+  （v6.5.3：大盘指数项默认不再参与 L1 打分/样本筛选/池匹配，量能与板块照旧；
+  v7.5.1：多日 T+5/T+10 幽灵K的最高/最低改为按历史样本<strong>路径累计</strong>取
+  P75/P25，不再把每日分位连乘，影线不再被逐日放大；
+  旧口径 ini <code>[predict] match_idx_env=1</code> 恢复）；预测价位已按板块涨跌停钳制
+  （v6.5.2热修②）；节假日锚新增<strong>死锁保险</strong>（v6.5.4：指数日K长期断更不再把
+  全库锁死在旧数据，自动退回自然日历强制回补）；<strong>策略消融优先读全市场批量结果</strong>
+  （v6.2.2：<code>tier_picks_from_ablation.py</code> 产出的三档缓存，弹窗秒开），读不到才本地重跑；
+  分析报告显示 <strong><code>名称 (代码) [行业]</code> 与现价后换手率</strong>（v6.3.0）；</li>
+<li><strong>分时视图</strong>：主图价格/均价/昨收与涨跌幅轴、分钟量；副图自动切换为
+  <strong>分时 MACD（DIF/DEA/柱）+ 累计量比</strong>（5 日均量×时间占比，0.8/1.0/1.2 阈值）；
+  <strong>周期与缩放（v7.5.4 / v7.5.5）</strong>：周期下拉 日K/分时/1分/5分/15分/30分/60分，
+  1分及以上显示蜡烛K + VWAP；分时支持滚轮缩放、Shift+滚轮平移、左键拖拽
+  平移、双击回到最新；<strong>分时指标可选（v7.5.29）</strong>：MACD/KDJ/RSI/ADX/CCI/WR
+  （工具栏「分时指标」下拉，量比保留）；<strong>加密 1 分K实时刷新（v7.5.29）</strong>：
+  10 秒级更新、默认 240 根视野，源失败时状态栏警示并显示上次缓存；
+  <strong>面板长宽可调可折叠（v7.5.29）</strong>：主图/成交量/指标副图之间与自选池/
+  右侧栏边缘有<strong>拖拽分隔条</strong>（拖动调高调宽、双击折叠/恢复，尺寸记忆）；
+  图表背景为横纵网格（行情图表式）；
+  <strong>日K手势（v7.5.28 行情图表式）</strong>：滚轮缩放
+  以光标为锚（鼠标下K线不动）、←/→平移、↑/↓或+/-缩放、Home 回最新；
+  右侧栏新增<strong>「数据表格」</strong>面板（当前视野 OHLCV/涨跌%，随缩放平移同步），
+  自选池为多列行情表（代码/名称/现价/涨跌%）；盘中刷新按周期自适应（1分 10s、5分 20s、15分 30s、
+  30/60分 60s）；加密优先 Kraken 公共 OHLC（跨日滚动 720 根，不再按
+  UTC 自然日截断），港美期走 Yahoo 原生周期，A股由腾讯 1 分钟聚合
+  （东财分时兜底）；
+  主图/量图/指标图<strong>同步十字光标</strong>，悬停显示时间、价、涨幅、均价、分钟量、
+  量比与 MACD；切到分时后右侧栏<strong>自动切到「盘口」</strong>，显示集合竞价参考价/
+  匹配量、今开与买卖五档挂单（腾讯优先、3s 刷新，指数显示无五档提示）；
+  <strong>v7.5.28 盘口覆盖全市场</strong>：加密=币安 depth 五档（7×24 实时）、
+  期货=新浪多档、港/美=腾讯五档位（休市/源无档如实提示）；
+  <strong>盘口下方涨跌停股列表</strong>（v7.3.4：东财涨停/跌停池，60s 刷新，显示总家数+
+  前30只，滚轮/滚动条翻动，<strong>点击股票名称一键分析</strong>，切股时五档自动跟随）；
+  <strong>盘前 9:15~9:30 不生成彩色 T 日 K</strong>（预测锚昨收、标「今日(T)」；
+  行情快照缺时间时同样按盘前处理，不会把 T 日预测/幽灵K标成 T+1），
+  盘中真实 T 日 bar 出现后，T 日预测以虚线空心叠加在同一根 K 上；</li>
+<li><strong>外部策略导入（v6.6.0，股票策略工坊）</strong>：设置→外部策略可导入本地
+  桌面目录 <code>stock_strategy_studio</code> 的自定义策略 JSON（42 个技术指标、AND/OR、上穿/下穿、
+  区间、较前值升/降）。启用后单股买卖点直接按导入规则生成，<strong>不参与消融、
+  不使用风险偏好</strong>，交易层改用<strong>止损% / 止盈% / 最长持有天数</strong>显式参数；
+  信号胜率面板、交易明细与导出同步支持；</li>
+<li><strong>异动·全市场相似历史（v6.3.0，激进/均衡档默认开启，可回测）</strong>：个股近 20 个交易日
+  「单日或 5 日累计涨跌超出自身历史 99.5 分位（底线 5%/10%）」即触发；系统在
+  全市场历史异动中按 K线形态 + 事件后路径 + 量比 + 换手率 + RSI + 波动率匹配
+  最相似的 50 例，统计它们在「事件后第 k 日」的未来 1/3/5 日表现；方向明确
+  （次日上行≥55% 且均收正 / ≤45% 且均收负）时<strong>覆盖原策略买卖点</strong>，激进档
+  相似样本次日封板率 ≥30% 附打板价提示；样本分歧则维持原策略。历史信号由
+  因果信号生成器 <code>_sig_analog</code> 产出，<strong>并入图表与单股回测统计，并作为
+  「异动·全市场相似」算法进入消融候选池（13 算法，可被三档选型选中）</strong>。
+  示例：龙版传媒 2026-09-08 的 5 日 +59.8% 超历史分位触发，相似样本次日
+  上行 56%、3日均 -0.9%，结论为分歧「观察」（不改判）。设置→预测参数可关。
+  <strong>全市场首跑结论（v6.3.0，7183 只有效消融）</strong>：analog 入选稳健档 132 只
+  （1.84%）、均衡档 91 只（1.27%）；候选描述性 IC 中位 IC1 +0.058 / IC5
+  +0.041（53.5% 为正），优于 LGBM/L2、低于筹码峰；逐股导出 321 行覆盖
+  156 只（入选偏差样本，收益不可与全市场中位直接比）；</li>
+<li><strong>基本面信息（v6.2.1，工具页）</strong>：东财 F10 历史财报关键数据（近 12 期：营收/净利及同比、
+  扣非、EPS、ROE、毛利率/净利率、负债率、每股经营现金流）表格展示 + 本地规则引擎分析
+  （成长性/增收不增利/扣非背离/盈利质量/财务风险/综合结论），多源容灾+熔断，6 小时缓存；</li>
+<li><strong>数据层</strong>：腾讯/新浪/东财/网易多源容灾 + 熔断自愈 + 本地 SQLite 缓存
+  （全库 <strong>2796 万根</strong>日K / 11,015 个代码，2026-12-12 实测，含多市场并入数据）；
+  代码表含
+  <strong>换手率 / 动态PE / PB 快照</strong>（v6.2.4，东财 clist 主源 + 腾讯行情备用通道）；</li>
+<li><strong>每日荐股</strong>：三档组合目标持仓（稳健/均衡/激进）或 <strong>18 策略共振综合</strong>
+  （v6.1.6，多策略命中数+均分排序）；<strong>v6.2.0 起三档模式走「IC 确认层 + 综合分 Top10」</strong>——
+  先过滤「历史信号 IC 显著为正（120 日窗 IC&gt;0 且 t≥2）且趋势指标在场」的股票再按档位
+  评分取 Top10，资金按只均分（10 万 = 10 只 × 约 1 万，组合口径），确认不足宁缺毋滥；
+  <strong>v6.5.0 起稳健/均衡同为 blend-Top10+IC+熔断8%</strong>（稳健 20 日调仓/缓冲20 长期持有，
+  均衡 10 日调仓/缓冲10 中期持有）；
+  按设置中的行业/板块权限过滤，<strong>默认剔除动态 PE≤0（亏损）股</strong>
+  （v6.2.4，ini <code>[picks] exclude_loss=0</code> 可关；估值快照来自代码表刷新，
+  不参与历史回测），给出建议手数/金额/参考止损；</li>
+<li><strong><code>sm701</code> 外接算法（v7.3.0 起，替代已删除的 <code>test</code> 实验档；v7.4.0 兼容新克隆）</strong>：
+  以「外接算法」形态隔离接入本地 <code>sm70x</code> 数据目录——代码在 <code>external/sm701_ext.py</code>
+  （适配层本文件入库；sm701 数据+模型目录在仓库外，git 不分发，
+  <code>build_client_zip.py</code> 打包后自检私有文件名/特征名）。开关：
+  <code>ini [predict] sm701_ext</code>（默认 1 接入；0=断开，hk/us/futures/crypto 只看行情不出买卖点，
+  A股消融剔除候选）与 <code>ini [predict] sm701_ablation</code>（默认 1；0=不参加 A 股单股
+  策略消融；两项也可在 设置→预测参数 勾选，关断时同时禁用缓存残留的
+  sm701 策略（v7.3.5））。多市场：cn/hk/us/futures/<strong>crypto</strong> 各有生产三周期模型
+  （<code>prod_{hk|us|fut|crypto}_h{1,5,10}_tech.txt</code> 等权平均），样本外概率落盘 +
+  全市场截面实时复算（v7.3.5 口径）；
+  <strong>加密小时模型（v7.5.6，本地可选）</strong>：本地 sm70x 数据目录存在
+  <code>output/crypto_hourly_daily_probs.csv.gz</code> 时，crypto 买卖点优先用
+  <code>prod_crypto_hourly_k24</code> 小时模型（每 UTC 日最后一小时概率），日线
+  h1/h5/h10 作兜底；模型/小时库/生成脚本均在仓库外，git 不分发、不上传；
+  可用数据目录内的同步脚本从 quant 数据服务拉取并重算（脚本按实际部署放置，
+  不在仓库内）；
+  <strong>sm702 止损否决（v7.5.11，默认关）</strong>：设置→外部策略 勾选后只读
+  <code>sm702/outputs_crypto/</code>（位于本地 sm70x 数据目录，可用 <code>SM702_DIR</code> 指定）
+  的 walk-forward 预测与最新信号；crypto
+  BUY 连续 N 日处于止损概率 top-q 时否决（图上空心「B否」），仓位倍数按
+  sm702 胜率缩放（可调 q / persist / mult_scale / mult_max / min_rate）。
+  sm701 的买卖阈值与开关也移到该页（内调参）；模型/数据仍在仓库外、不上传；
+  <strong>云 API 兜底（v7.5.21）</strong>：本地没有 sm70x 模型时，可在 设置→外部策略
+  填写 StockModel 云 Key（服务地址形如 <code>https://&lt;quant-host&gt;/platform</code>，
+  可在设置或环境变量 <code>SM701_API_URL</code> 配置；<code>sk-sm-…</code>；环境变量
+  <code>SM701_API_KEY</code> 优先，避免明文落盘），用云端
+  「最新数据时点」概率给 hk/us/期货/加密 出最新一日 sm701 买卖点
+  （云端不发布历史概率序列，历史回测仍需本地模型；Key 无效/余额不足/
+  限流均不计费，内置 2 秒节流 + 5 分钟结果缓存）；「测试连接」调
+  <code>/v1/balance</code> 显示余额与限流，未填 Key 时只探活 <code>/health</code>；
+  「试算当前股票」真调一次 <code>/v1/predict</code>（¥0.10）显示概率/模型/数据时点；</li>
+</ul>
+<p>策略工坊绑定优先。<strong>v7.5.9</strong>：crypto 默认启用 <code>[trade] trend_crypto=1</code>
+  ——收盘跌破 MA60 的 BUY 不生成（不逆势抄底），SELL 保留用于离场；
+  回测层开空同样要求收盘跌破 MA60，平仓不受限。本地 <code>crypto_hourly.db</code>
+  可从 quant 快照拷贝/校验并重算日聚合概率（库与模型仍在仓库外、不上传）。
+  v7.4.0：行情库兼容
+  <code>global_daily.db</code>（默认位于本地桌面目录，可用 <code>SM70_DB</code> 指定；统一
+  <code>daily_bars.market</code> 表）；模型 .txt 被 git 转成 CRLF 也能加载；<code>stock_cache.db</code> /
+  历史预测文件缺失时自动降级（主库行情 + 实时复算）；路径可用
+  <code>SM70_DIR/DB/MODEL/PRED</code>（兼容 <code>SM701_*</code>）。<strong>关于页</strong>仅在检测到
+  sm701/sm702 等真实外接目录时显示「已连接 + Powered by」品牌图
+  （v7.5.2），开源无模型环境不显示任何 SM 标识。
+  <strong>注意</strong>：sm701 是「次日开盘买→收盘卖」的日内口径，A 股 T+1 不可当日卖出，
+ 与本仓库 T 收盘口径回测错位（详见「三档策略」末 sm701 对照节），仅作研究观察；
+- <strong>quant 每日消融数据接入（v7.4.2；v7.4.9 quant-only；v7.5.60/61 quant 优先；v7.5.90 默认 quant）</strong>：
+  工具→数据工具「quant 消融数据接入」→「立即同步最新消融」，或启动/切股时自动
+  后台同步默认 quant 数据服务的 <code>public/ablation/latest.csv</code>
+  （服务地址可用 <code>ini [predict] ablation_url</code> 或 <code>ablation_quant.py --base</code>
+  配置；兼容旧 <code>/downloads/...</code> 与 <code>/platform/downloads/...</code> 路径）——
+  约 5460 只 × 保守/稳健/激进三档策略 + 验证指标；
+  转换后写 <code>research/ablation_gui_cache.json</code>，三档窗/全部组合直接可用，
+  还可「应用推荐档到全部策略缓存」；quant 批次可能周更，缓存按批次 ts 与
+  文件 mtime 取新、有效期 30 天。<strong>默认 quant 为消融来源</strong>
+  （<code>ablation_sync=1</code>、<code>local_ablation=0</code>）：<strong>不再本地跑消融</strong>，旧策略过期
+  强制换 quant 推荐档；缓存缺失自动下载，ETF/指数等未覆盖标的明确提示；
+  如需本地回退/重算，在设置→预测参数勾选「允许本地消融」或设
+  <code>ini [predict] local_ablation=1</code>（quant 连续失败达 <code>ablation_retries</code>
+  次后才回退本地，成功即清零）。<code>ini [predict] ablation_sync=0</code> 关自动同步、
+  <code>ablation_url</code> 换源；也可单独运行 <code>python ablation_quant.py</code>（<code>--offline</code>
+  用已下载文件、<code>--file</code> 指定本地 CSV）。原始数据存 <code>research/ablation_quant/</code>，不入库。
+  <strong>消融结果消费方式（v7.5.89）</strong>：设置→预测参数→消融策略选择支持
+  「三档推荐 / 全部组合 / <strong>自动选择</strong>」；自动选择免弹窗，按消融推荐档
+  自动写入策略缓存并重新分析。
+- <strong>auto 风险偏好（v7.3.1，<code>ini [predict] risk_mode=auto</code>）</strong>：大盘 BOLL
+  三等分自动切换——上证收盘在 BOLL(20,2) 带内位置下 1/3→保守（贴下轨）、
+  中 1/3→稳健（中轨附近）、上 1/3→激进（贴上轨），单股交易层参数与信号
+  兜底档随之切换，消融算法不变，无前视（复测时点样本 auto 年化 15.7%，
+  见下「auto 三档切换回测」）；组合层同套规则在
+  <code>backtests/backtest_tiers_auto.py</code>（映射 稳/均/激 三档）；
+- <strong>AI 分析（可选）</strong>：OpenAI 兼容接口，多轮问答、数据上下文缓存、AI 自动选档；
+  <strong>AI Agent 嵌入主界面右侧栏</strong>（竖栏约 29% 宽度，Tk 原生聊天界面；
+  右侧栏下拉选择「AI Agent」）：可切换股票/模型，深度思考开关/强度、
+  工具取数、联网开关均为一次性会话选项（不写设置），输入栏下方显示
+  token/缓存命中率/预计成本；联网检索接入 quant 多引擎（必应 / Google News /
+  DuckDuckGo，宏观另加 WSJ/Investing RSS）；
+  <strong>OpenAI 兼容模型支持按需工具取数</strong>（首轮只给核心快照，AI 自行调用
+  K线/指标/预测/样本/市场/筹码/财报/分时/资讯工具；DeepSeek 官方、
+  Claude Haiku、GLM、Kimi 等均可）、<strong>多接口列表（v7.5.28）</strong>：设置→AI 接口
+  「接口列表…」可<strong>添加任意多个</strong> OpenAI 兼容接口（名称/地址/Key/启用），
+  模型下拉<strong>聚合所有接口</strong>的模型（显示「接口名/模型ID」，选中自动路由到
+  对应接口），不再单接口写死；<strong>深度思考默认开且强度 max</strong>
+  （侧栏/设置可改，仅 DeepSeek 官方发送思考参数）与<strong>扩展 AI 画线</strong>（斜线/射线/文字标注/区间色块）；
+  <strong>提示词随风险偏好动态生成</strong>（v6.1.7 热修②）：保守=等确认/轻仓、稳健=兼顾、
+  <strong>激进（最高档）=板块轮动进攻、接受大波动、可直接给打板（涨停价）建议、禁用「等企稳/观望」搪塞</strong>；
+- <strong>设置分区导航 + 指标参数可调（v6.3.2；v7.5.30 内嵌右侧栏）</strong>：设置改
+  <strong>PyCharm 式左侧分区</strong>（外观 / 预测参数 / 交易/融资 / 外部策略 / 指标参数 /
+  荐股 / AI 接口 / 数据源 / 关于），点选切页；<strong>v7.5.30 起不再单独弹窗</strong>——
+  嵌入右侧栏「设置」面板（自动加宽，保存后自动切回预测参考）；
+  <strong>指标参数可在设置内调整并持久化</strong>（ini <code>[inds]</code>）：MACD 快/慢/信号、
+  KDJ N/M1/M2、RSI 短/长、BOLL 周期/倍数、<strong>ADX 周期/平滑/趋势阈值</strong>，
+  带范围钳制与「恢复默认指标参数」；默认值与原硬编码一致，保存后重新分析生效；
+  分析页标签（RSI/BOLL/ADX）随参数动态显示；作者信息移至「关于」页最下方；
+- <strong>Qt 大版本 v7.7.7 ~ v7.8.0（PySide6 / PyQt6 完整界面）</strong>：
+  <strong>Chrome 风格标签栏（v7.7.8）</strong>：<code>+</code> 按钮紧贴最后一个标签右侧 4px，随新增/
+  关闭/拖拽/缩放自动重排；独立启动路由 <code>stock_launcher.py</code>（按 <code>--renderer</code> /
+  <code>STOCK_RENDERER</code> / ini <code>[ui] renderer</code> 直接分发 Qt 或 Tk，不再先启动
+  <code>stock_gui.py</code> 再转 Qt），Qt 设置 <code>desktopFileName/applicationName =
+  stock-predict</code> 对齐 <code>.desktop</code> 的 <code>StartupWMClass</code>，dock 启动后窗口正确归组、
+  不再显示为独立窗口（v7.7.8）。<strong>会话恢复（v7.7.9）</strong>：重启后自动恢复已打开的
+  标签页（图表布局/分屏/标的、工具页、首页）、右侧当前面板与 Fuyao 子页（含
+  龙虎榜），关闭窗口强制落盘、平时 350ms 防抖。<strong>自动画线 + 热力图多图表
+  （v7.7.7）</strong>：Qt 自动画线对齐 Tk（完整日期索引、语义分色、最近支撑压力加粗、
+  图例、标签避让、历史疏密过滤、两段式预览、切股缓存）；热力图重写为
+  squarified 树图并新增涨跌分布直方图、领涨/领跌横向条形、行业排行发散条形、
+  行业气泡图、板块热力矩阵。<strong>Fuyao 盘面表格化（v7.8.0）</strong>：右侧盘面的涨停情绪/
+  热股雷达/龙虎榜/异动监控由原始 JSON 改为结构化表格（榜单与视图切换、统计
+  摘要、双击代码打开主图），配合会话恢复重启后仍停留在上次查看的页面。
+- <strong>渲染模式：Tkinter 兼容（默认，旧版全功能界面）/ PySide6 完整 GUI（可选，功能/信息对齐旧版，配色同步旧版主题）（v7.7.1）</strong>：
+  默认启动 <strong>Tkinter 旧版全功能界面</strong>；如需 Qt 界面（首次使用
+  <code>pip install -r requirements-client.txt</code> 安装 PySide6；本地缺省也兼容同 API
+  的 Qt 绑定），请用 <code>--renderer pyside6</code>、<code>STOCK_RENDERER=pyside6</code> 或设置/
+  ini <code>[ui] renderer = pyside6</code> 显式启用（重启生效）；未配置时默认 Tkinter。
+  Qt 完整界面：完整顶栏/自选池/图表布局与工具标签页/新标签页/右侧栏（预测参考、盘口、数据
+  表格、AI Agent、Fuyao 盘面、画线指导）/全部工具页/设置对话框/QPainter 矢量
+  K线（缩放平移未来留白/画线/信号/预测幽灵/副图指标）/分时·分钟K/多市场自选/
+  今日行业指数栏/底部运行日志/完整工具菜单/自动消融策略；<strong>v7.5.99 出K线提速</strong>：
+  首屏快速 L1 预测秒出K线，L2/L3 样本池与重信号后台渐进补齐，悬停重绘节流；
+  <strong>v7.6.0 启动动画</strong>：纯黑全屏启动页（圆角Logo + 极简细进度条 + 淡入淡出，
+  克制开机风格），主窗最大化、F11 全屏；QPen/QBrush/QFont 缓存与 16ms 拖拽/
+  悬停重绘节流；<strong>v7.6.1 旧版配色回归</strong>：Qt 从 <code>stock_gui.ini [ui]</code> 同步主题/
+  涨跌方向/MA/BOLL 色，K线颜色、网格、预测线、十字光标与旧版一致，自选池整行
+  按涨跌着色；两行工具栏合并为单行紧凑工具栏（分屏收进菜单、矢量图标画线/
+  撤销/自动画线/自动线眼睛开关，状态移入状态栏）；图表静态场景缓存 QPixmap，
+  悬停约 0.4ms/帧，退出收敛后台线程；<strong>v7.7.0 功能/信息对齐旧版</strong>：信号胜率页
+  完整净值/回撤曲线、方向切换、11 列交易明细表（筛选/排序）、导出 txt/csv/json、
+  打开自动计算与「全部组合」策略重选；预测参考完整分区/表格（预测区间、置信度、
+  筹码、BOLL/ADX、综合评估、多日预测、相似历史、信号、回测统计、AI、市场状态）；
+  关于页恢复 smlogo 与完整免责声明/作者信息；设置扩展为 9 页；右侧栏原生补回
+  交易记录/模拟交易/价格提醒/仓位计算/市场时钟插件（与 Tk 插件数据文件互通）；
+  盘口/数据表/基本面/数据工具/AI Agent/多股同屏/策略工坊同步补齐。
+  <strong>v7.7.3 视觉对齐 Tk 交易所风格</strong>：全局 9pt 中文字体、纯黑底 + 1px 细
+  边框、加粗紧凑工具栏（AI线 / 均线单钩子 / BOLL / 筹码峰 / 折叠副图 / 工具 /
+  设置）、勾号复选框、自选池代码/名称白字 + 现价涨跌红绿右对齐、左右
+  LabelFrame 式侧栏与三栏 18/64/18 比例；菜单条隐藏但工具按钮保留全部
+  报告/回测/设置项；图表副图可折叠。
+  <strong>v7.7.4 字号/信息再对齐</strong>：全局降到 8pt（自选 7pt / 日志 8pt / 图表坐标
+  7pt），更接近参考截图的密集排布；主图补齐 MA5/20/60 与 BOLL 图例、T+5
+  概率与 C:现价，量图补 5 日均量折线与 VOL(手)，指标副图真正绘制并带
+  DIF/DEA/MACD 最新值与多空；信息行/进度文本不再截断或裸露长浮点。
+  <strong>v7.7.5 画线对齐 Tk</strong>：方框工具/<code>Ctrl+左键拖拽</code> 都真正画方框（带半透明
+  填充预览），<code>右键拖拽=直线</code>、右键单击出菜单；<code>Esc</code> 退出/<code>Delete</code> 撤销，
+  <code>←/→</code> 平移、<code>↑/↓</code> 缩放；铅笔右键有完整画线菜单，加密/期货分钟图也可画线。
+  <strong>v7.7.6 键盘精灵/标签补全</strong>：Qt 补齐 Tk 同款键盘精灵（任意处直接输入代码/
+  名称弹出候选，↑↓循环选择、Enter分析、Esc关闭、可点击），图表标签显示
+  「布局名 · 代码 名称」（如 <code>布局1 · sz002456 欧菲光</code>）并随加载/分析刷新。
+  <strong>v7.7.7 自动画线/热力图</strong>：Qt 自动画线补全全部线型（支撑压力/趋势/通道/
+  箱体/破位标注，图例+标签避让+两段式预览+切股缓存）；热力图重写为
+  squarified 树图并新增涨跌分布/领涨领跌/行业排行/行业气泡/热力矩阵多图表。
+  <strong>v7.7.8 启动路由/标签栏</strong>：新增 <code>stock_launcher.py</code> 作为 dock/桌面统一
+  启动路由（直接分发 Qt/Tk），修复 dock 启动显示为独立窗口；新建标签页 <code>+</code>
+  紧贴最后一个标签右侧。
+  <strong>v7.7.9 会话恢复</strong>：Qt 自动保存/恢复已打开的标签页（图表布局/分屏/标的、
+  工具页、首页）、右侧面板与 Fuyao 子页（含龙虎榜），重启后工作区不再重置。
+  <strong>v7.8.0 Fuyao 盘面表格</strong>：右侧 Fuyao 盘面的涨停情绪/热股雷达/龙虎榜/
+  异动监控四页改为结构化表格（榜单与视图切换、统计摘要、双击代码打开主图），
+  不再显示原始 JSON。
+  <strong>v7.7.8 独立启动路由 / dock 归组</strong>：桌面 <code>.desktop</code> 改为指向
+  <code>stock_launcher.py --renderer=pyside6</code>（按 <code>--renderer</code> / 环境变量 / ini
+  直接路由到 Qt 或 Tk，不再先启动 <code>stock_gui.py</code> 再转 Qt），并设置
+  <code>StartupWMClass=stock-predict</code> 与 Qt <code>desktopFileName=stock-predict</code>，
+  GNOME dock 把窗口归到同一应用图标，不再显示为独立窗口；标签栏 <code>+</code> 改为
+  紧贴最后一个标签右侧（Chrome 风格），随标签增删/拖拽自动重排。
+  Tkinter 是默认渲染模式；Qt 界面可通过 设置→外观→渲染模式或菜单切换（重启
+  生效），也可用 <code>python stock_launcher.py --renderer pyside6|tk</code>、
+  <code>python stock_gui.py --renderer pyside6|tk</code> 或环境变量 <code>STOCK_RENDERER</code> /
+  ini <code>[ui] renderer</code> 指定；两套渲染共用 <code>stock_gui.py</code> 唯一算法源与缓存层。
+- <strong>K线缩放与未来留白（v7.5.95）</strong>：日K显示根数范围 <strong>10~800</strong>（原 20~250），
+  滚轮/键盘缩放步长随根数自适应，最大缩放更宽容；最新交易日（T 日）及预测
+  幽灵K线右侧可继续拖拽出空白未来区域（Shift+滚轮/←→/拖拽均可，双击回到
+  最新），预测保持贴附最新K线且K线宽度不跳变；未来空白不响应十字光标读数。
+- <strong>极简盘面 + 右键菜单（v7.5.30）</strong>：默认只开 <strong>MA5/MA20/MA60</strong>，
+  筹码峰/BOLL 收起；<strong>右键主图</strong>=显示开关菜单（MA×5/BOLL/筹码峰/折叠副图，
+  右键拖拽仍是画线），<strong>右键副图</strong>=指标切换（日K 13 种/分时 6 种）；
+  工具栏不再有根数/指标下拉与均线打钩（滚轮缩放调根数）；
+  <strong>五大指数并入左侧「今日行业」面板</strong>（名称/现价/涨跌%，实时刷新）；
+- <strong>信号胜率面板升级（v6.3.3；v7.5.12 现生成）</strong>：工具→信号胜率新增「<strong>交易明细</strong>」子页——
+  全期/训练/验证三段逐笔列出「买入日@价 → 卖出日@价 / 收益 / 原因
+  （信号卖出 / ATR止损 / 移动止盈 / 持仓中）」，可按段筛选、点列头排序，
+  导出 txt/json 同步带逐笔明细；<strong>v7.5.12 起回测窗口现生成</strong>：后台用
+<code>get_daily</code> 现取最新日K、重新生成信号，不复用分析页的 <code>disp_rows/signals</code>
+缓存（结果标「现生成」）；<strong>「重选策略」改为「全部组合」窗口</strong>——
+  列出全部 算法×风险档 候选（优先流式读研究批量消融全量文件，秒开并标注数据日期），
+  支持按 推荐档位 / 算法 / 风险档 / 综合评分 / 年化 / 胜率 / Calmar / 回撤 /
+  交易数 等 14 种排列方式，选中任意组合即可应用，也可窗口内「本地重算」；
+  <strong>v7.5.20 修复「点了没结果」</strong>：①同股重分析（盘中跨快照自动刷新、应用
+  quant 策略后重分析）会替换结果对象，旧逻辑按对象身份判等把回测整批丢弃、
+  页面永远停在「后台计算中…」——改按「代码+策略签名」比对，策略未变照常
+  渲染，策略已变自动按新策略重算；②工具窗在分析前打开时给出明确提示，
+  分析完成后自动补算；③结果顶部标注「当前策略 + 回测窗口」；
+- <strong>图表标签页与内嵌工具页（v7.5.86）</strong>：主界面图表布局标签条右端新增「工具」标签
+  （与图表标签并列，点击切换中部视图，不再弹独立工具窗）；「工具」按钮/菜单直达并
+  复用状态，首次打开懒构建；内含 <strong>信号胜率 / 基本面 / 数据工具 / 策略工坊 / 热力图 /
+  行业强度 / 多股同屏</strong> 7 个子标签页。新增图表面板：<strong>热力图</strong>（全市场行业×个股矩形
+  树图，面积=市值、红涨绿跌；当日走 Fuyao 全市场实时快照，5日/20日走本地全市场完整
+  日K；悬停明细、单击行业下钻、双击个股主界面分析；右侧栏 Fuyao 盘面也有紧凑版，
+  点「大图」直达工具页热力图标签；Qt 版 v7.7.7 起同页提供行业树图/涨跌分布/领涨领跌/
+  行业排行/行业气泡/热力矩阵 6 种视图与 KPI 摘要卡）、<strong>行业强度</strong>（20日相对超额×5日强度变化气泡散点 +
+  近20交易日横截面 z-score 热力带 + 选中行业相对走势与 Top20 成分股）、<strong>多股同屏</strong>
+  （1/2/4 屏自选A股日K蜡烛 + MA5/20 + 成交量，滚轮缩放、悬停十字光标/OHLC读数、分页、
+  主图打开）。Fuyao 盘面原有 4 页同步优化：列头点击排序、热股雷达选中股近20日排名
+  走势折线图、周期/龙虎榜切换强制刷新、异动监控「仅看有异动」筛选。
+- <strong>Fuyao 首选源 + 右侧栏盘面（v7.5.84；v7.5.86 热力图）</strong>：配置 Fuyao API Key 后，A 股
+  日K源链、单只行情快照、批量行情快照均<strong>优先 Fuyao</strong>（未配 Key 自动跳过；
+  <code>adjust=none</code> × 新浪后复权因子与库内后复权逐日一致）；主界面右侧栏下拉
+  新增 <strong>「Fuyao盘面」</strong> 面板（内部 5 个子标签页，未配 Key 时提示设置→数据源），含<strong>热力图</strong>（紧凑版，可点「大图」）以及
+  ——<strong>涨停情绪</strong>（封板率/晋级率摘要 + 涨停/炸板/跌停池 + 近30日连板天梯，
+  周末自动回补最近交易日）、<strong>热股雷达</strong>（24小时/小时榜热股榜+飙升榜并排，
+  选中行看近20日热榜排名走势）、<strong>龙虎榜</strong>（全部/机构/游资榜，净买/净占比/
+  原因概念/游资聚合）、<strong>异动监控</strong>（自选A股快照+当日异动原因+当前严重异动/
+  重点监控名单）；表格双击行可直接切主界面分析；切到面板/切换子页懒加载、
+  刷新按钮手动更新。<strong>前复权写库护栏</strong>：换源整段替换后 <code>adjust.k</code> 残留会被
+  缓存命中前的缩放自检发现（显示价与快�偏差&gt;2%），自动重拉 Fuyao / 就地
+  修复 k，避免 K线与预测价格再次错位。</p>
+<h3 id="截图">截图</h3>
+<p><img alt="主界面Fuyao盘面热力图" src="/assets/img/docs/stock-analyzer/assets/screenshots/main-chart-heatmap.png" loading="lazy" decoding="async">
+<img alt="工具页-热力图" src="/assets/img/docs/stock-analyzer/assets/screenshots/tools-heatmap.png" loading="lazy" decoding="async">
+<img alt="工具页-行业强度" src="/assets/img/docs/stock-analyzer/assets/screenshots/tools-industry-strength.png" loading="lazy" decoding="async">
+<img alt="工具页-多股同屏" src="/assets/img/docs/stock-analyzer/assets/screenshots/tools-multi-chart.png" loading="lazy" decoding="async"></p>
+<h2 id="快速开始">快速开始</h2>
+<h3 id="环境">环境</h3>
+<ul>
+<li>Python 3.10+（开发环境 3.14）；</li>
+<li>GUI / 回测依赖 <code>numpy + pandas + scikit-learn + lightgbm</code>（<code>pip install -r requirements-client.txt</code>；sm701 实时复算需要 pandas）；
+  数据层与基础 CLI 纯标准库即可运行。</li>
+</ul>
+<p><strong>一键修复依赖（Windows / Linux / macOS 通用，推荐）</strong>：自动创建/复用 <code>.venv</code> 虚拟环境、
+安装 <code>requirements-client.txt</code>、失败自动切换国内镜像重试、装完逐个 import 自检：</p>
+<div class="hl"><pre><span></span><code>python<span class="w"> </span>setup_deps.py<span class="w">            </span><span class="c1"># 或 Linux/macOS: bash setup_deps.sh；Windows: 双击 setup_deps.bat</span>
+python<span class="w"> </span>setup_deps.py<span class="w"> </span>--check<span class="w">    </span><span class="c1"># 只体检依赖，不安装</span>
+python<span class="w"> </span>setup_deps.py<span class="w"> </span>--skip-qt<span class="w">  </span><span class="c1"># 不装 PySide6（仅核心算法依赖）</span>
+</code></pre></div>
+
+<h3 id="gui推荐">GUI（推荐）</h3>
+<div class="hl"><pre><span></span><code>python<span class="w"> </span>stock_gui.py
+</code></pre></div>
+
+<p>首次使用：设置页填自己的 AI Key（可选）；「工具 → 数据工具」页可做
+全库回填 / 数据清洗 / 复权失真体检 / <strong>全量策略消融</strong>（v6.5.5：全市场逐只
+13算法×3档，可选跑完自动刷新 GUI 策略缓存，荐股/消融弹窗读表秒开；
+v6.5.6：<strong>进度查询</strong>按钮+自动刷新，<code>python3 progress.py</code> 也可查）/
+<strong>更新K线源</strong>（v6.5.6：体检全部候选源并把实测可用域写回 ini，重启生效），
+日志实时输出、可随时停止（v6.5.7：回测/消融刷屏时主界面照常可操作，
+工具页日志改为批量刷新；重开工具页不中断正在跑的任务；v6.5.8：工具窗
+可最小化、与主界面自由切换）。</p>
+<h3 id="cli">CLI</h3>
+<div class="hl"><pre><span></span><code>python<span class="w"> </span>stock_predict.py<span class="w"> </span><span class="m">600519</span><span class="w">            </span><span class="c1"># 单股分析</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w">           </span><span class="c1"># 三档当前目标持仓</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w"> </span>--tier<span class="w"> </span>激进<span class="w"> </span>--universe<span class="w"> </span>main
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers-backtest<span class="w">  </span><span class="c1"># 组合回测摘要</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--picks-backtest<span class="w">  </span><span class="c1"># 荐股逐笔回测</span>
+</code></pre></div>
+
+<h3 id="一键全量回测gui-内置-桌面快捷方式">一键全量回测（GUI 内置 / 桌面快捷方式）</h3>
+<p><strong>推荐在 GUI 内使用</strong>：<code>工具 → 一键全量回测（全期/分段/逐股，后台）</code>——自动打开
+「数据工具」页并启动，日志实时回流、可随时停止；也可在 <code>工具 → 数据工具</code> 页顶部
+「一键全量回测」区块勾选「含逐年分段」后运行。流程：全期四口径 × 三档 → 样本外 <code>val</code> →
+强势段 <code>bull</code>（可选逐年）→ 全市场逐股回测，各步结束自动刷新
+<code>research/dashboard.html</code>，跑完自动打开；<code>工具 → 打开回测仪表盘（网站）</code>可随时查看。
+桌面快捷方式「<strong>一键回测</strong>」等价（约 15~20 分钟，日志 <code>research/oneclick_backtest_*.log</code>）。
+命令行入口：</p>
+<div class="hl"><pre><span></span><code>bash<span class="w"> </span>run_backtest.sh<span class="w">            </span><span class="c1"># 四步全量</span>
+bash<span class="w"> </span>run_backtest.sh<span class="w"> </span>--yearly<span class="w">   </span><span class="c1"># 追加逐年分段</span>
+bash<span class="w"> </span>run_backtest.sh<span class="w"> </span>--dry-run<span class="w">  </span><span class="c1"># 只打印将执行的命令</span>
+</code></pre></div>
+
+<h3 id="数据准备可选首次换机">数据准备（可选，首次/换机）</h3>
+<div class="hl"><pre><span></span><code>python<span class="w"> </span>data_clean.py<span class="w"> </span>--db<span class="w"> </span>stock_cache.db<span class="w">           </span><span class="c1"># 只扫描体检（不改库）</span>
+python<span class="w"> </span>data_clean.py<span class="w"> </span>--check-adj<span class="w"> </span>--sample<span class="w"> </span><span class="m">300</span><span class="w">      </span><span class="c1"># 复权收益率保真体检</span>
+python<span class="w"> </span>backfill_full.py<span class="w"> </span>--workers<span class="w"> </span><span class="m">6</span><span class="w"> </span>--throttle<span class="w"> </span><span class="m">0</span>.45<span class="w">  </span><span class="c1"># 全市场深历史回填（断点续传）</span>
+</code></pre></div>
+
+<h2 id="回测报告2026-12-13-批次数据截至-2026-12-11">回测报告（2026-12-13 批次，数据截至 2026-12-11）</h2>
+<blockquote>
+<p><strong>全量回测批次（2026-12-13 重跑，运行版本 v7.5.78）</strong>：一键全量回测前 4 步
+（全期/样本外 val/强势段 bull/逐年，<code>research/v61_report*.md</code>、
+<code>research/dashboard.html</code> 已刷新）；第 5 步全市场逐股导出在 46%
+（4800/10245）时超时终止，<strong>未完成不写入本节数字</strong>（仪表盘该页仍为
+上一批次结果）。<strong>多市场回测</strong>（港股/期货 sm701 直出信号，流动性
+Top30 逐股 + 港股全库）：见下方「多市场」表；美股本次仅 2 只入选
+且实时复算特征不齐 0 交易，如实标注于表下。
+2026-09-27 数据层切换为<strong>真乘法后复权</strong>（腾讯不复权 × 新浪复权因子，修复腾讯
+hfq 的仿射收益失真，见 <code>reports/数据异常报告_20260927.md</code>）。
+权威产物：<code>research/v61_report.md</code>；可视化：<strong><code>research/dashboard.html</code></strong>
+（浏览器直接打开，零依赖；<strong>默认展示最新「全期」批次</strong>，<code>val</code>/<code>bull</code> 分段批次
+与旧复权口径批次在下拉中可切换且有醒目作废提示；
+<strong>净值曲线中的水平段=闸门关闭→空仓持现金</strong>，悬浮读数会标注「空仓·闸门关」；
+<strong>净值曲线下方直接给两张表</strong>（v6.2.1）：组合指标表（每档总收益/年化/回撤/Sharpe/
+超额/交易/相位区间/荐股统计）与<strong>消融汇总表</strong>（全市场逐股选型的年化/胜率中位数 +
+<strong>IC1/IC5 中位数</strong>、IC5 为正占比、牛市熊市中位）；
+<strong>顶部可导出完整回测数据</strong>（全量 JSON / 指标 CSV / 曲线 CSV），「每只股回测」页可导出
+当前筛选 CSV、「明细表/文件」页附全量回测命令，便于离线分析与复现）；
+版本化目录：<code>research/backtest_v6.5.0_20261010_*_{full,val,bull}/</code>
+（v6.5.0 三档批次，数据截至 2026-09-30；报告/明细表/图表/元数据；
+<strong>v6.5.0 档位重构：均衡=老稳健中期口径（blend-Top10/reb10/buffer10/IC/熔断8%，
+全A 全期 +69.3%/-16.4%，即 v6.4.2 老稳健数字）；新稳健=拉长持有
+（reb20/buffer20，全A 全期 +22.1%/-15.5%，动量信号过期代价大，见 CHANGELOG）</strong>；
+旧批次（v6.4.2 及更早）保留在 <code>research/</code> 各时间戳目录，
+旧四档批次已归档 <code>research/legacy_batches/</code>，不在仪表盘下拉展示）。
+<strong>注意</strong>：稳健 reb20 相位平均天然 20 相位、区间起点晚 10 个交易日
+（2022-09-29 起 vs 均衡/激进 2022-09-15 起），跨档区间不完全可比。</p>
+</blockquote>
+<h3 id="全期-四口径-三档组合相位平均含全部费用">全期 · 四口径 × 三档（组合相位平均，含全部费用）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>档位</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>Sharpe</th>
+<th>交易数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全A</td>
+<td>稳健</td>
+<td>+13.2%</td>
+<td>+3.0%</td>
+<td>-18.3%</td>
+<td>+0.35</td>
+<td>4870</td>
+</tr>
+<tr>
+<td>全A</td>
+<td>均衡</td>
+<td>+52.8%</td>
+<td>+10.5%</td>
+<td>-15.6%</td>
+<td>+0.89</td>
+<td>4324</td>
+</tr>
+<tr>
+<td>全A</td>
+<td>激进</td>
+<td>+19.3%</td>
+<td>+4.3%</td>
+<td>-19.0%</td>
+<td>+0.32</td>
+<td>2908</td>
+</tr>
+<tr>
+<td>沪深主板</td>
+<td>稳健</td>
+<td>+9.9%</td>
+<td>+2.3%</td>
+<td>-23.9%</td>
+<td>+0.28</td>
+<td>4737</td>
+</tr>
+<tr>
+<td>沪深主板</td>
+<td>均衡</td>
+<td>+34.0%</td>
+<td>+7.2%</td>
+<td>-26.9%</td>
+<td>+0.65</td>
+<td>4181</td>
+</tr>
+<tr>
+<td>沪深主板</td>
+<td><strong>激进</strong></td>
+<td><strong>+56.4%</strong></td>
+<td><strong>+11.1%</strong></td>
+<td>-18.8%</td>
+<td><strong>+0.67</strong></td>
+<td>2895</td>
+</tr>
+<tr>
+<td>ETF</td>
+<td>稳健</td>
+<td>+1.2%</td>
+<td>+0.3%</td>
+<td>-6.4%</td>
+<td>+0.08</td>
+<td>1282</td>
+</tr>
+<tr>
+<td>ETF</td>
+<td>均衡</td>
+<td>+5.7%</td>
+<td>+1.3%</td>
+<td>-9.5%</td>
+<td>+0.22</td>
+<td>1039</td>
+</tr>
+<tr>
+<td>ETF</td>
+<td>激进</td>
+<td>+34.3%</td>
+<td>+7.2%</td>
+<td>-16.2%</td>
+<td>+0.46</td>
+<td>2720</td>
+</tr>
+<tr>
+<td>全A含ETF</td>
+<td>稳健</td>
+<td>+8.0%</td>
+<td>+1.8%</td>
+<td>-15.0%</td>
+<td>+0.24</td>
+<td>4879</td>
+</tr>
+<tr>
+<td>全A含ETF</td>
+<td>均衡</td>
+<td>+47.4%</td>
+<td>+9.6%</td>
+<td>-13.6%</td>
+<td>+0.84</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>全A含ETF</td>
+<td>激进</td>
+<td>+32.7%</td>
+<td>+6.9%</td>
+<td>-15.8%</td>
+<td>+0.45</td>
+<td>2933</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>等权基准（同区间、复权价、含费用前口径）</strong>：全A 等权买入持有
+（2022-09-01 起在场且上市≥250根、4531 只等权持有至期末，退市价前向填充）
+全期 <strong>+14.4%</strong>（年化 +3.3%，回撤 -34.9%）；等权 20 日再平衡全期 <strong>+24.2%</strong>
+（年化 +5.4%，回撤 -34.5%）；样本外 <code>val</code> 买入持有 -13.6% / 再平衡 -10.3%，
+强势段 <code>bull</code> 买入持有 +0.7% / 再平衡 +4.3%（同段主基准上证 +5.8%、科创50
++27.3%）。等权组合回撤远深于三档（选股+闸门+熔断的过滤效果），但全期
+总收益高于稳健档、低于均衡档——等权仍是更难跑赢的基准（2025-08 后全市场
+等权为负的段里三档靠闸门/空仓避开系统性回撤）。</p>
+<p><strong>多市场 sm701 信号回测（v7.5.78，流动性 Top30 逐股·概率滞回·EXT_RISK 风控·近1000根）</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>有效/抽样</th>
+<th>交易数中位</th>
+<th>胜率中位</th>
+<th>年化中位</th>
+<th>回撤中位</th>
+<th>区间收益中位</th>
+<th>买入持有中位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>港股</td>
+<td>27/28</td>
+<td>9</td>
+<td>57.1%</td>
+<td>+2.2%</td>
+<td>-13.3%</td>
+<td>+9.1%</td>
+<td>+111.8%</td>
+</tr>
+<tr>
+<td>美股</td>
+<td>0/2</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>+143.3%</td>
+</tr>
+<tr>
+<td>期货</td>
+<td>30/30</td>
+<td>9</td>
+<td>60.0%</td>
+<td>+1.3%</td>
+<td>-10.2%</td>
+<td>+5.6%</td>
+<td>+10.6%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>美股本次按成交量取样仅 2 只且实时复算特征不齐（无信号交易），数字
+  不具代表性，如实保留；该问题已在 v7.5.79 修复单股实时复算的 micro
+  特征缺失（见 CHANGELOG），下批可复测；</li>
+</ul>
+<p><strong>港股外接算法全库回测（v7.5.78，<code>backtest_sm701_markets.py --market hk --top 0</code>）</strong>：
+主库 ≥300 根日K 的<strong>全部港股 2615 只</strong>逐股滞回信号回测（落盘样本外概率直出，
+近 1000 根日K）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>有效/全库</th>
+<th>交易数中位</th>
+<th>胜率中位</th>
+<th>年化中位</th>
+<th>回撤中位</th>
+<th>区间收益中位</th>
+<th>买入持有中位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>港股全库</td>
+<td>1766/2615</td>
+<td>5</td>
+<td>38.7%</td>
+<td>-1.3%</td>
+<td>-16.5%</td>
+<td>-5.2%</td>
+<td>-18.9%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>逐股口径</strong>（每只独立按滞回信号进出、EXT_RISK 外接风控）；
+  全市场<strong>年化中位 -1.3%</strong>（p10 -10.2% / p90 +5.8%），同期买入持有中位 -18.9%——
+  信号相对买入持有仍有增量（-5.2% vs -18.9%），但绝对收益为负、比 2026-10
+  批次（年化中位 +0.3%）转弱；</li>
+<li>与 Top30 对照：头部票（胜率 57.1%、年化 +2.2%）显著优于全库中位——
+  技能集中在流动性较好的票；全库中约 32.5% 标的无信号交易（上市不足 300 根
+  或区间内概率未过阈值），明细 <code>research/sm701_markets_full.json</code>。</li>
+</ul>
+<h3 id="auto-三档切换回测v731大盘-boll-三等分">auto 三档切换回测（v7.3.1，大盘 BOLL 三等分）</h3>
+<p>风险偏好 <code>auto</code>：上证收盘在 BOLL(20,2) 带内位置三等分动态切档——
+<strong>下 1/3→保守（组合=稳健档）、中 1/3→稳健（组合=均衡档）、上 1/3→激进（组合=激进档）</strong>；
+档位切换日立即换仓，费用/整手/涨跌停/停牌/闸门/缓冲带/mdd_guard 全部与三档组合
+引擎同口径（含最低 5 元佣金）。<code>backtests/backtest_tiers_auto.py --seg full</code>，
+单相位口径（不相位平均），2022-09-01 ~ 2026-11-06 全A（1011 根日K）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>风险档切换</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>买入/卖出</th>
+<th>手续费(元)¹</th>
+<th>滑点(元)</th>
+<th>切换次数</th>
+<th>区间占用 稳/均/激</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>auto</strong>（切换日立即换仓）</td>
+<td><strong>+90.1%</strong></td>
+<td>+16.2%</td>
+<td>-25.7%</td>
+<td>994/985</td>
+<td>273,734</td>
+<td>345,022</td>
+<td>234</td>
+<td>34%/30%/36%</td>
+</tr>
+<tr>
+<td><strong>auto_lazy</strong>（切档仅在调仓日生效）</td>
+<td>+57.3%</td>
+<td>+11.2%</td>
+<td>-35.0%</td>
+<td>331/321</td>
+<td>87,073</td>
+<td>101,650</td>
+<td>234</td>
+<td>34%/30%/36%</td>
+</tr>
+<tr>
+<td>恒 保守（稳健档·reb20）</td>
+<td>+17.9%</td>
+<td>+3.9%</td>
+<td>-22.8%</td>
+<td>234/234</td>
+<td>41,440</td>
+<td>48,836</td>
+<td>0</td>
+<td>100%/-/-</td>
+</tr>
+<tr>
+<td>恒 稳健（均衡档·reb10）</td>
+<td>+44.8%</td>
+<td>+9.0%</td>
+<td><strong>-13.6%</strong></td>
+<td>496/486</td>
+<td>95,686</td>
+<td>120,172</td>
+<td>0</td>
+<td>-/100%/-</td>
+</tr>
+<tr>
+<td>恒 激进（板块轮动·Top5）</td>
+<td>+86.1%</td>
+<td>+15.6%</td>
+<td>-31.9%</td>
+<td>307/302</td>
+<td>119,224</td>
+<td>157,174</td>
+<td>0</td>
+<td>-/-/100%</td>
+</tr>
+</tbody>
+</table></div>
+<p>¹ 手续费=佣金万2.5（最低5元）+印花卖出1‰+过户费沪十万1；<strong>滑点单列</strong>（0.1%/边已计入成交价）。
+  auto 费用明细：常规调仓 14.1万 + <strong>切换整仓换仓 5.3万</strong> + 买入 4.4万 + <strong>mdd_guard 熔断 1.9万</strong>；
+  auto_lazy 费用明细：常规调仓 5.6万 + 熔断 1.9万 + 买入 1.5万（切换摩擦≈0）。</p>
+<ul>
+<li><strong>解读</strong>：该段（2022-09 起，含 2025-2026 结构行情）auto 年化 16.2% 略胜
+  恒激进、跑赢恒保守/恒稳健，靠 234 次切换在走弱期降档避险（回撤 -25.7%
+  浅于恒激进 -31.9%）；<strong>auto 的摩擦（费用+滑点合计 ~61.9万/100万本金）
+  集中在切换日整仓抢跑</strong>——auto_lazy 只在各档自然调仓日切档（摩擦降 ~2/3），
+  但年化 11.2%、回撤更深（-35.0%），两种口径都如实报告，选择取决于
+  "追势换仓"想要不要；</li>
+<li><strong>改进方向（未实施）</strong>：三等分边界可配（如中轨±0.5σ 的五段）、切换日
+  缓冲带/冷却（减少追势切换）、激进段允许打板在 auto 中保留等；</li>
+<li>分年度/分段可用 <code>--seg val/bull</code> 复测；产物 <code>research/tiers_auto.json/.md</code>。</li>
+<li><strong>稳健/均衡主基准为上证</strong>（v6.5.0 起均衡由科创50切回上证，与其承接的老稳健策略同基准），激进档主基准为科创50；
+  报告同时给出创业板指/上证对照；</li>
+<li><strong>档位沿革（v6.2.3/v6.5.0）</strong>：原四档 → 三档——原「稳健」（偏动量 0.6）策略淘汰；
+  原「均衡」→ 稳健、原「激进」→ 均衡、原「高风险」→ 激进；<strong>v6.5.0 起原 beta-Top5 /
+  blend_mom-Top20 均衡淘汰，均衡接管 v6.4.2 老稳健（10 日），新稳健=老稳健拉长至
+  20 日 + 缓冲20</strong>。<strong>稳健区间起点晚 10 个交易日</strong>（reb20 相位平均所致），跨档不完全可比；</li>
+<li><strong>激进档（板块轮动，原高风险 v6.1.9）</strong>：四口径以板块轮动选股（行业动量 +
+  个股动量/低波）Top5/10 日，<strong>板块轮动闸门</strong>（行业广度 60% + 上证 MA20 40%、
+  大盘权重由 100% 降到 40%，全期开闸 1010/1636=62%），允许打板；</li>
+<li>组合为相位平均期望（消除调仓起始日运气），荐股为逐笔口径（均含费用）。</li>
+</ul>
+<h3 id="分段组合总收益稳健-均衡-激进">分段（组合总收益：稳健 / 均衡 / 激进）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>区间</th>
+<th>全A</th>
+<th>沪深主板</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>样本外 <code>val</code>（2025-09 ~ 2026-12）</td>
+<td>+9.8% / +38.8% / +24.5%</td>
+<td>+12.3% / +38.4% / +57.3%</td>
+</tr>
+<tr>
+<td>强势段 <code>bull</code>（2025-03 ~ 2026-09）</td>
+<td>+41.5% / +80.9% / +14.1%</td>
+<td>+43.2% / +78.7% / +46.9%</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>区间</th>
+<th>ETF</th>
+<th>全A含ETF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>样本外 <code>val</code>（2025-09 ~ 2026-12）</td>
+<td>-1.3% / +5.2% / +7.7%</td>
+<td>+6.1% / +37.1% / +11.1%</td>
+</tr>
+<tr>
+<td>强势段 <code>bull</code>（2025-03 ~ 2026-09）</td>
+<td>+4.7% / +9.2% / +38.4%</td>
+<td>+31.9% / +65.5% / +12.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>逐年（全A，组合总收益；2022 自 09-01 起）</strong>：稳健 -3.5% / -4.0% /
+-3.8% / +22.2% / +1.8%；均衡 -2.0% / +0.8% / -0.9% / +33.4% / +16.6%；
+激进 +3.5% / +4.2% / -8.2% / -3.6% / +14.3%（2022-2026）。收益主要来自
+2025 年后段，2022-2024 三档在震荡市里接近零轴（闸门空仓占比高）。</p>
+<blockquote>
+<p>注：稳健 val/bull 起点晚约 10 个交易日（reb20 相位平均所致），跨档不完全可比。</p>
+</blockquote>
+<p>完整分段/逐年/相位年化区间/三基准对照见 <code>research/v61_report.md</code>、
+<code>research/v61_report_val.md</code>、<code>research/v61_report_bull.md</code>。</p>
+<h3 id="10-万元荐股组合回测v620-新增backtestsbacktest_picks10py">10 万元荐股组合回测（v6.2.0 新增，<code>backtests/backtest_picks10.py</code>）</h3>
+<p><strong>组合总资金 10 万（不是每只 10 万）</strong>：每档先过 <strong>IC 确认层</strong>（个股历史信号 IC：
+120 日窗「近5日收益→未来5日收益」IC&gt;0 且 t≥2 且样本≥60，且 T-1 日 MA20/60
+多头趋势在场——IC 与指标综合考量、自然数阈值防过拟合），再按档位综合分取
+<strong>Top10</strong>、每只约 1 万；稳健 20 日调仓、均衡/激进 10 日调仓；相位平均、含全部费用；
+确认不足宁缺毋滥（可少于 10 只持现金）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>区间</th>
+<th>稳健</th>
+<th>均衡</th>
+<th>激进</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全期（2022-09 ~ 2026-12）</td>
+<td>+1.4%（回撤 -22.2%，Sharpe 0.09）</td>
+<td><strong>+36.5%</strong>（-17.6%，Sharpe 0.72）</td>
+<td>-5.6%（-50.9%，Sharpe 0.06）</td>
+</tr>
+<tr>
+<td>样本外 <code>val</code>（2025-09 ~ 2026-12）</td>
+<td>+5.9%（-8.3%，Sharpe 0.54）</td>
+<td>+31.1%（-8.7%，Sharpe 1.90）</td>
+<td><strong>+59.0%</strong>（-22.7%，Sharpe 1.56）</td>
+</tr>
+<tr>
+<td>强势段 <code>bull</code>（2025-03 ~ 2026-09）</td>
+<td>+35.7%（-6.8%，Sharpe 1.92）</td>
+<td>+69.5%（-5.1%，Sharpe 2.83）</td>
+<td><strong>+71.0%</strong>（-24.1%，Sharpe 1.57）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>v6.5.0 说明</strong>：均衡列 = 老稳健口径（reb10/buffer10，即 v6.4.2 稳健数字）；
+  新稳健拉长至 reb20/buffer20 后 10 万口径同步回落（全期 +61.2%→+11.3%），
+  与 100 万口径结论一致（动量信号过期代价）；</li>
+<li><strong>IC 层贡献对照</strong>（同本金同 Top10、仅关确认层，v6.4.2 批次）：稳健 全期 +19.4%→+65.6%
+  （v6.3.1 含换仓缓冲带10）、均衡 +9.7%→+33.5%、样本外稳健 -3.4%→+43.5%；</li>
+<li><strong>本金规模影响结果</strong>（整手粒度 + 高价股预算买不进），与上表 100 万口径
+  <strong>不可直接互比</strong>；确认层当期覆盖约 100/6317 只，属高门槛。</li>
+</ul>
+<blockquote>
+<p><strong>口径警示</strong>：2026-09-27 之前（腾讯 hfq 仿射口径）产生的历史回测数字全部作废，
+以本节与新报告为准；旧策略缓存已清空、按需重算。</p>
+</blockquote>
+<h3 id="选股回测验证v755659backtestsselection_validationpy">选股回测验证（v7.5.56~59，<code>backtests/selection_validation.py</code>）</h3>
+<p>同口径（T 日打分 → T+1 开盘买入 → 持有 10 日 → 开盘卖出；含佣金+滑点+印花税；
+涨停不可买、跌停开盘顺延；窗口 2024-07-18 ~ 2026-11-26；Top20；v7.5.78 重跑，
+股票池 700 只按成交量排序，<code>dps</code> 臂仅对前 80 只算每日荐股分）三臂对照：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>臂</th>
+<th>股票池</th>
+<th>调仓</th>
+<th>IC 均值</th>
+<th>ICIR</th>
+<th>Top20 净收益</th>
+<th>全市场均值</th>
+<th>超额</th>
+<th>方向胜率</th>
+<th>止盈 +10%</th>
+<th>止损 -6%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mf</code> 多因子</td>
+<td>700</td>
+<td>115</td>
+<td>-0.0448</td>
+<td>-0.23</td>
+<td>+0.11%</td>
+<td>+0.84%</td>
+<td>-0.73%</td>
+<td>40.6%</td>
+<td>21.9%</td>
+<td>69.0%</td>
+</tr>
+<tr>
+<td><code>dps</code> 每日荐股分</td>
+<td>80/700</td>
+<td>95</td>
+<td>-0.0325</td>
+<td>-0.17</td>
+<td>+0.72%</td>
+<td>+0.50%</td>
+<td>+0.22%</td>
+<td>44.9%</td>
+<td>21.5%</td>
+<td>40.3%</td>
+</tr>
+<tr>
+<td><strong><code>sm701</code> 概率</strong></td>
+<td>700</td>
+<td>106</td>
+<td><strong>+0.0289</strong></td>
+<td><strong>+0.18</strong></td>
+<td><strong>+1.12%</strong></td>
+<td>+1.04%</td>
+<td>+0.07%</td>
+<td><strong>50.9%</strong></td>
+<td>17.5%</td>
+<td>25.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>权重 walk-forward</strong>（300 只、Top20/10 日；训练 2024-07-18~2025-12-11 搜 300 组 →
+验证 2025-12-18~2026-11-25 只跑一次）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>权重</th>
+<th>验证 IC</th>
+<th>验证 Top 净收益</th>
+<th>全市场</th>
+<th>验证超额</th>
+<th>胜率</th>
+<th>止损命中</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手工权重（基线）</td>
+<td>+0.0189</td>
+<td>-0.45%</td>
+<td>-0.67%</td>
+<td>+0.22%</td>
+<td>40.5%</td>
+<td>66.6%</td>
+</tr>
+<tr>
+<td>训练段最优（验证确认）</td>
+<td><strong>+0.0886</strong></td>
+<td><strong>+0.14%</strong></td>
+<td>-0.67%</td>
+<td><strong>+0.80%</strong></td>
+<td>49.9%</td>
+<td>7.3%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>训练段最优权重（低波主导：vol20 -0.74）在验证段 IC 与超额均胜基线，
+  但训练 IC 与验证 IC 之差仍达 -0.046（验证更高）、且训练段 TopN 不必然
+  跑赢——<strong>只看 IC 仍会选错权重</strong>，需同时看 TopN 净超额与分年稳定性；</li>
+<li>未计 ST 历史状态（库中不可得），存在少量幸存者偏差；结果仅作选股迭代对照，
+  不代表未来收益。产物 <code>reports/selection_validation_*.md</code>、
+  <code>reports/selection_walkforward_*.md</code>（v7.5.59 起股票池只含 A 股个股，
+  此前被加密/ETF 污染的旧报告已删除）。</li>
+</ul>
+<h3 id="sm701精选1205与选股风格验证v75782024-01-起前向验证">sm701精选(1205)与选股风格验证（v7.5.78，2024-01 起前向验证）</h3>
+<p><code>external/sm701_quality.py --validate</code>（T+1 收盘买入、持有 10 日、成本单边
+0.1%、Top5；2026-12-13 重跑，数据截至 2026-12-11）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>10日均收益</th>
+<th>10日胜率</th>
+<th>10日超额</th>
+<th>均持仓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1205精选(默认·h10)</td>
+<td><strong>+32.2%</strong></td>
+<td>-24.6%</td>
+<td>+1.28%</td>
+<td>56.7%</td>
+<td>+0.90%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>1205·三周期加权</td>
+<td>+21.4%</td>
+<td>-26.4%</td>
+<td>+0.90%</td>
+<td>58.2%</td>
+<td>+0.52%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>1205·MA20闸门</td>
+<td>+5.0%</td>
+<td>-23.7%</td>
+<td>+0.39%</td>
+<td>58.0%</td>
+<td>+0.43%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>原始Top5(等权概率)</td>
+<td>+27.7%</td>
+<td>-26.7%</td>
+<td>+1.11%</td>
+<td>61.0%</td>
+<td>+0.73%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>风格·抄底反弹</td>
+<td>+11.0%</td>
+<td>-42.7%</td>
+<td>+0.69%</td>
+<td>52.1%</td>
+<td>+0.26%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>风格·趋势启动</td>
+<td>+1.4%</td>
+<td>-26.7%</td>
+<td>+0.13%</td>
+<td>41.1%</td>
+<td>-0.25%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>风格·趋势延续</td>
+<td>+6.3%</td>
+<td>-17.0%</td>
+<td>+0.31%</td>
+<td>51.1%</td>
+<td>-0.07%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>风格·低波稳健</td>
+<td>+7.2%</td>
+<td>-16.9%</td>
+<td>+0.34%</td>
+<td>50.4%</td>
+<td>-0.04%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>风格·量价突破</td>
+<td>+6.6%</td>
+<td>-38.7%</td>
+<td>+0.36%</td>
+<td>49.6%</td>
+<td>-0.02%</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>风格·缩量回调</td>
+<td>-3.0%</td>
+<td>-51.7%</td>
+<td>+0.10%</td>
+<td>48.9%</td>
+<td>-0.26%</td>
+<td>4.9</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>默认 h10 口径仍最强；各风格是<strong>硬过滤+因子rank 与概率rank 混合</strong>，
+  2024+ 验证显示风格叠加普遍削弱 1205 尾部 alpha（与 v7.5.50 结论一致，
+  风格仅作观察/分偏好入口）；明细 <code>reports/sm701_quality_picks.md</code>。</li>
+</ul>
+<h2 id="三档策略v623-定版稳健档-v631-收紧v650-重构v730-起-test-实验档已删除sm701-改外接算法">三档策略（v6.2.3 定版；稳健档 v6.3.1 收紧；v6.5.0 重构；v7.3.0 起 <code>test</code> 实验档已删除，sm701 改外接算法）</h2>
+<p>公共口径：信号只用 <strong>T-1 及以前</strong>的数据，<strong>T 日收盘成交</strong>；
+时点过滤 = 价 &gt;1 元、上市 ≥250 个交易日、20 日均成交额 ≥3000 万元。</p>
+<h3 id="全a-口径full">全A 口径（<code>full</code>）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>基准</th>
+<th>选股</th>
+<th>调仓</th>
+<th>择时闸门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>稳健</strong></td>
+<td>上证指数</td>
+<td>全A：20 日动量 + 20 日低波 <strong>等权</strong>合成排名 Top10 + <strong>IC 确认层</strong>（历史信号 IC&gt;0 且 t≥2 且 MA20/60 趋势在场）+ <strong>换仓缓冲带20</strong>（v6.5.0 由 10 放宽，长期持有）+ <strong>8%回撤熔断</strong>（v6.4.2：本相位回撤超 8% 清仓至下个调仓日）</td>
+<td>每 20 日</td>
+<td>上证 MA20</td>
+</tr>
+<tr>
+<td><strong>均衡</strong></td>
+<td>上证指数</td>
+<td>全A：20 日动量 + 20 日低波 <strong>等权</strong> Top10 + <strong>IC 确认层</strong> + <strong>换仓缓冲带10</strong> + <strong>8%回撤熔断</strong>（= v6.4.2 老稳健，中期持有；原 beta-Top5 均衡 v6.5.0 淘汰）</td>
+<td>每 10 日</td>
+<td>上证 MA20</td>
+</tr>
+<tr>
+<td><strong>激进</strong></td>
+<td><strong>科创50</strong></td>
+<td>全A：<strong>板块轮动</strong>（行业 20 日动量 0.5 + 个股动量/低波基准 0.5）Top5（原高风险档，策略未改）</td>
+<td>每 10 日</td>
+<td><strong>板块轮动闸门</strong>（行业广度 60% + 上证 MA20 40%）；<strong>允许打板</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="沪深主板-口径main">沪深主板 口径（<code>main</code>）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>基准</th>
+<th>选股</th>
+<th>调仓</th>
+<th>择时闸门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>稳健</strong></td>
+<td>上证指数</td>
+<td>主板：20 日动量 + 20 日低波 等权 Top10 + <strong>IC 确认层</strong> + <strong>换仓缓冲带20</strong>（v6.5.0 长期持有）+ <strong>8%回撤熔断</strong>（v6.4.2）</td>
+<td>每 20 日</td>
+<td>上证 MA20</td>
+</tr>
+<tr>
+<td><strong>均衡</strong></td>
+<td>上证指数</td>
+<td>主板：20 日动量 + 20 日低波 等权 Top10 + <strong>IC 确认层</strong> + <strong>换仓缓冲带10</strong> + <strong>8%回撤熔断</strong>（= v6.4.2 老稳健；原 blend_mom-Top20 均衡 v6.5.0 淘汰）</td>
+<td>每 10 日</td>
+<td>上证 MA20</td>
+</tr>
+<tr>
+<td><strong>激进</strong></td>
+<td><strong>科创50</strong></td>
+<td>主板：<strong>板块轮动</strong>（同全A结构）Top5（原高风险档）</td>
+<td>每 10 日</td>
+<td><strong>板块轮动闸门</strong>；<strong>允许打板</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>基准（v6.1.1，v6.2.3 沿用，v6.5.0 调整）</strong>：稳健/均衡档<strong>统一对标上证</strong>
+（v6.5.0 起均衡由科创50切回上证，与其承接的老稳健策略同基准），激进档对标科创50
+（不分账户是否具备科创板权限）；报告中另附<strong>创业板指 / 上证</strong>对照，
+避免单一强基准使超额恒负。
+<strong>原 beta / blend_mom 均衡（v6.5.0 淘汰）</strong>：全A 60 日 β-Top5 与主板/ETF/全A含ETF
+<code>blend_mom</code>（动量0.7/低波0.3）Top20/10 的历史沿革与证伪记录见 CHANGELOG
+（v6.1.1/v6.2.3）与 <code>research/v61_report.md</code>；<code>blend_mom</code> 评分保留仅研究对照。</p>
+</blockquote>
+<ul>
+<li>合成排名（稳健/均衡，<code>blend</code> 等权）：<code>rank(20日收益) + (1 − rank(20日波动))</code>，横截面百分位，等权两项；
+  动量项捕捉资金持续流入（趋势），低波项压低高波动/高换手个股的崩盘概率。
+  注意：<strong>动量权重不能进一步加大</strong>——动量 Top 短名单方案回测全期 -51%
+  （A 股 20 日动量 Top 全是妖股/ST，低波项是崩盘过滤器），60 日动量口径同样证伪。
+  两档均叠加 <strong>IC 确认层</strong>（<code>tier_ic_confirm</code>：120 日窗近5日收益→未来5日收益
+  IC&gt;0 且 t≥2 且样本≥60，且 T-1 日 MA20/60 多头趋势在场）与<strong>换仓缓冲带</strong>
+  （稳健 buffer20：在位股排名 Top30 内即保留；均衡 buffer10：Top20 内保留，
+  只有跌出缓冲带才被替换）+ <strong>8% 回撤熔断</strong>——候选须同时
+  「历史预测力为正 + 趋势在场 + 当期排名靠前」才入选，确认不足宁缺毋滥；
+  稳健 20 日调仓、均衡 10 日调仓（v6.5.0）；</li>
+<li>（v6.5.0 淘汰）旧均衡：全A 60 日 β-Top5；主板/ETF/全A含ETF <code>blend_mom</code>
+  <code>0.7 × rank(20日收益) + 0.3 × (1 − rank(20日波动))</code>。<code>blend_mom</code> 评分保留仅研究对照；</li>
+<li>闸门关闭（T-1 收盘 &lt; MA）→ 调仓日清仓持现金，恢复后重新建仓；</li>
+<li>调仓相位：资金分成 <code>reb</code> 份、错开相位同时运行后平均（tranche averaging），
+  消除「起始日/调仓日恰好撞上行情」的运气；报告同时给出单相位年化区间。</li>
+</ul>
+<blockquote>
+<p><strong>参数选择协议</strong>：结构（因子、top、调仓、闸门）在训练段 <strong>2022-09 ~ 2024-12</strong> 内完成选型；
+<code>val</code>（2025-09 ~ 2026-09）与 <code>bull</code>（2025-03 ~ 2026-09）仅用于报告。
+诚实声明：探索过程中确实看过后段数据（本项目历史遗留口径污染无法完全消除），
+因此下面同时给出全期、样本外、逐年三张表与相位离散度，请以后两者为主要依据。
+<strong>激进档（v6.2.3 定名，原高风险档 v6.1.9）</strong>：结构（rotate 评分 sec_w=0.5、
+闸门 40/35、Top5/10 日、打板）在训练段 2022-09 ~ 2024-12 内扫参选型，
+<code>val</code>/<code>bull</code> 仅复核（详见本节末「激进档 = 板块轮动策略」）。</p>
+</blockquote>
+<h3 id="etf-口径etf与-全a含etfall_etfv612">ETF 口径（<code>etf</code>）与 全A含ETF（<code>all_etf</code>）（v6.1.2）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>基准</th>
+<th>选股</th>
+<th>调仓</th>
+<th>择时闸门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>稳健</strong></td>
+<td>上证指数</td>
+<td>ETF 池：动量 + 低波 等权 Top10 + <strong>IC 确认层</strong> + <strong>换仓缓冲带20</strong>（v6.5.0 长期持有）+ <strong>8%回撤熔断</strong>（v6.4.2）</td>
+<td>每 20 日</td>
+<td>上证 MA20</td>
+</tr>
+<tr>
+<td><strong>均衡</strong></td>
+<td>上证指数</td>
+<td>ETF 池：动量 + 低波 等权 Top10 + <strong>IC 确认层</strong> + <strong>换仓缓冲带10</strong> + <strong>8%回撤熔断</strong>（= v6.4.2 老稳健；原 blend_mom-Top10 均衡 v6.5.0 淘汰）</td>
+<td>每 10 日</td>
+<td>上证 MA20</td>
+</tr>
+<tr>
+<td><strong>激进</strong></td>
+<td><strong>科创50</strong></td>
+<td>ETF 池：<strong>板块轮动</strong>（无行业语义时板块动量退化为自身动量）Top5（原高风险档）</td>
+<td>每 10 日</td>
+<td><strong>板块轮动闸门</strong>；<strong>允许打板</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>ETF 无创业板/行业语义</strong>，稳健/均衡均走「动量+低波」等权族（区别仅持有期：
+  稳健 20 日/缓冲20，均衡 10 日/缓冲10）；
+  稳健/均衡闸门统一用上证 MA20（ETF 池跨沪深两市）；<strong>激进档</strong>仍用板块轮动评分与
+  闸门——ETF 自身视作独立板块（行业动量退化为自身 20 日动量），
+  闸门的行业广度取自全 A 个股（市场环境）；</li>
+<li>ETF 持仓数取 <strong>Top10</strong>（池子小、且单只 ETF 内部已分散）；</li>
+<li><strong><code>all_etf</code>（全A含ETF）</strong>：个股与 ETF 合并成同一池排序，稳健 Top10（IC+缓冲20+8%熔断、
+  20 日调仓）、均衡 Top10（IC+缓冲10+8%熔断、10 日调仓）、激进 <code>rotate</code> Top5；
+  该口径下 ETF 会因低波动特征进入稳健档持仓（实测确实如此），这正是「含ETF」的意义；</li>
+<li><strong>排名基数隔离</strong>：<code>tier_rank_base()</code> 保证 <code>all</code>/<code>main</code> 仍在<strong>个股池</strong>内排名（历史数字不变），
+  <code>etf</code> 在 ETF 池内排名，<code>all_etf</code> 在合并池内排名。</li>
+</ul>
+<h3 id="sm701-外接算法v730test-实验档已删除v740-兼容新克隆">sm701 外接算法（v7.3.0；<code>test</code> 实验档已删除；v7.4.0 兼容新克隆）</h3>
+<blockquote>
+<p><strong>v7.3.0 变更</strong>：v6.4.0 的 <code>test</code> 组合实验档删除（本引擎 T 收盘口径下实测显著为负，
+且与 sm701 标签口径天然错位）。sm701 改以<strong>外接算法</strong>接入：
+- 代码在 <code>external/sm701_ext.py</code>（适配层入库；sm701 数据+模型在仓库外，
+  <code>.gitignore</code> 已排除 <code>sm701/</code>，git 不分发），<code>stock_gui.py</code> 只留桥接；
+- <strong>A 股</strong>：作为「sm701上涨概率」候选参加<strong>单股策略消融</strong>
+  （<code>ini [predict] sm701_ablation=0</code> 可关；<code>sm701_ext=0</code> 则全面断开）；
+- <strong>多市场</strong>：cn/hk/us/futures/crypto 由市场策略链直出买卖点（工坊绑定 &gt; sm701 直出）；
+  <code>sm701_ext=0</code> 时这些市场只看行情不出买卖点；
+- <strong>v7.4.0（sm 系列接入优化）</strong>：①模型 .txt 统一按 LF 规范化加载——Windows
+  <code>git clone</code> 把 <code>production/prod_*.txt</code> 转成 CRLF 时 LightGBM 会直接报
+  <code>Model format error</code>，现在不再受影响，且 Booster 按 (mtime,size) 缓存
+  （首次 ~2.4s/个，后续 0ms）；②数据/预测产物缺失自动降级：新克隆没有
+  <code>stock_cache.db</code> / <code>valid_predictions*.csv.gz</code> 时，A 股用主库行情实时复算、
+  历史段留空，非 cn 市场优先读本地数据目录的 <code>global_daily.db</code>（统一
+  <code>daily_bars(market,code,...)</code> + <code>stocks</code> 名称表；可用 <code>SM70_DB</code> 指定），
+  其次主库同前缀行情；
+  ③新增 crypto 生产三模型（<code>prod_crypto_h{1,5,10}_tech.txt</code>）——h10 需要
+  <code>crypto_hourly</code> 的 11 个分时特征，缺失时自动只用 h1/h5 等权；
+  ④路径新增 <code>SM70_DIR/SM70_DB/SM70_MODEL/SM70_PRED</code> 别名，并自动探测
+  桌面目录下其它 <code>sm70*</code> 目录（sm702 等后续系列模型可复用同一适配层）。
+- <strong>v7.5.2</strong>：crypto 日K/盘中缓存按 UTC 切日；sm70x 副本库落后时用
+  Yahoo 补最新已完成段；关于页显示真实外接系列与品牌图；开源仓库
+  通过 <code>python3 check_open_source.py</code> 自检无 sm70x 模型/行情库/密钥。</p>
+</blockquote>
+<h3 id="sm701-全库对照v664是否替换三档生产策略">sm701 全库对照（v6.6.4，是否替换三档生产策略）</h3>
+<ul>
+<li><strong>机制（保留自 v6.4.x）</strong>：</li>
+<li><strong>只读接入</strong>：副本库用 SQLite 只读 URI 打开，不复制其 7GB 扩展库，
+    也不与副本训练进程争写锁；</li>
+<li><strong>生产三周期模型（v6.6.3）</strong>：优先接入副本 <code>production/</code>
+    （<code>features_tech.json</code> 的 tech 40 特征列序 + <code>prod_{适配市场}h1|h5|h10_tech.txt</code>），
+    实时复算对三模型分别打分、<strong>等权平均</strong>；若 <code>production/</code> 缺失则回退旧
+    单模型口径（仅 cn），显式设置 <code>SM701_MODEL</code> 时也强制单模型；</li>
+<li><strong>历史分数</strong>：各市场 <code>production/valid_predictions[.csv.gz|_hk|_us|_fut|_crypto].gz</code>
+    （<code>date,code,prob_h1,prob_h5,prob_h10,prob</code>，<code>prob</code>=三模型等权平均），
+    按 code × 交易日对齐本项目面板；文件缺失时该市场仅实时复算（不阻塞分析，
+    报告会标注）。</li>
+<li><strong>最新交易日</strong>：历史文件结束之后的新交易日，用生产三模型加 sm701
+    <code>lgbm_train_backtest.py</code> 的原特征工程 <code>_compute_feats</code> <strong>实时复算</strong>；
+    crypto h10 另需 <code>crypto_hourly</code> 的 11 个分时特征，缺数据时自动跳过 h10。</li>
+<li><strong>路径</strong>：自动探测桌面目录下的 <code>sm701 (副本)</code>、<code>sm701</code> 及其它
+    <code>sm70*</code> 目录；可用 <code>SM70_DIR</code> / <code>SM70_DB</code> / <code>SM70_MODEL</code> / <code>SM70_PRED</code>
+    覆盖（兼容旧 <code>SM701_*</code>）。行情库兼容 sm701 原生表与本地数据目录的
+    <code>global_daily.db</code>（<code>market=HK/US/FUT/CRYPTO</code> 统一表）。</li>
+<li><strong>私有因子安全（v7.3.5）</strong>：适配层不含特征清单/模型/预测数据；
+    <code>.gitignore</code> 递归排除 <code>sm701/</code>、特征清单、模型/预测文件和
+    <code>lgbm_train_backtest.py</code>；客户端包打包后自检私有名称/特征名，命中即
+    删除产物。模型/库缺失时按上述口径自动降级（v7.4.0）。</li>
+<li><strong>A股消融候选（可关）</strong>：单股分析中「sm701上涨概率」候选由
+  <code>_sig_sm701()</code> 直出——<code>prob ≥ 0.55</code> 触发 BUY、<code>prob &lt; 0.50</code> 触发
+  SELL（滞回、同向不重复）；<code>ini [predict] sm701_ablation=0</code>
+  时消融候选剔除，<code>sm701_ext=0</code> 时全面断开；</li>
+<li><strong>多市场直出（v6.6.5 起，v7.3.0 接入开关化）</strong>：cn/hk/us/futures/crypto 默认
+  直接以 sm701 概率作为市场策略出买卖点（策略工坊绑定优先）；外接
+  风控参数 <code>_SM701_EXT_RISK</code>（原 test 档宽松风控）只作用于 ATR 止损/
+  移动止盈。</li>
+<li><strong>成交口径差异（重要）</strong>：sm701 的标签是<strong>次日开盘买 → 次日收盘卖</strong>的日频截面
+  alpha（其落盘 <code>next_ret = close[t+1]/open[t+1] − 1</code>），而 A 股个股 <strong>T+1</strong>
+  不允许当日买当日卖；本工具组合引擎统一为「T-1 信号 → T 日收盘成交」，两者
+  天然错位。实测同一 Top10 日调仓（全A、含全部费用、2024-01-02 ~ 2026-09-30）：
+  本引擎 <code>test</code> <strong>-96.0%</strong>（年化 -69.1%、回撤 -96.0%），而 sm701 自身报告
+  样本外 Top10 年化净 <strong>+49.0%</strong>/回撤 -32.0%——<strong>两组数字不可互推</strong>。这也是
+  v7.3.0 删除 <code>test</code> 组合档、sm701 仅作消融候选/多市场外接的原因。</li>
+</ul>
+<h3 id="sm701-全库对照v664是否替换三档生产策略_1">sm701 全库对照（v6.6.4，是否替换三档生产策略）</h3>
+<p><code>backtests/compare_tier_sm701.py</code> 在同一全库面板、同一区间（sm701 历史预测
+起点 2024-03-12 至 2026-10-19）对比「当前三档」与「仅把 score 换成 sm701、
+其余闸门/调仓/IC/熔断完全保留」的三档；全A 与沪深主板分别统计（含全部费用、
+相位平均）。<strong>结论：sm701 只在稳健档稳定占优，均衡/激进明显落后；未整体替换
+三档生产策略</strong>，仅作为消融候选参与逐股选型。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>档位</th>
+<th>当前 年化/回撤/Sharpe</th>
+<th>sm701 年化/回撤/Sharpe</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全A</td>
+<td>稳健</td>
+<td>+13.1% / -15.4% / 1.14</td>
+<td><strong>+15.9% / -10.9% / 1.32</strong></td>
+<td>sm701 胜</td>
+</tr>
+<tr>
+<td>全A</td>
+<td>均衡</td>
+<td><strong>+27.9% / -16.8% / 1.87</strong></td>
+<td>+20.4% / -19.2% / 1.40</td>
+<td>当前胜</td>
+</tr>
+<tr>
+<td>全A</td>
+<td>激进</td>
+<td><strong>+26.5% / -16.8% / 1.34</strong></td>
+<td>+14.0% / -15.6% / 0.90</td>
+<td>当前胜</td>
+</tr>
+<tr>
+<td>沪深主板</td>
+<td>稳健</td>
+<td>+11.3% / -16.4% / 1.03</td>
+<td><strong>+12.2% / -12.0% / 1.07</strong></td>
+<td>sm701 胜</td>
+</tr>
+<tr>
+<td>沪深主板</td>
+<td>均衡</td>
+<td><strong>+22.8% / -20.2% / 1.63</strong></td>
+<td>+16.2% / -19.2% / 1.20</td>
+<td>当前胜</td>
+</tr>
+<tr>
+<td>沪深主板</td>
+<td>激进</td>
+<td>+8.3% / -21.4% / 0.55</td>
+<td><strong>+8.8% / -15.1% / 0.65</strong></td>
+<td>sm701 小幅胜</td>
+</tr>
+<tr>
+<td>全A</td>
+<td>test（sm701 原生 Top10/日频/无闸门）</td>
+<td>—</td>
+<td>-36.2% / -72.7% / -1.57</td>
+<td>不可用于本引擎</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>稳健档 sm701 的改善在两个口径一致（年化 +2.8pp/+0.9pp，回撤与 Sharpe 同向改善），
+  但均衡档年化损失 7.5pp/6.6pp、全A 激进档损失 12.5pp，整体不满足“全三档更优”；</li>
+<li>sm701 原生口径仍是次日 open→close alpha，与本仓库 T 收盘成交错位，不能直接作为
+  生产策略；若后续只想替换稳健档，可单独评估（本版未改生产配置）；</li>
+<li><strong>全库消融（7198 个有效对象，13 算法）</strong>：sm701 入选稳健档 <strong>2326 只（32.3%）</strong>、
+  均衡档 <strong>1911 只（26.6%）</strong>，远高于原 LGBM（551/497）；候选层同股同档验证集中位：
+  sm701 年化 <strong>+3.6%</strong> / 胜率 <strong>50.0%</strong> / IC5 <strong>+0.105</strong>，LGBM 为
+  <strong>-2.8%</strong> / <strong>38.5%</strong> / <strong>-0.002</strong>（sm701 在 63.6% 的股票上验证年化更高）。
+  即“预测信号精度”sm701 明显更好，但把三档 <strong>score 整体</strong>换掉只有稳健档获益，
+  因此本版只把 sm701 作为消融候选，不动三档生产配置；</li>
+<li>原始指标与完整 JSON：<code>research/compare_tier_sm701.json</code>。</li>
+</ul>
+<h3 id="策略原理">策略原理</h3>
+<p><strong>为什么是「动量 + 低波」而不是模型打分？</strong> 2026-09-13 的审计（<code>reports/回测复核报告_20260913.md</code>）
+证明逐股选型/ML 横截面打分在样本外归零（选择偏差 + 训练 IC 0.6 vs 测试 0.016）。
+价格/量能类有效信息主要来自两类稳健风格：<strong>趋势延续</strong>与<strong>低波动异象</strong>，因此各档都只做
+「横截面排序 + 趋势闸门」，不做参数寻优式拟合。</p>
+<ol>
+<li><strong>合成排名（稳健/均衡，v6.5.0）</strong>：<code>score = rank(20日收益) + (1 − rank(20日波动))</code>，等权两项。
+   动量项捕捉资金持续流入（趋势），低波项压低高波动/高换手个股的崩盘概率。
+   注意：<strong>动量权重不能进一步加大</strong>——动量 Top 短名单方案回测全期 -51%
+   （A 股 20 日动量 Top 全是妖股/ST，低波项是崩盘过滤器），60 日动量口径同样证伪。
+   两档均叠加 <strong>IC 确认层</strong>（<code>tier_ic_confirm</code>：120 日窗近5日收益→未来5日收益
+   IC&gt;0 且 t≥2 且样本≥60，且 T-1 日 MA20/60 多头趋势在场）与<strong>换仓缓冲带</strong>
+   （稳健 buffer20：Top30 内保留；均衡 buffer10：Top20 内保留）+ <strong>8% 回撤熔断</strong>：
+   候选须同时过「历史信号 IC 显著为正 + MA20/60 趋势在场」确认，确认不足宁缺毋滥。
+   区别仅持有期：稳健 20 日调仓、均衡 10 日调仓（v6.5.0 实测拉长持有在动量策略上
+   全面跑输：全A全期 +69.3%→+22.1%、val +48.9%→+16.1%、bull +88.7%→+45.5%，
+   20 日动量信号配 20 日调仓=信号过期，详见 CHANGELOG）。</li>
+<li>（v6.5.0 淘汰）旧均衡：全A 60 日 β-Top5（创业板指 MA60 慢闸门）；
+   主板/ETF/全A含ETF <code>blend_mom</code>（<code>0.7 × rank(20日收益) + 0.3 × (1 − rank(20日波动))</code>）。
+   沿革与证伪记录见 CHANGELOG（v6.1.1/v6.2.3/v6.5.0）与 <code>research/v61_report.md</code>。</li>
+<li><strong>趋势闸门（择时）</strong>：<code>T-1 收盘 &gt; MA(N)</code> 才允许持仓，否则调仓日清仓持现金。
+   稳健/均衡统一用上证 MA20；
+   <strong>激进档例外</strong>：用「板块轮动闸门」——<code>0.6×行业广度 + 0.4×上证MA20 ≥ 0.35</code>，
+   大盘权重从 100% 降到 40%，阀门打开更久（见下节）。</li>
+<li><strong>调仓相位平均（tranche）</strong>：单一调仓日的结果对「起始日运气」极其敏感，
+   相位平均报告的是策略的期望表现而非某一次巧合。</li>
+<li><strong>成交与费用</strong>：T-1 收盘决策 → T 日收盘成交；滑点 0.1%/边、佣金万 2.5（最低 5 元）、
+   印花税千 1（卖出）、过户费；100 股整手、涨停不买、跌停次日再卖、停牌顺延、
+   退市/长停 20 日后按最后收盘价了结。<strong>激进档例外（v6.1.7 起）</strong>：解除「涨停不买」
+   （<code>cfg.allow_limit_up=True</code>），涨停价视同可成交；历史回测中约 1.3%~1.9% 的
+   买入发生在涨停价（ETF 池因涨跌幅小几乎为 0）。</li>
+<li><strong>生产端口径差异</strong>：GUI/CLI 的「当前目标持仓」额外剔除当前 ST/退市风险名称，
+   并套用设置里的荐股权限（行业/板块）；历史回测无时点 ST 数据，故回测不含该过滤。
+   激进档在持仓列表中用 <code>[涨停]</code> 标记信号日已封板的标的，并提示打板成交口径。</li>
+</ol>
+<h3 id="激进档-板块轮动策略v623-定名原高风险档-v619-开发">激进档 = 板块轮动策略（v6.2.3 定名，原高风险档 v6.1.9 开发）</h3>
+<p><strong>定位</strong>：第三档「激进」＝ <strong>板块轮动策略</strong>（策略本体与 v6.1.9 逐字段相同，仅重定名），
+风险偏好最高，<strong>接受大幅波动</strong>（回撤由使用者自行承受）。
+与另两档「大盘择时 + 动量/低波」不同，它以<strong>板块轮动</strong>为主参考：</p>
+<ol>
+<li><strong>选股 <code>rotate</code></strong>：<code>0.5 × rank(行业20日动量) + 0.5 × [0.7 × rank(个股20日动量)
+   + 0.3 × (1 − rank(20日波动))]</code>——强势板块中的强势股优先；
+   ETF/无行业标的的行业动量退化为自身 20 日动量（各自视作独立板块）；</li>
+<li><strong>闸门 <code>rotation</code></strong>：<code>0.6 × 行业广度 + 0.4 × 上证MA20 ≥ 0.35</code> 才持仓。
+   行业广度 = 20 日动量为正的行业占比。<strong>大盘权重从旧口径的 100% 降到 40%</strong>：
+   大盘在均线上时阀门恒开，大盘走弱时约六成行业动量为正仍持仓——
+   全期开闸 <strong>1010/1636（62%）</strong>，明显长于旧闸门（全A 创业板指 MA60=777、
+   上证 MA20=857）；策略靠板块间来回切换，而不是空仓避险；</li>
+<li><strong>Top5 / 每 10 日调仓</strong>：高集中、高换手，各口径在其自己池内排序；</li>
+<li><strong>允许打板</strong>：解除「涨停不买」，信号日已封板的标的也按涨停价成交
+   （回测中约 1.3%~1.9% 的买入发生在涨停价；生产端 <code>[涨停]</code> 标记）；</li>
+<li><strong>组合引擎不设止损</strong>：只按「调仓 / 闸门 / 退市」进出；单股买卖点参数为
+   保守/稳健/激进三组（v6.2.3 起原「高风险」参数组已删除，只作用于单股买卖点/
+   消融/逐股回测，不影响组合引擎）。</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>口径</th>
+<th>选股</th>
+<th>调仓</th>
+<th>闸门</th>
+<th>全期总收益</th>
+<th>全期年化</th>
+<th>回撤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全A</td>
+<td>板块轮动 rotate Top5</td>
+<td>10 日</td>
+<td>板块轮动（40/35）</td>
+<td>+116.3%</td>
+<td>+21.0%</td>
+<td>-16.7%</td>
+</tr>
+<tr>
+<td>沪深主板</td>
+<td>板块轮动 rotate Top5</td>
+<td>10 日</td>
+<td>板块轮动（40/35）</td>
+<td>+40.6%</td>
+<td>+8.8%</td>
+<td>-21.5%</td>
+</tr>
+<tr>
+<td>ETF</td>
+<td>板块轮动 rotate Top5</td>
+<td>10 日</td>
+<td>板块轮动（40/35）</td>
+<td>+33.0%</td>
+<td>+7.3%</td>
+<td>-16.1%</td>
+</tr>
+<tr>
+<td>全A含ETF</td>
+<td>板块轮动 rotate Top5</td>
+<td>10 日</td>
+<td>板块轮动（40/35）</td>
+<td>+142.5%</td>
+<td>+24.5%</td>
+<td>-14.0%</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>表中组合数字为 v6.3.1 三档批次（<code>research/v61_report.md</code> 为准）：<strong>组合引擎不设
+止损</strong>（只按调仓/闸门进出）。<strong>选型目标</strong>：激进档为「偏年化 + Calmar」权重
+（<code>_ablation_weights</code>），组合层结构（板块轮动评分/闸门、Top5、打板）独立于均衡。</p>
+<p>上面是<strong>原理层</strong>说明；<strong>实现层</strong>的精确公式（特征/评分/闸门/成交/指标）见下方
+「三档引擎实现细则」，消融 13 类信号的触发条件见「消融算法细则」，
+事件回测与选优权重见「消融的事件回测口径与选优」，numpy 加速见「性能与 numpy 加速」。</p>
+</blockquote>
+<h3 id="三档引擎实现细则">三档引擎实现细则</h3>
+<p><strong>（1）特征构建</strong>（<code>tier_build_features</code>，全部为面板级 numpy，因果：第 t 列只用 ≤t 的数据）</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>特征</th>
+<th>定义</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ret20</code></td>
+<td><code>C[:, t] / C[:, t-20] − 1</code></td>
+<td>动量项</td>
+</tr>
+<tr>
+<td><code>vol20</code></td>
+<td>近 20 日日收益标准差（<code>cumsum</code> 滑窗，O(N)）</td>
+<td>低波项</td>
+</tr>
+<tr>
+<td><code>amt20</code></td>
+<td>近 20 日 <code>成交量(手)×收盘价</code> 均值 ÷100 → 成交额</td>
+<td>流动性过滤（≥3000 万）</td>
+</tr>
+<tr>
+<td><code>barcount</code></td>
+<td>累计有效 K 线数（<code>cumsum(isfinite(C))</code>）</td>
+<td>上市 ≥250 日过滤</td>
+</tr>
+<tr>
+<td><code>beta60</code> / <code>beta60_sh</code> / <code>beta60_star</code></td>
+<td>近 60 日对<strong>创业板指 / 上证 / 科创50</strong>的 OLS 斜率（协方差÷方差，滚动 60 窗口，需 ≥48 个共同有效日）</td>
+<td>均仅研究对照（v6.5.0 起无组合档用 β 选股）</td>
+</tr>
+<tr>
+<td><code>sector_ret20</code>（<code>tier_sector_features</code>）</td>
+<td>所属行业成分股 <code>ret20</code> 的等权均值（行业来自 <code>stocks.industry</code>）；ETF/无行业退化为自身 <code>ret20</code></td>
+<td>激进档板块轮动评分</td>
+</tr>
+<tr>
+<td><code>sec_breadth</code>（同上）</td>
+<td><code>ret20 &gt; 0</code> 的行业占比</td>
+<td>激进档板块轮动闸门</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>（2）评分族</strong>（<code>tier_make_score</code>，横截面百分位 <code>rank01</code> ∈ [0,1]）</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>评分</th>
+<th>公式</th>
+<th>使用者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>blend</code></td>
+<td><code>0.5·rank(ret20) + 0.5·(1 − rank(vol20))</code></td>
+<td>稳健/均衡（各口径，v6.5.0）</td>
+</tr>
+<tr>
+<td><code>blend_mom</code></td>
+<td><code>mw·rank(ret20) + (1−mw)·(1 − rank(vol20))</code></td>
+<td>仅研究对照（v6.5.0 起无组合档在用）</td>
+</tr>
+<tr>
+<td><code>rotate</code></td>
+<td><code>secw·rank(sector_ret20) + (1−secw)·[mw·rank(ret20) + (1−mw)·(1 − rank(vol20))]</code>（secw=0.5、mw=0.7）</td>
+<td><strong>激进（四口径）</strong></td>
+</tr>
+<tr>
+<td><code>mom</code></td>
+<td><code>rank(ret20)</code>（纯动量）</td>
+<td>仅研究对照</td>
+</tr>
+<tr>
+<td><code>beta</code></td>
+<td><code>beta60</code>（对创业板指）</td>
+<td>仅研究对照（v6.5.0 均衡淘汰，已证伪）</td>
+</tr>
+<tr>
+<td><code>beta_sh</code></td>
+<td><code>beta60_sh</code>（对上证）</td>
+<td>仅研究对照（已证伪）</td>
+</tr>
+<tr>
+<td><code>beta_star</code></td>
+<td><code>beta60_star</code>（对科创50）</td>
+<td>仅研究对照（已证伪）</td>
+</tr>
+</tbody>
+</table></div>
+<p>排名在<strong>口径自己的基数池</strong>内做（<code>tier_rank_base</code>）：<code>all</code>/<code>main</code> = 个股池、
+<code>etf</code> = ETF 池、<code>all_etf</code> = 个股+ETF，池外置 NaN 不参与排名。</p>
+<p><strong>稳健/均衡档附加确认层（v6.3.1 稳健，v6.5.0 均衡同步）</strong>：
+- <code>tier_ic_confirm</code>：120 日滚动窗「近5日收益（信号强度）→ 未来5日收益（结果）」
+  Pearson IC，要求 T-1 日 <code>IC&gt;0 且 t≥2 且样本≥60</code>，且 T-1 日 MA20/60 多头趋势
+  在场（<code>c&gt;ma20&gt;ma60 且 ma20 上行</code>）；T 日决策只用 T-1 确认（无前视）；
+- <strong>换仓缓冲带</strong>：调仓时在位股排名在 <code>top+buffer</code> 内即保留，
+  只有跌出缓冲带才被替换（稳健 <code>hold_buffer=20</code>→Top30，均衡 <code>=10</code>→Top20）；
+  两档 <code>ic_filter=True</code>（<code>TIER_CFG*</code>），
+  <code>tier_eval</code>/<code>tier_picks_stats</code>/<code>tier_latest_picks</code> 均按档位配置自动生效。</p>
+<p><strong>（3）闸门</strong>：
+- 趋势闸门（<code>tier_make_gate</code>）：<code>gate[t] = 收盘[t-1] &gt; MA(N)[t-1]</code>，
+  即<strong>只用 T-1 及以前</strong>判断 T 日能否持仓；关闭时调仓日清仓持现金；
+- <strong>板块轮动闸门</strong>（<code>tier_make_rotation_gate</code>，激进档）：
+  <code>gate[t] = 0.6 × sec_breadth[t-1] + 0.4 × (收盘[t-1] &gt; MA20[t-1]) ≥ 0.35</code>，
+  大盘权重 40%（旧口径为 100%），行业广度为主；关闭时同样调仓日清仓。</p>
+<p><strong>（4）组合模拟</strong>（<code>tier_sim_phase</code>，逐日循环）</p>
+<ul>
+<li><strong>调仓相位（tranche）</strong>：资金分 <code>reb</code> 份、相位错开 <code>0..reb-1</code> 独立运行，各自以
+  <code>top</code> 只等权目标持仓，最后把各相位净值按起点对齐后<strong>平均</strong>，报告相位年化区间；</li>
+<li><strong>成交</strong>：T-1 收盘决策 → <strong>T 日收盘成交</strong>；滑点 0.1%/边；佣金万 2.5（最低 5 元）、
+  印花税千 1（卖出）、过户费万 0.1；</li>
+<li><strong>整手</strong>：按 100 股取整，买不起整手的标的跳过；</li>
+<li><strong>涨跌停</strong>：涨跌停幅度按板块判定（创业板/科创板 20%，其余 10%），
+  涨停不买、跌停不卖（次日再试）；<strong>激进档解除涨停不买</strong>
+  （<code>cfg.allow_limit_up=True</code>，涨停价照常成交，回测中约 1.3%~1.9% 买在涨停价）；</li>
+<li><strong>停牌/退市</strong>：停牌顺延；连续 20 日无 K 线按最后收盘价强制了结（<code>delist</code>）；</li>
+<li><strong>出局</strong>：跌出目标 TopN（<code>target</code>）/ 闸门关闭（<code>gate</code>）/ 退市（<code>delist</code>）；
+  稳健档启用 <code>hold_buffer=10</code> 后在位股跌出 Top20 才出局（<code>target</code>），
+  且换入候选须先过 IC 确认层（确认不足留现金）；</li>
+<li><strong>新买入修正（v6.3.1）</strong>：实际成交的买入会加入当期目标集合，
+  避免「限价/整手跳过后买入的标的次日被旧目标误卖」。`</li>
+</ul>
+<p><strong>（5）指标定义</strong>（<code>_tier_metrics</code>，numpy 计算）</p>
+<ul>
+<li>总收益 <code>eq[-1]/eq[0] − 1</code>；年化 <code>(eq[-1]/eq[0])^(1/年数) − 1</code>（年数按自然日/365.25，下限 0.05 年）；</li>
+<li>最大回撤 <code>min(eq / cummax(eq) − 1)</code>；Sharpe <code>mean(日收益)/std(日收益) × √252</code>；</li>
+<li>胜率 <code>(单笔 &gt; 0).mean()</code>；PF <code>Σ盈利 / |Σ亏损|</code>；相位区间 = 各相位年化的 min/max。</li>
+</ul>
+<h3 id="消融算法细则13-类信号全部本地计算ai-不参与">消融算法细则（13 类信号，全部本地计算、AI 不参与）</h3>
+<p><code>backtests/backtest_strategy_ablation.py</code> 对每个对象逐个跑下表 13 类信号 × 3 档风险参数
+（v6.2.1 起补入 量比 与 LGBM；v6.2.3 起三档参数；v6.3.0 补入 异动·全市场相似）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>键</th>
+<th>名称</th>
+<th>BUY 触发</th>
+<th>SELL 触发</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>macd</code></td>
+<td>MACD 金叉/死叉</td>
+<td><code>DIF</code> 上穿 <code>DEA</code>（EMA12/26/9）</td>
+<td><code>DIF</code> 下穿 <code>DEA</code></td>
+<td>经典趋势跟随</td>
+</tr>
+<tr>
+<td><code>kdj</code></td>
+<td>KDJ 金叉/死叉</td>
+<td><code>K</code> 上穿 <code>D</code> <strong>且 <code>K&lt;45</code></strong></td>
+<td><code>K</code> 下穿 <code>D</code> <strong>且 <code>K&gt;65</code></strong></td>
+<td>低位金叉/高位死叉，过滤钝化</td>
+</tr>
+<tr>
+<td><code>rsi</code></td>
+<td>RSI 超卖回升</td>
+<td><code>RSI6</code> 上穿 20</td>
+<td><code>RSI6</code> 下穿 80</td>
+<td>反转类</td>
+</tr>
+<tr>
+<td><code>boll</code></td>
+<td>布林带回归</td>
+<td>前收 ≤ 下轨 且 现收 &gt; 下轨</td>
+<td>前收 ≥ 上轨 且 现收 &lt; 上轨</td>
+<td>(20, 2σ) 均值回归</td>
+</tr>
+<tr>
+<td><code>ma_trend</code></td>
+<td>MA20/60 趋势</td>
+<td><code>MA20</code> 上穿 <code>MA60</code>（状态去重）</td>
+<td><code>MA20</code> 下穿 <code>MA60</code></td>
+<td>只报一次状态切换</td>
+</tr>
+<tr>
+<td><code>l1_pattern</code></td>
+<td><strong>L1 形态上行概率</strong></td>
+<td>滑窗 z-norm 欧氏距离最近的 <strong>Top50</strong> 历史窗口中，<strong>次日上涨占比 ≥ 60%</strong></td>
+<td>同口径 ≤ 40%</td>
+<td>窗口 <code>W=10</code>、步长 5；只用 <code>i−W</code> 之前的完整窗口（防前视）</td>
+</tr>
+<tr>
+<td><code>l2_ind</code></td>
+<td><strong>L2 同行业 + 行业ETF</strong>（v6.1.3 新增）</td>
+<td>行业指数 <strong>&gt; MA20</strong> 且 行业 <strong>5 日动量 &gt; 0</strong></td>
+<td>行业指数 <strong>&lt; MA20</strong> 且 5 日动量 &lt; 0</td>
+<td>行业指数优先取<strong>同名行业ETF</strong>收盘序列，无匹配则用<strong>同行业个股等权收益累乘</strong>合成；步长 3</td>
+</tr>
+<tr>
+<td><code>chip_peak</code></td>
+<td>筹码峰支撑</td>
+<td>贴近筹码峰且 <strong>获利盘 &lt; 35%</strong></td>
+<td><strong>获利盘 &gt; 90%</strong> 或跌破峰支撑 &gt; 0.5%</td>
+<td>逐日按换手衰减筹码分布，与 <code>factor_lab</code> 同口径</td>
+</tr>
+<tr>
+<td><code>sector_rot</code></td>
+<td>板块轮动</td>
+<td>行业 5 日动量 <strong>&gt; 全行业中位</strong> 且个股 5 日 &gt; +1%</td>
+<td>行业动量落后且个股 5 日 &lt; 0</td>
+<td><strong>横截面</strong>行业强弱（与 L2 的<strong>时序</strong>行业趋势互补）</td>
+</tr>
+<tr>
+<td><code>vol_ratio</code></td>
+<td>量比放量（v6.2.1 新增）</td>
+<td>近5/前15 量比首次上穿 1.2 且 ≥1.5、收阳</td>
+<td>缩量 ≤0.5 或放量 ≥2.0 且收阴</td>
+<td>复用 <code>vol_ratio_at</code>，因果序列</td>
+</tr>
+<tr>
+<td><code>lgbm</code></td>
+<td>LGBM 预测（v6.2.1 新增）</td>
+<td><code>LGBMRegressor</code> 因果滚动训练（每 50 根用当日及以前 8 维特征重训）预测次日收益 &gt; +0.5%</td>
+<td>预测 &lt; −0.5%</td>
+<td>缺 lightgbm 库时该候选空集跳过（安装后正常参与）</td>
+</tr>
+<tr>
+<td><code>sm701</code></td>
+<td><strong>sm701 上涨概率</strong>（v6.6.4 新增）</td>
+<td>只读桌面 <code>sm701</code> 副本，生产 h1/h5/h10 三模型概率等权 ≥0.55</td>
+<td>&lt;0.50（滞回，同向不重复）</td>
+<td>历史分数读 <code>production/valid_predictions.csv.gz</code>；sm701 副本日K落后时用主库最新行情实时复算；副本缺失时该候选空集</td>
+</tr>
+<tr>
+<td><code>analog</code></td>
+<td><strong>异动·全市场相似</strong>（v6.3.0 新增）</td>
+<td>个股近 20 日出现「单日/5日累计超自身历史 99.5 分位（底线 5%/10%）」异动后，全市场相似异动样本次日上行 ≥55% 且 1/3 日均收正</td>
+<td>同口径 ≤45% 且 1/3 日均收负</td>
+<td>因果事件表 + K线形态/事件后路径/量比/换手率/RSI/波动率匹配 Top50；步长 2 日、仅方向变化报信号；激进档附打板价</td>
+</tr>
+<tr>
+<td><code>composite</code></td>
+<td>多维评分</td>
+<td>加权总分 ≥ <code>buy_th</code>（弱市 +1 加严）</td>
+<td>总分 ≤ 卖出阈值</td>
+<td>8 维度加权见下</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>多维评分（<code>composite</code>）的 8 个维度与权重</strong>（<code>CFG.IND_W</code>，分数按权重取整）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>权重</th>
+<th>打分规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MACD</td>
+<td>1.1</td>
+<td>金叉 +2 / 死叉 −2 / 多头排列 +1 / 空头 −1</td>
+</tr>
+<tr>
+<td>KDJ</td>
+<td><strong>0（v7.5.26 剔除）</strong></td>
+<td>不再参与打分（800只×三档回测：剔除后 PF/回撤全改善）</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td>0.9</td>
+<td><strong>v7.5.26 起动量口径</strong>：<code>&gt;70</code> 强势 +1 / <code>&lt;30</code> 弱势 −1</td>
+</tr>
+<tr>
+<td>量价</td>
+<td>1.0</td>
+<td>量比 &gt;1.5 且收涨 +1 / 放量收跌 −1</td>
+</tr>
+<tr>
+<td>MA20</td>
+<td>1.0</td>
+<td>站上且 MA20 上行 +1 / 跌破且下行 −1</td>
+</tr>
+<tr>
+<td>筹码</td>
+<td>0.8</td>
+<td>贴近支撑 +1 / 逼近压力 −1</td>
+</tr>
+<tr>
+<td>布林带</td>
+<td>0.8</td>
+<td>跌破下轨 +1 / 突破上轨 −1</td>
+</tr>
+<tr>
+<td>ADX/DMI</td>
+<td>0.8</td>
+<td><code>ADX≥20</code> 时 <code>+DI&gt;−DI</code> +1 / 反之 −1</td>
+</tr>
+</tbody>
+</table></div>
+<p>（另有 MA趋势 1.4 / 爆发力 1.2 / 量能 1.0 等 v7.0 并入维度，完整权重表见
+ARCHITECTURE 3.3；实际权重 = 基础 × 在线学习质量系数，<code>dyn_weights=0</code> 可关。）</p>
+<p>分数 <code>≥ buy_th</code> 且方向由空转多 → BUY；<code>≤ 卖出阈值</code> 且方向由多转空 → SELL；
+每次触发后进入 <code>cooldown</code> 冷却期；<strong>弱市</strong>（指数当日跌幅超阈值）买入门槛 +1。</p>
+<p><strong>v7.5.26 优化经回测验证</strong>（<code>backtests/backtest_composite_opt.py</code>，800只A股×
+三档，训练段选型/验证段样本外确认）：动量RSI+剔除KDJ 训练 PF 1.36→1.49（稳健）、
+均回撤 −20.8%→−18.8%，验证段三档配对净胜；报告见 <code>research/composite_opt_v*</code>。</p>
+<h3 id="消融的事件回测口径与选优">消融的事件回测口径与选优</h3>
+<p><strong>（1）事件回测</strong>（<code>_bt_events</code>）</p>
+<ul>
+<li>信号在 <strong>T 日收盘</strong>产生，<strong>T+1 日收盘</strong>成交；</li>
+<li><strong>ATR(14) 止损</strong>：止损价 = 建仓价 − <code>atr_mult × ATR[t-1]</code>（ATR 用 <code>cumsum</code> 滑窗 O(N) 预计算）；</li>
+<li><strong>移动止盈</strong>：最高价突破 <code>entry × trail_trigger</code> 后，止损上移到 <code>最高价 × trail_ratio</code>；</li>
+<li>盘中最低价触及即成交（若开盘已跌破则按开盘价成交）；</li>
+<li>逐日记录净值曲线 → 总收益/年化/回撤/胜率/PF；</li>
+<li><strong>牛熊分段收益</strong>：上证 MA120 以上为牛、以下为熊，分段年化（numpy 掩码 + <code>log1p</code> 求和）。</li>
+</ul>
+<p><strong>（2）三档风险参数</strong>（<code>CFG.RISK_PARAMS</code>，消融中每类信号都跑这三组；v6.2.3 起三档，原「高风险」参数组已删除）</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档</th>
+<th><code>atr_mult</code></th>
+<th><code>trail_trigger</code></th>
+<th><code>trail_ratio</code></th>
+<th><code>buy_th</code></th>
+<th><code>cooldown</code></th>
+<th>定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保守</td>
+<td>1.5</td>
+<td>1.01</td>
+<td>0.96</td>
+<td>3</td>
+<td>8</td>
+<td>严进 + 紧出</td>
+</tr>
+<tr>
+<td>稳健</td>
+<td>1.5</td>
+<td>1.015</td>
+<td>0.95</td>
+<td>3</td>
+<td>8</td>
+<td>严进 + 早止盈（默认；v6.3.1 由 2/5 收紧入场，v6.4.2 由 1.02/0.94 收紧止盈：+1.5%启动、回落5%即走）</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>2.5</td>
+<td>1.05</td>
+<td>0.90</td>
+<td>1</td>
+<td>3</td>
+<td>宽进 + 宽出</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>三组参数均作用于<strong>单股买卖点/消融/逐股回测</strong>，组合引擎不设止损（稳健组合另有 8% 熔断，见三档引擎）；
+参数来源为 n=300/6000 回测网格（报告_买卖点收益回测.md）；
+稳健档 v6.3.1 买入评分门槛 2→3、冷却 5→8（n=300 实测买点信号 -28%、中位年化
+基本不变），与保守档入场同样严格，区别在止盈（v6.4.2：+1.5%/回落 5% vs 保守 +1%/回落 4%，
+仍保持 保守&lt;稳健&lt;激进 单调）。
+原第四组「高风险」（ATR6.0 宽止损/冷却 2）随档位重定名于 v6.2.3 删除。</p>
+</blockquote>
+<p><strong>（3）训练/验证切分与选优</strong></p>
+<ul>
+<li>每个对象取近 <strong>1000 根</strong> K 线；<strong>训练集 = 前 75%</strong>（<code>split = n − max(200, n/4)</code>），
+  <strong>验证集 = 后 25%</strong>（不参与多指标 rank 打分；近端一致性门槛会用到最近 250 根，
+  n=1000 时即该段，属时点可观测数据、防风格切换）；</li>
+<li>候选池 = 13 算法 × 3 档风险参数（含"样本不足"回退）；</li>
+<li><strong>多指标结合选优</strong>（<code>pick_ablation_multi</code>）：把候选的 <strong>Calmar、PF、胜率、年化</strong>
+  各自做横截面 <code>rank01</code> 后加权求最大 —— 稳健档权重 <code>0.30/0.30/0.30/0.10</code>
+  （v6.4.2 高胜率导向：胜率+PF 合计 0.60，Calmar 0.30 保回撤；原 0.45/0.25/0.20/0.10），
+  激进档 <code>0.30/0.20/0.15/0.35</code>（偏年化+Calmar）；
+  稳健/保守档另设交易样本门槛 <strong>≥8 笔</strong>（v6.4.2；防“1~2 笔 100% 胜率”假策略，
+  不足回退 ≥3 笔/全量），激进保持 0（允许低频高赔率）。</li>
+<li><strong>近端子窗一致性</strong>（v6.1.5 热修②，<code>pick_ablation_consistent</code>）：最近 <strong>250 根</strong>也按同一
+  权重 rank 取前 25%（下限 2 个），与全训练窗前 25%（下限 3 个）<strong>取交集</strong>，在交集中选
+  全窗得分最高者；<strong>交集为空 → 回退该档「多维评分」</strong>；近窗可评估候选 &lt;3 个时按全窗选。
+  目的：防止长期横盘/旧 regime 选出的策略在风格切换后"沉默"（如 688012 于 2025-09 突破，
+  RSI 策略近一年 0 交易——现已回退多维评分）。</li>
+<li><strong>GUI 单股消融</strong>（工具→重选策略）与本节同口径：<strong>13 算法 + 多维评分 × 3 风险参数 = 42 候选</strong>
+  （v6.1.4 补 L2；v6.2.1 加量比/LGBM；v6.2.3 起三档；v6.3.0 加异动·全市场相似；
+  <strong>v6.3.3 起按钮直接打开「全部组合」窗口列出全部候选</strong>，可切换排列方式后任选其一应用，
+  优先流式读研究批量消融全量文件、秒开，无覆盖才本地重算）；
+  <strong>v6.5.1 起消融完成后弹三档窗还是全表可在设置→预测参数→消融策略选择</strong>（默认三档推荐；
+  <strong>v7.5.89 起新增「自动选择」</strong>：免弹窗/免全表，按消融推荐档自动落策略缓存并重新分析，
+  推荐无效时回退风险偏好/auto 解析/验证年化最高档）；
+  <strong>v7.4.1 起新增「允许本地消融」勾选</strong>（ini <code>[predict] local_ablation</code>，默认 1）：
+  关闭后 GUI 不再本地跑 <code>run_ablation</code>——策略缓存过期只沿用旧策略，无缓存或
+  「全部组合」重算时提示从 quant 导入研究消融结果
+  （<code>research/ablation_gui_cache.json</code> / <code>strategy_ablation_per_stock.json</code>）；
+  档位名是<strong>选型目标</strong>（保守档限定保守/稳健参数候选），候选后缀是它自身的风险参数；
+  弹窗按<strong>训练集</strong> Calmar 给出推荐档；验证集仅展示且不参与指标 rank 打分
+  （近端一致性门槛见上），高波动股（年化波动 &gt;45%）推荐强制在 稳健/激进 中取较优。</li>
+</ul>
+<h3 id="性能与-numpy-加速v613">性能与 numpy 加速（v6.1.3）</h3>
+<p>消融要在几分钟内跑完「<strong>约 7000 个对象 × 13 算法 × 3 档 × (训练+验证)</strong>」，
+约 <strong>40 万次事件回测</strong>，故做了如下加速（结果与纯 Python 实现<strong>逐笔一致</strong>，有等值测试）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>加速手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ATR(14)</td>
+<td><code>cumsum</code> 滑窗一次算完（O(N)），替代双重循环</td>
+</tr>
+<tr>
+<td>事件回测</td>
+<td>每对象的 <strong>OHLC 平行数组只抽一次</strong>（13 算法 × 3 档复用），循环内不再做字典取值；<code>rp</code> 参数与信号映射提到循环外；净值曲线的累计峰值/回撤/胜率用 numpy 一次算完</td>
+</tr>
+<tr>
+<td>牛熊分段</td>
+<td>逐日收益、牛熊掩码、<code>log1p</code> 求和全部 numpy 掩码化</td>
+</tr>
+<tr>
+<td>面板特征</td>
+<td>动量/波动/均额/上市天数/β 全为面板级 numpy（<code>cumsum</code> 滑窗 + 广播）</td>
+</tr>
+<tr>
+<td>形态距离</td>
+<td><code>_px_distances</code> 用 numpy 向量化欧氏距离（较纯 Python 快约 50 倍）</td>
+</tr>
+<tr>
+<td>并行</td>
+<td><code>ProcessPoolExecutor</code> 多进程 + 进程初始化器<strong>注入</strong>已构建好的行业序列（板块轮动/L2），避免每个 worker 重复加载全A面板</td>
+</tr>
+<tr>
+<td>缓存</td>
+<td>指数 regime、板块动量序列、L2 行业序列按进程缓存（TTL 30 分钟）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>实测对比</strong>（8 进程，6924 个对象逐个消融）：
+v6.1.2 = 9 算法 <strong>251 秒</strong>；<strong>v6.1.3 = 10 算法（含新增 L2）+ numpy 加速 = 181 秒</strong>，
+单位算法约快 <strong>35%</strong>，结果与纯 Python 实现逐笔等值（等值测试覆盖 5 只不同风格标的）。</p>
+<p><strong>L2 在消融选型中的占比（6881 个有效对象）</strong>：稳健档 <strong>7.88%（542 个）</strong>、
+均衡档 <strong>9.42%（648 个）</strong> —— 高于筹码峰（4.59%/4.67%）与板块轮动（2.7%/3.37%），
+说明"同行业/行业ETF 时序趋势"是有效的选型维度。</p>
+</blockquote>
+<h3 id="界面与主题v615-ui-优化">界面与主题（v6.1.5 UI 优化）</h3>
+<ul>
+<li><strong>三主题</strong>（dark/light/contrast，设置内切换）：<code>THEMES</code> 统一定义 25 个颜色键，
+  v6.1.5 新增 <code>BORDER/HOVER_BG/SEL_BG/ACCENT/LOG_BG</code>；<code>_style_ttk()</code> 按当前主题
+  统一按钮/输入框/下拉/滚动条/标签页/分隔线/复选单选的边框、内边距、hover/focus 色；
+  主题切换走 <code>_rebuild_ui()</code>（重建控件→重跑样式→重设根窗口底色），三主题一致。</li>
+<li><strong>主界面</strong>：日志/自选池/搜索建议/侧栏/状态栏全部用主题常量（无硬编码色）；
+  <strong>左侧自选池（v7.0.6/v7.0.7/v7.4.7；v7.5.28 多列表）</strong>：行情图表式
+  行情表「代码 | 名称 | 现价 | 涨跌%」红涨绿跌，
+  涨幅≥0 红、跌绿，随指数每 30s 刷新，双击切换；<strong>右键上移/下移/置顶</strong>，
+  已置顶项显示「<svg class="bi bi-star" aria-hidden="true"><use href="/assets/img/icons.svg#i-star"></use></svg>」且菜单变为「取消置顶」，菜单<strong>移出 400ms 自动隐藏</strong>；栏宽按最长行自动加宽（如 159516
+  半导体 ETF 不再截断，1920 下上限 280px）；主按钮「分析预测」用加粗
+  <code>Tool.TButton</code>；主图 MA 图例按<strong>实际字宽</strong>推进（HiDPI/字体缩放下不再重叠）。</li>
+<li><strong>弹窗</strong>：<code>_center_win()</code> 统一居中（工具/设置/每日荐股/相似样本/报告/五大指数），
+  尺寸按屏幕自适应；工具窗曲线画布加主题边框，结果区统一内边距与选中色。</li>
+<li><strong>网页仪表盘</strong>：<code>research/dashboard.html</code> 右上角新增<strong>明/暗主题切换</strong>（localStorage
+  记忆，默认跟随系统），图表配色读 CSS 变量、切换后按当前页重绘。</li>
+</ul>
+<hr>
+<h2 id="外部策略股票策略工坊导入v660">外部策略（股票策略工坊导入，v6.6.0）</h2>
+<blockquote>
+<p>适用于单股买卖点与「工具→信号胜率」回测；三档组合/每日荐股仍走各自引擎。</p>
+</blockquote>
+<ol>
+<li><strong>导入</strong>：设置→外部策略→「扫描工坊目录」（默认桌面目录下的
+   <code>stock_strategy_studio/strategies/custom</code>，可用 <code>STOCK_STUDIO_DIR</code> /
+   <code>STUDIO_HOME</code> 覆盖）或「导入 JSON…」选择文件。
+   策略会复制到本项目 <code>studio_strategies/</code>，工坊原文件不受影响。</li>
+<li><strong>启用</strong>：在列表中选择导入策略并保存。选择「自动消融（内置策略）」即恢复
+   原有消融流程。</li>
+<li><strong>参数</strong>：启用外部策略后<strong>风险偏好不生效</strong>（下拉自动禁用），交易层改用
+   - <strong>止损 %</strong>（默认 5，0=不启用，盘中触及按止损价/跳空开盘价成交）
+   - <strong>止盈 %</strong>（默认 0=不启用，盘中触及按止盈价/跳空开盘价成交）
+   - <strong>最长持有（天）</strong>（默认 0=不启用，到期按当日收盘退出）</li>
+</ol>
+<p>买卖点仍为 T 日收盘生成、T+1 成交；ATR 止损/移动止盈不叠加。
+4. <strong>支持范围</strong>：工坊「自定义策略」JSON（指标+AND/OR+比较/上穿下穿/区间/升降）；
+   代码插件（<code>strategies/plugins/*.py</code>）与依赖模型的工坊内置策略不导入，
+   请改用工坊条件编辑器保存为 JSON 后再导入。
+5. <strong>口径</strong>：42 个指标与工坊 <code>core/indicator_catalog.py</code> 逐点一致；成交量单位为
+   「手」，工坊数据无成交额时按 <code>成交量(手)×100×收盘价</code> 估算成交额/VWAP；
+   指标参数在导入时已固化，当前版本不在本程序内编辑条件参数。</p>
+<hr>
+<h2 id="运行与复现">运行与复现</h2>
+<h3 id="研究复现脚本全在-backtests">研究复现（脚本全在 <code>backtests/</code>）</h3>
+<div class="hl"><pre><span></span><code><span class="c1"># 0) （可选）刷新 adjust 现价系数；ETF 池首次使用需要先同步一次</span>
+python<span class="w"> </span>sync_adjust.py
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--refresh-etf<span class="w">      </span><span class="c1"># 拉东财 ETF 代码表 + 回填历史（约10~25分钟）</span>
+
+<span class="c1"># 1) v6.1.8 标准回测：四口径 × 四类产品（本报告；默认 4 口径并行，全期约 76s）</span>
+python<span class="w"> </span>backtests/backtest_v61.py<span class="w">                 </span><span class="c1"># all / main / etf / all_etf</span>
+python<span class="w"> </span>backtests/backtest_v61.py<span class="w"> </span>--workers<span class="w"> </span><span class="m">1</span><span class="w">     </span><span class="c1"># 串行（对照基线，约 128s）</span>
+python<span class="w"> </span>backtests/backtest_v61.py<span class="w"> </span>--universe<span class="w"> </span>etf<span class="w">  </span><span class="c1"># 只看 ETF</span>
+python<span class="w"> </span>backtests/backtest_v61.py<span class="w"> </span>--segment<span class="w"> </span>val<span class="w"> </span>--tag<span class="w"> </span>val<span class="w">     </span><span class="c1"># 样本外，另存</span>
+
+<span class="c1"># 2) 三档分段（全期/样本外/强势段/逐年）</span>
+python<span class="w"> </span>backtests/backtest_tiers.py<span class="w"> </span>--tier<span class="w"> </span>all<span class="w"> </span>--segment<span class="w"> </span>full
+python<span class="w"> </span>backtests/backtest_tiers.py<span class="w"> </span>--tier<span class="w"> </span>all<span class="w"> </span>--segment<span class="w"> </span>val<span class="w"> </span>--universe<span class="w"> </span>main
+python<span class="w"> </span>backtests/backtest_tiers.py<span class="w"> </span>--tier<span class="w"> </span>all<span class="w"> </span>--segment<span class="w"> </span>yearly
+
+<span class="c1"># 3) 参数敏感性</span>
+python<span class="w"> </span>backtests/backtest_tiers.py<span class="w"> </span>--tier<span class="w"> </span>激进<span class="w"> </span>--segment<span class="w"> </span>full<span class="w"> </span>--gate-ma<span class="w"> </span><span class="m">20</span>
+
+<span class="c1"># 4) 荐股逐笔（按风险偏好/口径）</span>
+python<span class="w"> </span>backtests/backtest_picks_v6.py<span class="w"> </span>--segment<span class="w"> </span>full
+python<span class="w"> </span>backtests/backtest_picks_v6.py<span class="w"> </span>--segment<span class="w"> </span>full<span class="w"> </span>--universe<span class="w"> </span>all_etf<span class="w"> </span>--yearly
+
+<span class="c1"># 5) 全对象多算法消融（9 类算法 × 3 档，逐对象覆盖；AI 不参与）</span>
+python<span class="w"> </span>backtests/backtest_strategy_ablation.py<span class="w">            </span><span class="c1"># 产物 research/strategy_ablation_*.json</span>
+python<span class="w"> </span>backtests/backtest_strategy_ablation.py<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--workers<span class="w"> </span><span class="m">4</span><span class="w">   </span><span class="c1"># 快速试跑</span>
+
+<span class="c1"># 6) 因子实验室（全A 分层抽样；大样本实验建议独立快照库 + 独立产物目录，</span>
+<span class="c1">#    不动正在被 GUI 使用的主库 stock_cache.db）</span>
+python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sqlite3; s=sqlite3.connect('stock_cache.db'); d=sqlite3.connect('stock_cache_lab.db'); s.backup(d)"</span>
+python<span class="w"> </span>backtests/backtest_factor_ablation.py<span class="w"> </span>--stage<span class="w"> </span>all<span class="w"> </span>--sample<span class="w"> </span><span class="m">1500</span><span class="w"> </span>--chip-sample<span class="w"> </span><span class="m">300</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--workers<span class="w"> </span><span class="m">8</span><span class="w"> </span>--db<span class="w"> </span>stock_cache_lab.db<span class="w"> </span>--out-dir<span class="w"> </span>research/factor_lab/sample1500
+<span class="c1"># 其他脚本也可用 STOCK_DB=stock_cache_lab.db 指向快照库</span>
+</code></pre></div>
+
+<blockquote>
+<p><code>backtests/*.py</code> 顶部已带项目根路径引导，<strong>在仓库根目录直接运行即可</strong>，
+产物仍写入 <code>research/</code>。引擎实现内嵌在 <code>stock_gui.py</code>（<code>tier_*</code>/<code>_sig_*</code> 函数），
+<code>stock_predict.py</code> 由 <code>build_cli.py</code> 从 <code>stock_gui.py</code> 自动抽取生成，
+三端共用一套实现，不会出现研究/生产口径分叉。</p>
+</blockquote>
+<h3 id="生产端-guipython-stock_guipy">生产端 · GUI（<code>python stock_gui.py</code>）</h3>
+<ul>
+<li><strong>搜索</strong>：任意位置按键即聚焦搜索框；输入代码/名称带候选下拉与自动补全（缓存加载）；</li>
+<li><strong>更新缓存范围弹窗（v6.6.1）</strong>：工具窗口顶部「常用操作」/小屏工具菜单点
+  「更新缓存」先选
+  <strong>全A</strong>（刷新代码表 + 全市场日K增量）/ <strong>自选</strong>（仅自选池）/ <strong>单股</strong>
+  （默认预填当前分析代码）；只拉缺失或过期数据，已最新自动跳过，全A/自选
+  后台显示进度；</li>
+<li><strong>后台主动预取（未分析股）</strong>：启动后每小时一轮，优先「当前股 + 自选」及其样本池
+  （同行业 + ETF；L3 开启时含同市值层），再滚动补齐全库缺失K线（跳过北交所/退市）；
+  收盘（15:05）后自动回补当日K线。已缓存只做新鲜度检查、批间限速；
+  <code>stock_gui.ini [predict] auto_prefetch = 0</code> 可关闭；</li>
+<li><strong>单股策略消融</strong>：分析后弹出三档候选（13 类算法 × 3 风险参数，训练选型 + 近端一致性 /
+  验证防过拟合）；
+  图上买卖点按所选策略回放，<strong>激进档信号过少时自动兜底为多维波段信号</strong>
+  （面板「信号口径」与报告有标注，不改动消融缓存）；
+  工具→<strong>信号胜率</strong>面板与消融<strong>同窗同引擎</strong>（<code>_bt_events</code>，val=max(200,n/4) 切分），
+  交易/胜率/年化/回撤与消融弹窗逐项一致（v6.1.6）；<strong>「交易明细」子页逐笔列出
+  三段买卖点/收益/原因</strong>（v6.3.3，可按段筛选、点列头排序，导出同步）；
+  同页<strong>「重选策略」打开「全部组合」窗口</strong>（v6.3.3，全部 算法×风险档 候选，
+  14 种排列方式，任选应用或本地重算）；</li>
+<li><strong>sm701精选(1205)（v7.5.50）</strong>：只做 sm701 1205 模型
+  （tech40 + micro31 + micro2）的 <strong>h10 排序 Top5</strong>，持有 10 日、每 5 日调仓；
+  只加价格/流动性/ST/涨停/整手可执行约束，<strong>不加趋势/低波等主观过滤</strong>
+  （2024+ 回测显示会显著削弱模型尾部 alpha）。荐股页顶部直接给出
+  2024+ 前向验证（年化 / 最大回撤 / 10 日胜率 / 超额 / 分年），
+  引擎可独立运行：<code>python external/sm701_quality.py --validate</code>；</li>
+<li><strong>选股风格（v7.5.76）</strong>：荐股页选「sm701精选(1205)」后可用<strong>风格下拉</strong>
+  （默认1205 / 抄底反弹 / 趋势启动 / 趋势延续 / 低波稳健 / 量价突破 /
+  缩量回调），每种风格各出 <strong>Top5</strong>（风格因子 rank + 1205 h10 概率 rank
+  混合，同一可执行约束）；逻辑依据公开因子研究——A股短期反转与低波占优、
+  标准动量弱（故趋势类用「贴近60日高+温和放量」而非裸追涨幅）、52周高
+  效应；验证模式（<code>--validate</code>）同表给出各风格 2024+ 前向验证行；
+  CLI：<code>python external/sm701_quality.py --style 抄底反弹</code>；</li>
+<li><strong>双因子自动切换（v7.5.76，单股买卖点）</strong>：某股训练段 sm701 概率的
+  未来5日 IC ≥0.10 时，消融自动改为「sm701 + 最佳其他算法」双因子，
+  权重每 60 日按过去 250 日已实现 IC 网格寻优（embargo=5 日，防前视），
+  混合 IC 不优于单因子则保留原优胜；<code>ini [predict] sm701_dual=0</code> 可关、
+  <code>sm701_dual_ic</code> 调门槛；切换会在策略标签/消融说明中标注权重轨迹；</li>
+<li><strong>工具菜单</strong>：<code>v6.2.3 三档组合（当前目标持仓）</code>、
+  <code>三档回测（全A / 主板 / ETF / 全A含ETF）</code>、<code>荐股收益回测（全A / 主板 / ETF / 全A含ETF）</code>、
+  以及 <code>ETF：刷新代码表 + 回填历史</code>；
+  回测结果窗口对每档显示<strong>主基准 + 创业板指/科创50 对照</strong>（激进档主基准为科创50，稳健/均衡为上证）；</li>
+<li><strong>荐股按钮</strong>：风险偏好下拉（勾选 AI 自动选档时含「AI自动(按偏好)」），
+  三档列表来自组合引擎（含建议手数/金额/参考止损；闸门关闭显示「空仓等待」；
+  激进档对涨停标的标 <code>[涨停]</code> 并提示打板口径）；
+  <strong>「综合(18策略)」（v6.1.6）</strong>：全市场单次扫描 18 个短线策略（布林突破/断板反包/
+  均线多头/连板/超跌反弹/回踩/量价齐升等），按「命中策略数 ×100 + 命中策略均分」
+  排序输出共振最强的股票（列显示共振数/均分/命中策略；约 1 分钟，纯本地缓存不联网）；
+  两种口径都以设置里的<strong>行业/板块权限</strong>与<strong>荐股股票池</strong>过滤，双击任意推荐行切到该股分析；</li>
+<li><strong>设置</strong>：AI Key / 接口地址（OpenAI 兼容）/ AI 模型（可自动获取列表）/
+  <strong>AI Key 来源</strong>：设置页保存的 ini Key 优先（<code>api_key_source=ini</code>），
+  未保存时才读环境变量 <code>DEEPSEEK_API_KEY</code>，避免不同平台的 Key 串用导致 401 /
+  <strong>备选 AI 供应商（Ollama）</strong>：可填本地 <code>http://localhost:11434/v1</code> + <code>qwen3:4b</code>，
+  主供应商不可用时使用（<code>[ollama]</code> 持久化）/ 代理 /
+  <strong>sm703 本地模型自带（v7.5.66）</strong>：GGUF 权重（约 1.1GB）放在仓库内
+  <code>models/sm703/</code>（本地自带、<code>*.gguf</code> 与 <code>models/</code> 已 gitignore——GitHub
+  单文件 100MB 上限不入 git），运行 <code>python tools/setup_sm703.py</code> 一键
+  导入 Ollama 为 <code>sm703:latest</code> 并验证；GUI 里选「Ollama备选/sm703:latest」
+  或裸名即可（冷缓存也会自动先拉模型列表再路由，不再误发主接口）；
+  预测参数（含<strong>风险偏好：保守/稳健/激进</strong>（v7.3.1 起另有 auto 自动切换；
+  v7.3.0 起 <code>test</code> 实验档已删除）；<strong>最大拉取样本量</strong>：单只股票单次联网拉取根数，默认 1000；
+  <strong>只限制拉取、不限制读库</strong>，库内历史全量参与分析）/
+  <strong>外部策略（v6.6.0）</strong>：导入股票策略工坊自定义策略，启用后风险偏好禁用、
+  改用止损/止盈/最长持有参数 / <strong>荐股权限（行业多选 + 主板/创业板/科创板/ETF 勾选）</strong> /
+  <strong>AI 自动选档 + 荐股偏好</strong> / <strong>荐股股票池（all/main/etf/all_etf）</strong>；</li>
+<li><strong>AI Agent 侧栏（嵌入主界面右侧栏）</strong>：主界面右侧栏下拉选择 <strong>AI Agent</strong>
+  （Tk 原生聊天界面，不再打开独立窗口；<strong>宽度按当前面板内容自适应</strong>，
+  1920 下预测参考约 304px、盘口 220px、AI 335px，不再固定占 29% 屏宽）；
+  支持<strong>侧栏内切换
+  股票代码</strong>（自动触发主程序重新分析并刷新图表）与<strong>切换模型</strong>；
+  多轮对话、新对话、思考过程折叠、工具调用进度；
+  <strong>模型/思考/工具/联网为一次性会话选项</strong>（不写 ini）：深度思考开关 +
+  max/high/low、工具取数、联网开关同排；<strong>独立统计表卡片</strong>：AI 通过
+  <code>show_table</code> 生成结构化表格，也支持回复中的表格文本；
+  <strong>输入栏下方实时用量</strong>：输入 token（缓存命中/未命中）、输出 token、缓存
+  命中率、预计成本（USD/CNY，DeepSeek 峰谷价近似）与联网次数；
+  <strong>侧栏数据区</strong>：分析后自动加载当前标的分时 Mini 图；ETF 自动加载成分股前 20
+  （权重/当日涨跌）。「数据▾」可完全收起数据区，聊天区自动扩高；主图成交量/
+  指标副图折叠同样完全隐藏（行权重清零）；
+  <strong>工具取数（默认开）</strong>：首轮只发核心快照，AI 按需调用
+  <code>get_kline</code>/<code>get_indicators</code>/<code>get_prediction</code>/<code>get_similar_samples</code>/<code>get_market</code>/
+  <code>get_market_overview</code>/<code>get_market_heatmap</code>/<code>get_industry_strength</code>/
+  <code>get_limit_overview</code>/<code>get_hot_radar</code>/<code>get_dragon_tiger</code>/
+  <code>get_watchlist_anomaly</code>/<code>get_chips_action</code>/<code>get_fundamentals</code>/<code>get_intraday</code>/
+  <code>get_strategy</code>/<code>search_news</code>/<code>get_external_env</code>/<code>get_etf_constituents</code>/
+  <code>show_table</code> 补齐数据（最多 8 轮；OpenAI 兼容模型通用，失败自动回退完整
+  上下文）；Fuyao 数据工具短缓存、紧凑输出，未配 Fuyao Key 时提示不可用；
+  <strong>外部环境</strong>：<code>get_external_env</code> 走<strong>多引擎联网检索</strong>（移植 quant 的
+  <code>foreign_search</code> 检索栈：必应主搜索 + Google News / DuckDuckGo；无聚焦词时
+  加 WSJ/Investing 财经 RSS），默认检索近 7 天全球市场/商品（黄金/原油/
+  美股/港股/A股/美元/美债）与地缘政治/特朗普/关税/美联储事件，合并去重；
+  可传 <code>query</code> 聚焦；15 分钟缓存；DeepSeek 官方接口仍走官方 Search；
+  <strong>ETF 成分股 / 当日分时</strong>：<code>get_etf_constituents</code> 拉取完整持仓（年报/中报）
+  与最新季报前 10，附权重/现价/当日/5日/20日涨跌/量比并生成统计表；
+  <code>get_kline</code>/<code>get_indicators</code>/<code>get_intraday</code> 均可传 <code>code</code> 查成分股或其它标的；
+  侧栏快捷按钮「ETF成分」「当日分时」「外部环境」；
+  <strong>深度思考默认开、强度 max</strong>（仅官方 <code>api.deepseek.com</code> 生效）；
+  系统提示词与上下文都带<strong>当前风险偏好行为约束</strong>（保守/稳健/激进/test），
+  <strong>AI 行为按设置的风险偏好</strong>（外部策略/test/sm701 模型直出档除外；该股策略缓存
+  档位不同时会在上下文注明）；
+  AI结论中的价位自动画到K线主图，支持<strong>水平线/斜线/趋势线/射线/文字标注/区间
+  色块</strong>（ACCENT等色虚线+AI标签，工具栏“AI线”开关显隐，随平移/缩放保留）；
+  <strong>K3.1pro 等模型兼容</strong>：任意代码围栏（ai-lines/json/无标记）或裸 JSON 均可
+  解析，工具模式优先调用 <code>draw_lines</code> 提交结构化画线；
+  <strong>联网检索</strong>：由 AI 按需调用 <code>search_news</code>（近 30 天新闻/公告/业绩，可传
+  <code>query</code>/<code>days</code>；同股 30 分钟缓存）。<strong>v7.5.0 起非 DeepSeek 网关接入 quant
+  多引擎检索栈</strong>——必应主搜索 + Google News / DuckDuckGo 并行抓取，
+  按检索词覆盖率 + 日期排序、URL 去重，免 Key；宏观查询可加 WSJ/Investing
+  财经 RSS（按 <code>days</code> 过滤、最多补充约 1/4 条，避免无关头条刷屏）。
+  DeepSeek 官方接口仍用官方 Search（约 $0.75/千次）；侧栏内可关闭；</li>
+<li><strong>K线手动画线（v7.4.4；v7.5.64 顶栏工具化）</strong>：顶栏新增矢量图标
+  <strong>直线 / 水平线 / 方框 / 撤销 / 清空 / 自动画线 / 自动线显隐</strong>，铅笔图标
+  左键直接启用直线工具（右键打开完整菜单）；工具<strong>按下即启用并保持</strong>，
+  在主图左键拖拽可连续画线，再点同一图标或 <code>Esc</code> 退出，点其他工具直接切换；
+  同时保留<strong>右键拖拽=直线</strong>、<strong>Ctrl+左键拖拽=方框</strong> 手势。端点自动吸附最近K线中心
+  与该K线 OHLC（10px 阈值；第二点靠近起点或水平线工具时锁定价格，方便画支撑压力）；
+  画线按「日期+价格」锚定，平移/缩放/重启后仍跟随原K线，端点旁显示价格标签，
+  本地存 <code>user_drawings.json</code>（按股票代码分组，git 忽略）；撤销/清空也可用
+  工具栏图标、画线菜单或图表上的 <code>Delete</code> 键，Esc 取消当前绘制/退出工具；
+  <strong>分钟图画线（v7.5.64，仅加密/期货）</strong>：分时/1分~60分K 同样可拖拽画线，
+  锚点按分钟时间戳（stamp+全量序号）存 <code>代码@周期</code> 分桶，窗口平移/缩放后
+  仍跟随原分钟根；A股/港美分钟图仍禁止画线（锚点易漂移）；
+  <strong>AI 可读取用户画线</strong>：首轮上下文自动附方向/涨跌幅/跨度摘要，追问时可调用
+  <code>get_user_drawings</code>；手势线不会被 AI 删除或覆盖；
+  主工具栏精简：<strong>每日荐股 / 复制报告 / 导出报告 / 样本明细 / 更新缓存</strong>
+  已收进「工具」窗口顶部「常用操作」栏（小屏为工具菜单）；</li>
+<li><strong>纯脚本自动画线（v7.4.6；v7.5.64 可读性重做 + 长周期两段式）</strong>：不调 AI，
+  直接读本地日K（GUI 默认取 <strong>400 根</strong>长周期、上限 600），多轮优化水平
+  支撑/压力、趋势线、通道线与震荡箱体；<strong>输出前去重</strong>——
+  趋势/通道每侧最多 1 条、同侧水平位最小间距、套娃箱体合并；GUI 顶栏
+  「自动画线」图标一键落图：先 1 轮快速预览立即显示，3 轮精修算完后整层
+  擦除重绘（会话内切股/刷新保留），眼睛图标或菜单勾选显隐。
+  <strong>可读性</strong>：支撑=跌色、压力=涨色、趋势=金、通道=紫、区间=蓝，最近的
+  支撑/压力加粗，其余细虚线；左上角图例；标签深色底框+同色描边并自动
+  避让（换边/上下错位），破位提示带虚线引线；区间只用淡点阵，避免盖住K线。
+  <strong>历史疏密</strong>：最近 45 根之外只画箱体与跨度 ≥40 根的大趋势线，通道/
+  短趋势/旧标注仅在近端出现；箱体须通过含纳率校验（近端 ≥85% 的 K线
+  在框内、双边各触及 ≥2 次；多月级大区间另有「历史箱体」长窗口口径，
+  收盘含纳 ≥85%），无合格箱体不硬画；另有全窗扫描的历史大/小箱体
+  （v7.5.68，分位箱边+三等分覆盖+中线穿越判据），任意历史时段的
+  震荡区间最多绘 12 个；
+  也可独立运行：
+  <code>python auto_lines.py 600000 --days 240 --rounds 3 --report reports/auto_600000.md</code>；
+  报告含每轮候选数/最高分/最终线位，便于复核调参；</li>
+<li><strong>画线指导侧栏（v7.4.5）</strong>：右侧栏下拉新增 <strong>「画线指导」</strong>，内置
+  《金融市场技术分析.pdf》31 页文字整理版（分层标题/要点，可滚动）；
+  面板右上角 <strong>【打开原版PDF】</strong> 调用系统程序查看图表。PDF 放桌面或
+  与 <code>stock_gui.py</code> 同目录即可；文字版已内置，找不到 PDF 也能正常阅读；</li>
+</ul>
+<h3 id="生产端-clipython-stock_predictpy">生产端 · CLI（<code>python stock_predict.py</code>）</h3>
+<div class="hl"><pre><span></span><code>python<span class="w"> </span>stock_predict.py<span class="w"> </span>--refresh-etf<span class="w">                </span><span class="c1"># 同步 ETF 代码表 + 回填历史</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w">                      </span><span class="c1"># 三档当前目标持仓（含参考止损/权限过滤）</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w"> </span>--tier<span class="w"> </span>激进<span class="w">           </span><span class="c1"># 只看某一档</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w"> </span>--universe<span class="w"> </span>main<span class="w">      </span><span class="c1"># 主板口径</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w"> </span>--universe<span class="w"> </span>etf<span class="w">       </span><span class="c1"># ETF 口径</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w"> </span>--universe<span class="w"> </span>all_etf<span class="w">   </span><span class="c1"># 全A含ETF</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w"> </span>--tier<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># test=sm701 实验档（显式指定）</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers<span class="w"> </span>--ai-tier<span class="w">            </span><span class="c1"># 荐股前由 AI 在三档内选一档</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--tiers-backtest<span class="w">             </span><span class="c1"># 全期组合回测摘要</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--picks-backtest<span class="w">             </span><span class="c1"># 荐股收益回测（逐笔，全期）</span>
+python<span class="w"> </span>stock_predict.py<span class="w"> </span>--picks-backtest<span class="w"> </span>--picks-seg<span class="w"> </span>val<span class="w">   </span><span class="c1"># 指定区间</span>
+</code></pre></div>
+
+<p>纯脚本自动画线（独立于 AI）：</p>
+<div class="hl"><pre><span></span><code>python<span class="w"> </span>auto_lines.py<span class="w"> </span><span class="m">600000</span><span class="w"> </span>--days<span class="w"> </span><span class="m">240</span><span class="w"> </span>--rounds<span class="w"> </span><span class="m">3</span><span class="w"> </span>--verbose
+python<span class="w"> </span>auto_lines.py<span class="w"> </span>sh600000<span class="w"> </span>--out<span class="w"> </span>/tmp/auto.json<span class="w"> </span>--report<span class="w"> </span>/tmp/auto.md
+python<span class="w"> </span>auto_lines.py<span class="w"> </span>--csv<span class="w"> </span>bars.csv<span class="w"> </span>--days<span class="w"> </span><span class="m">240</span>
+</code></pre></div>
+
+<p>依赖：<code>numpy + scikit-learn + lightgbm</code>（基础功能纯标准库可跑，组合引擎需要 numpy）。</p>
+<hr>
+<h2 id="旧结论与历史说明">旧结论与历史说明</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>旧结论</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v5 激进双引擎（创业板）「大资金 +48.6% 跑赢指数 / 小资金 +69.6%」</td>
+<td><strong>作废</strong>：<code>backtests/backtest_aggr_lottery.py</code> 存在「同日信号 + 同日收盘成交」前视 bug，已修复为 T-1 信号。修复后同区间（2025-03-18~2026-09-04）：大资金 <strong>+40.5% vs 指数 +47.5%</strong>、小资金 <strong>+36.6% vs +47.5%</strong>，均<strong>跑输</strong>创业板指</td>
+</tr>
+<tr>
+<td>每股自动消融组合三档（v4.0~v5.0）</td>
+<td><strong>降级为分析工具</strong>：审计发现验证集选型、同日成交等问题；修正后仅稳健档样本外微正，均衡/激进为负（详见 <code>reports/回测复核报告_20260913.md</code>）</td>
+</tr>
+<tr>
+<td>每日荐股回测</td>
+<td>旧多维评分口径修复未来股票池过滤后年化 <strong>-33.6%</strong>（原 +2.9% 系幸存者/未来信息），已<strong>退役</strong>；现荐股为三档组合目标持仓（逐笔回测见 <code>research/v61_report.md</code>）+ v6.1.6「18 策略共振综合」（短线口径、按命中策略数排序，未做逐笔回测）</td>
+</tr>
+<tr>
+<td>v4 Walk-Forward 三档</td>
+<td>同一预测下样本外为负（full:激进 -3.0% / 平衡 -43.2% / 保守 -7.2%），仅保留特征研究价值</td>
+</tr>
+<tr>
+<td>v6.0 三档数字（全期 +3.1%/+5.7%/+13.7%）</td>
+<td>已被 v6.1 标准回测取代（数据延至 2026-09-24、口径统一含回撤/Sharpe/基准超额），以「回测报告」为准</td>
+</tr>
+<tr>
+<td>v6.1.0 主板激进档（β 对上证 / top5 / MA20，全期 -24.2%）</td>
+<td><strong>已证伪并重做</strong>：四项过拟合诊断（参数孤峰、随机安慰剂不劣于真实打分、换 blend 口径即转正、2025-2026 结构性崩坏）判定为口径设计缺陷；v6.1.1 改为 <code>blend_mom</code>（动量0.7）+ reb10/top20（最新口径数字见 <code>research/v61_report.md</code>）。诊断见 <code>reports/回测复核报告_20260913.md</code></td>
+</tr>
+<tr>
+<td>v6.1.0 激进档基准（创业板指 / 主板上证）</td>
+<td><strong>改为统一科创50</strong>（v6.1.1，不分是否具备科创板权限），并保留创业板指/上证作对照</td>
+</tr>
+</tbody>
+</table></div>
+<p>历史完整记录：<code>reports/回测复核报告_20260913.md</code>；v2.x→v4.0.1 存档：<code>research/legacy/</code>。</p>
+<hr>
+<h2 id="数据与缓存">数据与缓存</h2>
+<ul>
+<li><strong>行情源</strong>（多源容灾，细节见 <code>ARCHITECTURE.md</code> 2.1）：</li>
+<li><strong>快照（v7.5.84）</strong>：A股优先 <strong>Fuyao</strong>（配置 Key 后）→ 腾讯 → 新浪 →
+    东财；自选/指数批量走 <code>fetch_batch_quotes</code>（同样 Fuyao 批量首选，
+    缺码由腾讯/新浪补齐）；未配 Key 时仍是原 腾讯→新浪→东财 链；</li>
+<li><strong>涨跌停</strong>：东财 <code>push2ex</code> 涨停/跌停池（总家数/连板），失败回退
+    东财 <code>clist</code> 涨跌幅排序 + 本地按板块/ST 涨停价过滤（60s 缓存）；</li>
+<li><strong>日K（v7.5.84 Fuyao 首选）</strong>：<ul>
+<li>A股：<strong>Fuyao 首选</strong>（配置 Key 后；<code>adjust=none</code> × 新浪后复权因子，
+  与库内真乘法后复权逐日一致；未配 Key 自动跳过）→ quant 机（Tailscale
+  内网 REST，与 sm70x/global_daily 同源实时库，A股+ETF 可用、北交不覆盖）
+  → 失效按原链轮换：
+  腾讯<strong>不复权</strong> × 新浪后复权因子 = <strong>真乘法后复权</strong>（2026-09-27
+  全链切换；腾讯 hfq 实测为分段仿射、日收益被逐股缩放，已弃用）；
+  ETF/LOF 无有效因子时用腾讯 qfq，指数用不复权；<strong>v6.5.9 起多源
+  扩为 8 条</strong>：腾讯 4 域（配置域/代理/ifzq/ifzq-HTTP）→ 腾讯 web
+  2 域 → <strong>新浪日K</strong>（不复权×同一因子，实测可取 3000 根）→ 东财
+  <code>fqt=2</code> 兜底；<strong>v6.6.5 新增同花顺第三梯队源</strong>（<code>d.10jqka.com.cn</code>
+  v6 line，无需 cookie，完整前复权口径原样入库，排在新浪之后东财
+  之前）并支持 <strong>设置→数据源自定义</strong>：内置源可启用/停用/排序，可
+  添加自定义源（腾讯/同花顺/东财/新浪/网易格式，添加前可实测），
+  即时生效并存 ini <code>[data]</code>；
+  增量回补默认只拉 120 根小窗（载荷约 1/17），检出基期漂移自动升级
+  全量重定基；
+  <strong>v7.2.0 新增通达信直连源</strong>（7709 裸 TCP、纯标准库零依赖；2026-07
+  起腾讯/同花顺/东财都可能整域被限流，通达信走另一套主站）：新帧
+  700 根/请求、<code>start</code> 偏移翻页 → 2003 年起全历史不复权日K（实测
+  sh600000 8 个请求取回 5600 根 ≈0.6s）；复权用<strong>通达信除权事件自算
+  乘法因子</strong>（分红送配 + 扩缩股折算，与新浪 hfq 因子逐值等价），
+  <strong>ETF 不再退回腾讯前复权</strong>（份额折算也不再留 −67% 假跳空）；
+  ini <code>[data] kline_srcs</code> 已加入，设置→数据源可停用/排序；</li>
+<li><strong>加密（默认币安）</strong>：免 key 公共 <code>/api/v3/klines</code>（1d UTC 日切）
+  → quant 机 → Yahoo；</li>
+<li><strong>港/美/期（默认 quant 机）</strong>：quant → TD(美股) → Yahoo；</li>
+<li>各级备用源全保留，任一级失败自动落下一级；quant 地址可配
+  <code>ini [data] quant_url</code> / 环境变量 <code>QUANT_URL</code>（none/off/0 停用；
+  无 tailnet 环境自动熔断跳过）；</li>
+<li><strong>可选 Fuyao（同花顺金融数据 API，v7.5.81；v7.5.84 起首选）</strong>：兼容
+  该源但<strong>不内置 Key</strong>——留空 <code>[data] fuyao_api_key</code> 且未设环境变量
+  <code>FUYAO_API_KEY</code> 时不发起任何请求；配置后 A股/ETF/指数日K与行情快照
+  优先（设置→数据源可填 Key/Base URL，或 ini
+  <code>[data] fuyao_base_url</code> 换基址/填 <code>none</code> 停用；内置源「Fuyao」可调序
+  或停用，也支持自定义源类型 <code>fuyao</code>）。行情域名 <code>aicubes.cn</code> 走国内
+  直连优先通道；<code>stock_firstaid.py --check</code> 在配置 Key 时会追加该源体检；
+  <strong>v7.5.82 起</strong>快照分片并行（最多 4 并发；A股/指数单请求 400 代码、
+  ETF 100 代码）、A股日K与复权因子并行（4 类混合快照约 0.29s、A股完整
+  日K约 0.25s），并新增国内期货连续合约日K末位兜底（<code>fuau0</code>→<code>AUZL.SHF</code>，
+  仅在 quant/新浪/Yahoo 全失败时启用）。<strong>该 API 不提供港股/美股个股
+  行情</strong>（港股仅打新/快讯），港股/美股仍走原 quant/Yahoo/腾讯链路；
+<strong>v7.5.18 新增 quant 机源（链尾）</strong>：Tailscale 内网 quant 机 REST
+<code>/api/kline</code>（五市场同构编码，与 sm70x/global_daily 同一实时库，
+A股+ETF 可用、北交不覆盖）；同轮起多市场日K（港/美/期/加密）也改
+<strong>quant → TD(美股) → Yahoo</strong> 三级；地址可配 <code>ini [data] quant_url</code> /
+环境变量 <code>QUANT_URL</code>（none/off/0 停用；无 tailnet 环境该源自动熔断
+跳过，不影响其它源）；</li>
+</ul>
+</li>
+<li><strong>本地库（v7.5.85 默认 DuckDB）</strong>：<code>data/stock_cache.duckdb</code> 为日K列存库
+    （2600 万行，主键 code,date）；<code>db_conn</code> 返回 <code>stock_store.DBRouter</code>，
+    daily_bars 走 DuckDB、其余表仍走 SQLite。未装 duckdb 自动退回 SQLite；
+    <strong>v7.5.88 起多窗口并发</strong>：首个进程持有 DuckDB 单写锁，后开窗口自动改用
+    SQLite 兼容库（日志提示，不再弹 DuckDB 锁冲突 IO Error；建议仍只保留
+    一个主窗口以保持 DuckDB 数据最新）。
+    迁移：<code>python3 tools/migrate_bars.py</code>（2600 万行 86.4s；SQLite 3.99GB →
+    DuckDB 2.66GB；<code>GROUP BY code MAX(date)</code> 4508ms→90ms、
+    <code>GROUP BY code COUNT(*)</code> 1250ms→31ms、<code>COUNT WHERE code LIKE 'sh%'</code>
+    1269ms→15ms、单股读 13ms→22ms）。<code>stock_store.export_parquet()</code> 可导出
+    Parquet；<strong>v7.5.91</strong> 线程本地复用 DuckDB 连接（100 次查询 2.5s→77ms）。
+    界面交互（v7.5.91）：分屏各 pane 独立 tick 刷新、仅时间变化不重绘、
+    快速切股不再卡在基础预测、AI 事件轮询自适应、行业/指数刷新去重。</li>
+<li><strong>板块</strong>：东财 clist → 腾讯行业榜 → akshare（可选依赖）；</li>
+<li><strong>代理</strong>：国内域名直连优先、代理兜底，被拒自动旁路 120s；
+    Tailscale 内网地址（<code>*.ts.net</code> / <code>100.x</code>）始终直连；</li>
+<li>急救箱：<code>python3 stock_firstaid.py --check</code>（全候选域体检）、<code>--ai</code>（AI 找源，
+    实测验证后采用）。</li>
+<li><strong>复权口径</strong>：库内统一存真乘法后复权；<code>adjust(code, k)</code> 存显示缩放系数
+  （<code>k = 同一交易日不复权收盘 / 库内收盘</code>），读取层按 <code>库内价 × k</code> 还原
+  「乘法前复权（≈现价）」。<code>sync_adjust.py</code> 可批量刷新并修复末根毛刺。</li>
+<li><strong>清洗</strong>：<code>data_clean.py</code> 默认只出报告（<code>reports/清洗报告_*.md</code>），<code>--fix</code> 才改库；
+  判定规则与 GUI <code>_bars_anomalous</code> 同源；含 <code>--repair</code>（截断修复）与
+  <code>--check-adj</code>（复权失真体检）。</li>
+<li><strong>当前缓存</strong>（2026-12-12 实测）：<code>stocks</code> 10,954 只（含 ETF/LOF 1796），日K
+  <strong>27,955,323 根 / 11,015 个代码</strong>（≥2000 根 6,249 只、≥2400 根 5,125 只；
+  含港/美/期/加密并入数据），最新交易日 <strong>2026-12-11</strong>，最早一根 1990-12-19。</li>
+<li><strong>全市场深历史回填</strong>（<code>backfill_full.py</code>，与 GUI「数据工具」同一套链）：
+  <code>python backfill_full.py --src auto --min-bars 5300 --bar-count 5300</code> —— 逐只
+  回退（通达信 → 腾讯/同花顺/东财链 → 东财），2005 年起 ≥5300 根；短历史
+  （次新 ETF/新股）上市首根即源侧最早一根时 ≥20 根也入库并记 <code>exhausted</code>
+  不再重拉；断点续传（<code>backfill_state.json</code>）与失败清单（<code>backfill_failed.json</code>，
+  <code>--retry-failed</code> 只重试）落盘；与库内基期不一致时按重叠比值整只对齐（不再
+  一律报「口径冲突」跳过）。</li>
+<li><strong>ETF 数据</strong>：1796 只有 K 线、合计 206.1 万根（884 只 ≥1000 根、其中 263 只
+  ≥2000 根）；代码表由 <code>refresh_etf_codes()</code>
+  维护（剔除货币/现金类，东财故障时走新浪兜底）。</li>
+<li><strong>客户端数据包与研究产物</strong>：见
+  <a href="https://github.com/Languangxun/stock-analyzer/releases" target="_blank" rel="noopener noreferrer">https://github.com/Languangxun/stock-analyzer/releases</a>（客户端/研究包以最新 Release 为准，
+  包名 <code>stock-analyzer-client-v&lt;版本&gt;-&lt;日期&gt;.zip</code> + <code>research_v&lt;版本&gt;.zip</code>）。</li>
+<li><strong>开源模型隔离（v7.5.2）</strong>：GitHub 仓库只带 <code>external/sm701_ext.py</code>
+  适配层，不带 sm701/sm702 的模型、特征、预测或行情库；提交/发布前可运行
+  <code>python3 check_open_source.py</code>（扫描 git 跟踪 + 未忽略新文件、LightGBM
+  模型内容与 API Key，命中即失败）。<code>.gitignore</code> 已递归排除 <code>sm70*</code>。</li>
+</ul>
+<h2 id="项目文件">项目文件</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CHANGELOG.md</code></td>
+<td>版本摘要与历史变更（本 README 不再堆变更流水）</td>
+</tr>
+<tr>
+<td><code>stock_gui.py</code></td>
+<td>本地 GUI + <strong>三档组合引擎/信号源权威实现</strong>（<code>tier_*</code>、<code>_sig_*</code>、<code>pick_ablation_multi</code>）+ AI 客户端 + AI Agent Web 服务</td>
+</tr>
+<tr>
+<td><code>stock_predict.py</code></td>
+<td>CLI 生成物（<code>build_cli.py</code> 从 GUI 自动抽取）：<code>--tiers</code> / <code>--tiers-backtest</code> / <code>--picks-backtest</code> / <code>--ai-tier</code> / <code>--universe</code></td>
+</tr>
+<tr>
+<td><code>stock_launcher.py</code></td>
+<td>桌面/dock 统一启动路由（v7.7.8）：按 <code>--renderer</code> / <code>STOCK_RENDERER</code> / ini <code>[ui] renderer</code> 直接启动 Qt 或 Tkinter，Qt 异常自动回退 Tk</td>
+</tr>
+<tr>
+<td><code>stock_qt.py</code></td>
+<td>PySide6/PyQt6 完整界面（可选渲染）：主窗口/图表/标签页/工具页/右侧栏/设置/画线/热力图多图表/自动画线/会话恢复/Fuyao 盘面表格</td>
+</tr>
+<tr>
+<td><code>studio_strategies/</code></td>
+<td>从股票策略工坊导入的自定义策略 JSON 副本（v6.6.0；设置→外部策略维护，启用后替代单股消融并改用止损/止盈/最长持有参数）</td>
+</tr>
+<tr>
+<td><code>backtests/backtest_v61.py</code></td>
+<td><strong>标准回测</strong>（<strong>四口径</strong> × 四类产品，每次运行建 <code>research/backtest_v&lt;版本&gt;_&lt;时间戳&gt;_&lt;区间&gt;/</code> 版本化产物目录，并在 <code>research/</code> 根保留 <code>v61_report.*</code> 最新副本；跑完自动出图+刷新网页仪表盘，支持 <code>--charts-only</code> / <code>--compare all</code> 版本对比）</td>
+</tr>
+<tr>
+<td><code>backtests/v61_charts.py</code></td>
+<td>回测图表模块（<strong>纯标准库 SVG</strong>，箱线图/分组柱状图；相位年化·逐笔收益·跨版本对比，写入回测目录 <code>charts/</code>）</td>
+</tr>
+<tr>
+<td><code>backtests/v61_dashboard.py</code></td>
+<td><strong>本地网页仪表盘生成器</strong>（自包含 HTML，Canvas 手绘、零 CDN）：<code>research/dashboard.html</code> 整合研究净值曲线/指标对比/箱线 + GUI 单股回测留档 + 每只股回测（默认剔除事件股：单日复权</td>
+</tr>
+<tr>
+<td><code>backtests/backtest_tiers.py</code></td>
+<td>三档分段回测封装（<code>--segment full/val/bull/yearly</code>、<code>--universe</code>、参数敏感性）</td>
+</tr>
+<tr>
+<td><code>backtests/backtest_picks_v6.py</code></td>
+<td>荐股逐笔收益回测（按风险偏好/口径/逐年）</td>
+</tr>
+<tr>
+<td><code>backtests/selection_validation.py</code></td>
+<td><strong>选股回测验证</strong>（<code>--arm mf/dps/sm701</code> 三臂同口径 + <code>--wf</code> 权重 walk-forward；T+1 开盘买入 / 持有 N 日 / 含费用与涨跌停约束；产物 <code>reports/selection_validation_*.md</code>、<code>reports/selection_walkforward_*.md</code>）</td>
+</tr>
+<tr>
+<td><code>external/</code></td>
+<td>外接算法适配层（入库，<strong>不含 sm70x 模型/数据/预测</strong>）：<code>sm701_ext.py</code>（sm70x 多市场直出）、<code>sm701_cloud.py</code>（StockModel 云 API 兜底）、<code>sm701_quality.py</code>（1205 精选 Top5 引擎）</td>
+</tr>
+<tr>
+<td><code>backtests/backtest_strategy_ablation.py</code></td>
+<td>全对象多算法消融（<strong>逐个对象覆盖</strong>，<strong>13 类算法</strong>含 L2 同行业+行业ETF/异动相似，× 3 档，多指标结合，numpy 加速，AI 不参与，输出覆盖率清单）</td>
+</tr>
+<tr>
+<td><code>backtests/</code>（其余）</td>
+<td>历史研究回测脚本（因子消融、退出消融、横截面实验、激进双引擎等），保留作研究记录</td>
+</tr>
+<tr>
+<td><code>build_cli.py</code></td>
+<td>GUI → CLI 打包器，保证算法同步</td>
+</tr>
+<tr>
+<td><code>build_client_zip.py</code></td>
+<td>生成客户端发布包（<strong>空 Key 模板 + 打包后全包 Key/私有模型自检</strong>；sm70x 正则覆盖 sm701/sm702 全系列）</td>
+</tr>
+<tr>
+<td><code>check_open_source.py</code></td>
+<td><strong>开源模型隔离自检</strong>（git 跟踪 + 未忽略文件、sm70x 目录/行情库/特征/预测、改名 LightGBM 模型内容、API Key）</td>
+</tr>
+<tr>
+<td><code>assets/smlogo.png</code></td>
+<td>关于页「Powered by」品牌图（仅检测到外接 sm70x 时显示）</td>
+</tr>
+<tr>
+<td><code>sync_adjust.py</code></td>
+<td>批量刷新 <code>adjust</code> 现价缩放系数 + 末根毛刺修复（乘法后复权 → 前复权）</td>
+</tr>
+<tr>
+<td><code>stock_firstaid.py</code></td>
+<td><strong>数据源急救箱</strong>（独立于 GUI）：体检全部候选域 <code>--check</code>、把实测可用K线源写回 ini、<code>--ai</code> 向 DeepSeek 求救（只提议URL，程序实测验证后才采用）</td>
+</tr>
+<tr>
+<td><code>setup_deps.py</code> / <code>setup_deps.sh</code> / <code>setup_deps.bat</code></td>
+<td><strong>一键依赖修复</strong>（Windows/Linux/macOS 通用，纯标准库）：创建/复用 <code>.venv</code> → pip 安装 <code>requirements-client.txt</code> → 失败自动切国内镜像重试 → import 自检；<code>--check</code> 只体检 / <code>--skip-qt</code> 跳过 PySide6 / <code>--system</code> 装当前解释器 / <code>--venv</code> 指定环境目录</td>
+</tr>
+<tr>
+<td><code>progress.py</code></td>
+<td><strong>后台长任务进度看板</strong>（纯标准库）：显示深历史拉取/四口径回测/因子实验室阶段与产物，以及全量策略消融进度（④，读 <code>research/ablation_progress.json</code>，与 GUI「进度查询」同源）；<code>python3 progress.py -w 30</code> 自动刷新</td>
+</tr>
+<tr>
+<td><code>stock_gui.py</code> → <code>refresh_etf_codes()</code></td>
+<td>东财 ETF/LOF 代码表刷新（剔除货币类），写入 <code>stocks</code>（<code>industry='ETF'</code>）</td>
+</tr>
+<tr>
+<td><code>stock_gui.py</code> → <code>backfill_etf_history()</code></td>
+<td>ETF 历史回填（hfq 口径、断点续传、6 线程、同步 <code>adjust</code>）</td>
+</tr>
+<tr>
+<td><code>stock_gui.py</code> → <code>sector_l2_series()</code> / <code>_sig_l2_industry()</code></td>
+<td>L2 行业参照序列（优先同名行业ETF，否则同行业等权合成）与 L2 信号（v6.1.3）</td>
+</tr>
+<tr>
+<td><code>data_clean.py</code></td>
+<td>数据清洗：只扫描/修复/截断修复/全库复权迁移/复权失真体检，<code>--fix</code> 才改库</td>
+</tr>
+<tr>
+<td><code>factor_lab/</code></td>
+<td>因子穷举/验证框架（2000 日全库面板：top 1 万组合全过 BH-FDR、WF OOS IC +0.032、稳定因子 量能/板块/布林带）+ 筹码特征</td>
+</tr>
+<tr>
+<td><code>research/v61_report.json</code> / <code>.md</code></td>
+<td><strong>本次标准回测产物（权威，四口径 + 三基准对照）</strong></td>
+</tr>
+<tr>
+<td><code>research/v61_report_{val,bull}.json</code> / <code>.md</code></td>
+<td>样本外 / 强势段标准回测产物</td>
+</tr>
+<tr>
+<td><code>research/tiers_*.json</code></td>
+<td>三档分段/逐年回测产物</td>
+</tr>
+<tr>
+<td><code>research/strategy_ablation_*.json</code></td>
+<td>逐对象消融两层产物（逐对象 + 聚合，含覆盖率清单）</td>
+</tr>
+<tr>
+<td><code>ARCHITECTURE.md</code></td>
+<td><strong>架构与算法说明（随版本更新）</strong>：目录职责、数据层、算法层（引擎/消融/AI）、研究与发布流程、已知不一致</td>
+</tr>
+<tr>
+<td><code>PLUGIN_API.md</code></td>
+<td>插件 API 文档（插件开发者用，随客户端包分发）</td>
+</tr>
+<tr>
+<td><code>research/legacy/results/</code></td>
+<td>历史（v3/v4 时代）回测结果归档；对应脚本产出统一写入此处</td>
+</tr>
+<tr>
+<td><code>reports/</code></td>
+<td>生成类报告归档：数据清洗报告（<code>data_clean.py</code> 输出）、回测复核（审计）报告、代码审查</td>
+</tr>
+<tr>
+<td><code>plugins/trade_log.py</code></td>
+<td>交易记录插件（账户联动）</td>
+</tr>
+<tr>
+<td><code>plugins/paper_trading.py</code></td>
+<td>模拟交易插件（v7.5.28：分市场账户/一键现价买卖/持仓浮盈/净值）</td>
+</tr>
+<tr>
+<td><code>plugins/price_alert.py</code></td>
+<td>价格提醒插件（v7.5.28：≥/≤目标价触发弹窗+响铃）</td>
+</tr>
+<tr>
+<td><code>plugins/position_calc.py</code></td>
+<td>仓位计算插件（v7.5.28：风险定仓 + R:R 盈亏比）</td>
+</tr>
+<tr>
+<td><code>plugins/market_clock.py</code></td>
+<td>市场时钟插件（v7.5.28：五市场时段状态+开闭市倒计时）</td>
+</tr>
+<tr>
+<td><code>reports/回测复核报告_20260913.md</code></td>
+<td>2026-09-13 夜间全面审计报告（含旧数字作废原因）</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="已知局限">已知局限</h2>
+<ol>
+<li>组合回测区间自 2022-09 起（约 4 年，受特征/训练段要求限制），库内个股/指数
+   深历史自 2016-11（2400 根）；仍<strong>不能覆盖完整牛熊</strong>；</li>
+<li><strong>激进档</strong>（板块轮动 Top5 集中持仓，v6.1.9/v6.2.3 定型）：年化波动大、单年可能大幅跑输；
+   允许打板，约 1.3%~1.9% 的买入发生在涨停价；回撤由使用者自行承受；</li>
+<li><strong>新稳健档（v6.5.0，reb20/buffer20）</strong>：拉长持有在 20 日动量策略上全面跑输
+   （全A全期 +69.3%→+22.1%、val +48.9%→+16.1%、bull +88.7%→+45.5%，picks10
+   全期 +61.2%→+11.3%），如不能接受请用均衡档（=老稳健 10 日口径）；</li>
+<li><strong>科创50 是很强的基准</strong>（全期年化 +12.8%、样本外 +21.5%、强势段 +35.4%）：
+   激进档对科创50 的超额在多数区间为负，对创业板指/上证为正 —— 报告同时给出三基准，
+   请勿只看单一基准判断策略优劣；</li>
+<li>MA 闸门在单边强趋势中会滞后（2024-2025 跑输的直接原因之一）；</li>
+<li>整手约束下小资金（&lt;10 万）无法完全复制 Top10 组合，实际需按资金量缩减股票数；
+   <strong>稳健档 v6.3.1 收紧后全期回撤由 -8.6% 扩至 -19.5%</strong>（IC 确认层在 2023~2024
+   弱市更吃亏、2025~2026 显著占优），请对照 <code>val</code>/<code>bull</code> 与逐年分段自行判断；</li>
+<li>未建模冲击成本/一字板，停牌与退市按最后收盘价了结，可能高估极端情形下的可回收价值；</li>
+<li>参数选型虽在训练段完成，但样本短、探索次数多，<strong>仍存在选择偏差</strong>
+   （主板激进档的动量权重/参数是在全期扫描后选定，诚实说明与过拟合诊断见
+   <code>reports/回测复核报告_20260913.md</code> 与 <code>research/v61_report.md</code>），
+   请以样本外、逐年表与相位区间为准；</li>
+<li>荐股权限过滤在<strong>历史回测中未启用</strong>（无时点行业/ST 数据），实盘口径会略少于回测样本；</li>
+<li>AI 分析输出为模型生成文本，<strong>不构成任何投资建议</strong>，其选档仅在三档之间选择，不参与选股与消融；</li>
+<li><strong>ETF 数据长度不均</strong>：1796 只有 K 线（884 只 ≥1000 根、其中 263 只 ≥2000 根，
+    合计 206.1 万根），仍有部分上市较晚/规模较小的基金K线较短，
+    故 ETF 口径组合在 2022~2023 年的样本偏薄，逐年口径不如个股口径可靠；
+    货币/现金类 ETF 已剔除（近零波动会霸占低波因子），债券 ETF 仍保留 —— 它们在低波项上
+    天然占优，<strong><code>all_etf</code>/<code>etf</code> 的稳健档会明显偏向低波资产</strong>，这是特性也是局限；</li>
+<li>ETF 无 ST/退市语义，<code>pick_allowed</code> 把它们归入独立 <code>ETF</code> 板块；若在设置里只勾选了
+    主板/创业板/科创板而未勾 ETF，ETF 口径荐股会被权限过滤为空；</li>
+<li><strong>异动·全市场相似（v6.3.0）</strong>：异动分位阈值与相似度权重是按可解释性
+    设定的先验（非样本外寻优）；全市场消融/三档选型已重跑（7183 只有效），
+    但 analog 候选的<strong>验证段年化中位为负、IC 为正</strong>（描述性指标），
+    「入选样本的中位收益」属选择偏差、不可当策略期望；样本分歧时系统会明确
+    输出「观察」而不再给方向。目标股触发用精确逐日因果分位，全市场候选事件
+    按各股分块因果分位提取（每 20 日重算，均为无前视）；换手率特征用当前
+    总股本（<code>et_shares</code>）近似历史换手，送转/增发会带来偏差；首次触发需构建
+    全市场事件表（约 24s，进程内缓存，后续瞬时）。</li>
+<li><strong>预测K线已按板块涨跌停钳制</strong>（v6.5.2热修②）：预测价位不会超过 昨收±单日
+    涨跌停（主板10%/创业板·科创板20%/北交所30%，复牌与上市首日不设限日例外）；
+    统计预测仍可能踩到板。<strong>AI 页各档闸门为后台预热缓存</strong>（最长10分钟），
+    刚打开时可能短暂显示"后台预热中"。</li>
+<li><strong>外部策略（v6.6.0）只覆盖单股分析/信号胜率回测</strong>：不进入三档组合、
+    每日荐股与全量消融；只导入工坊自定义 JSON，代码插件/模型策略不导入；
+    条件内指标参数在导入时固化（暂不支持在本程序编辑）；百分比止损/止盈为
+    盘中触发口径（同日同时触发时按止损优先，保守处理），最长持有按到期日
+    收盘退出；策略表现仍取决于导入规则本身，请自行做样本外验证。</li>
+<li><strong>港股上行概率直取 sm701（v7.5.33）</strong>：sm701 接入时港股 T+1 上行概率取
+    其 h1 概率（与买卖点同口径，标签附概率日期）；OHLC 分位区间与 T+2 起
+    上行概率仍为 analog 样本口径；sm701 未接入/缺概率时自动回退 analog。
+    A股与其它市场不受影响。</li>
+<li><strong>选股回测验证（v7.5.56~59）</strong>：三臂对照与权重 walk-forward 仅作选股迭代的
+    研究对照——样本窗口短（2025-01 ~ 2026-10）、股票池 80~400 只、未计 ST 历史状态
+    （库中不可得，存在少量幸存者偏差）；sm701 臂的超额（+0.24%）与 walk-forward
+    验证段超额（+1.66%）<strong>不构成策略期望</strong>，更不代表未来收益。</li>
+<li><strong>Qt 版与 Tk 版的边界（v7.7.x / v7.8.0）</strong>：Qt 界面与 Tk 共用 <code>stock_gui.py</code>
+    唯一算法源、ini 配置与本地缓存，但多图表视图（涨跌分布/领涨领跌/行业排行/
+    行业气泡/热力矩阵）目前仅在 Qt 工具页提供；Tk 版右侧热力图保留原树图；
+    Qt 会话持久化使用 <code>[ui] qt_tabs / qt_tab_active / qt_rt_panel / qt_fy_tab</code>，
+    删除这几个键即可回到「自选首只 / 首页」默认启动；自动画线依赖
+    <code>auto_lines.py</code>（已随客户端包分发）。</li>
+</ol>
+<hr>
+<h2 id="文档索引">文档索引</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文档</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/docs/stock-analyzer-architecture/">ARCHITECTURE.md</a></td>
+<td>架构与算法实现（数据层 / 算法层 / 研究发布流程 / 变更索引）</td>
+</tr>
+<tr>
+<td><a href="/docs/stock-analyzer-changelog/">CHANGELOG.md</a></td>
+<td>版本摘要与历史变更记录</td>
+</tr>
+<tr>
+<td><a href="/docs/stock-analyzer-plugin-api/">PLUGIN_API.md</a></td>
+<td>插件开发 API（随客户端包分发）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Languangxun/stock-analyzer/tree/main/reports" target="_blank" rel="noopener noreferrer">reports/</a></td>
+<td>数据清洗 / 复权体检 / 数据异常 / 回测复核 / 代码审查报告</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Languangxun/stock-analyzer/blob/main/backtests" target="_blank" rel="noopener noreferrer">backtests/</a></td>
+<td>研究回测脚本（在仓库根目录直接运行，产物写 <code>research/</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="许可证">许可证</h2>
+<p>GNU Affero General Public License v3.0 (AGPL-3.0) — 详见 <a href="https://github.com/Languangxun/stock-analyzer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>。</p>
+<p>本项目为自由软件：你可以自由使用、修改和分发，但<strong>衍生作品必须以相同的
+AGPL-3.0 许可证开源</strong>；若通过网络向用户提供服务（如部署为 Web 服务），
+也必须向使用者提供完整源代码（AGPL 第 13 条）。</p>
+<hr>
+<p><em>免责声明：本系统所有输出仅为历史数据的统计推断与研究用途，不构成任何投资建议。股市有风险，入市需谨慎。</em></p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-analyzer" target="_blank" rel="noopener noreferrer">stock-analyzer</a>，原始文件 <code>README.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-analyzer/blob/main/README.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm705-reconcile-two-factor/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm705 · 平台双向 vs 双因子对账</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-analyzer-architecture/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-analyzer · 架构说明</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

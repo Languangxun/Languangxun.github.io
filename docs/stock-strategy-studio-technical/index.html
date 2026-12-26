@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>股票策略工坊 · 技术文档 · 獨白文档终端</title>
+<meta name="description" content="本文档描述 0.1.1 版本的总体架构、数据模型、策略/模型接口、回测执行规则、Rust 加速、 全市场逐股回测、数据导入、GUI、个性化设置、构建部署与测试方法。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-strategy-studio-technical/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="股票策略工坊 · 技术文档">
+<meta property="og:description" content="本文档描述 0.1.1 版本的总体架构、数据模型、策略/模型接口、回测执行规则、Rust 加速、 全市场逐股回测、数据导入、GUI、个性化设置、构建部署与测试方法。">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-strategy-studio-technical/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SSS · 策略工具</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-05</span> · <span class="mono">14 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">47</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-文档说明" data-toc="1-文档说明"><span class="toc-n mono">01</span><span class="toc-t">1. 文档说明</span></a></li><li class="toc-l2"><a href="#2-系统概述" data-toc="2-系统概述"><span class="toc-n mono">02</span><span class="toc-t">2. 系统概述</span></a></li><li class="toc-l2"><a href="#3-总体架构" data-toc="3-总体架构"><span class="toc-n mono">03</span><span class="toc-t">3. 总体架构</span></a></li><li class="toc-l3"><a href="#31-运行进程模型" data-toc="31-运行进程模型"><span class="toc-n mono">·</span><span class="toc-t">3.1 运行进程模型</span></a></li><li class="toc-l3"><a href="#32-关键设计原则" data-toc="32-关键设计原则"><span class="toc-n mono">·</span><span class="toc-t">3.2 关键设计原则</span></a></li><li class="toc-l2"><a href="#4-目录与模块" data-toc="4-目录与模块"><span class="toc-n mono">04</span><span class="toc-t">4. 目录与模块</span></a></li><li class="toc-l2"><a href="#5-数据层" data-toc="5-数据层"><span class="toc-n mono">05</span><span class="toc-t">5. 数据层</span></a></li><li class="toc-l3"><a href="#51-数据源与回退顺序" data-toc="51-数据源与回退顺序"><span class="toc-n mono">·</span><span class="toc-t">5.1 数据源与回退顺序</span></a></li><li class="toc-l3"><a href="#52-sqlite-表结构" data-toc="52-sqlite-表结构"><span class="toc-n mono">·</span><span class="toc-t">5.2 SQLite 表结构</span></a></li><li class="toc-l3"><a href="#53-数据导入" data-toc="53-数据导入"><span class="toc-n mono">·</span><span class="toc-t">5.3 数据导入</span></a></li><li class="toc-l2"><a href="#6-指标层" data-toc="6-指标层"><span class="toc-n mono">06</span><span class="toc-t">6. 指标层</span></a></li><li class="toc-l3"><a href="#61-基础指标" data-toc="61-基础指标"><span class="toc-n mono">·</span><span class="toc-t">6.1 基础指标</span></a></li><li class="toc-l3"><a href="#62-指标目录" data-toc="62-指标目录"><span class="toc-n mono">·</span><span class="toc-t">6.2 指标目录</span></a></li><li class="toc-l3"><a href="#63-自定义条件策略" data-toc="63-自定义条件策略"><span class="toc-n mono">·</span><span class="toc-t">6.3 自定义条件策略</span></a></li><li class="toc-l2"><a href="#7-策略与模型接口" data-toc="7-策略与模型接口"><span class="toc-n mono">07</span><span class="toc-t">7. 策略与模型接口</span></a></li><li class="toc-l3"><a href="#71-策略接口" data-toc="71-策略接口"><span class="toc-n mono">·</span><span class="toc-t">7.1 策略接口</span></a></li><li class="toc-l3"><a href="#72-模型接口" data-toc="72-模型接口"><span class="toc-n mono">·</span><span class="toc-t">7.2 模型接口</span></a></li><li class="toc-l3"><a href="#73-模型插件" data-toc="73-模型插件"><span class="toc-n mono">·</span><span class="toc-t">7.3 模型插件</span></a></li><li class="toc-l2"><a href="#8-回测引擎" data-toc="8-回测引擎"><span class="toc-n mono">08</span><span class="toc-t">8. 回测引擎</span></a></li><li class="toc-l3"><a href="#81-python-引擎" data-toc="81-python-引擎"><span class="toc-n mono">·</span><span class="toc-t">8.1 Python 引擎</span></a></li><li class="toc-l3"><a href="#82-rust-引擎" data-toc="82-rust-引擎"><span class="toc-n mono">·</span><span class="toc-t">8.2 Rust 引擎</span></a></li><li class="toc-l3"><a href="#83-指标" data-toc="83-指标"><span class="toc-n mono">·</span><span class="toc-t">8.3 指标</span></a></li><li class="toc-l3"><a href="#84-回退策略" data-toc="84-回退策略"><span class="toc-n mono">·</span><span class="toc-t">8.4 回退策略</span></a></li><li class="toc-l2"><a href="#9-全市场逐股回测" data-toc="9-全市场逐股回测"><span class="toc-n mono">09</span><span class="toc-t">9. 全市场逐股回测</span></a></li><li class="toc-l2"><a href="#10-gui" data-toc="10-gui"><span class="toc-n mono">10</span><span class="toc-t">10. GUI</span></a></li><li class="toc-l3"><a href="#101-主界面" data-toc="101-主界面"><span class="toc-n mono">·</span><span class="toc-t">10.1 主界面</span></a></li><li class="toc-l3"><a href="#102-k-线图" data-toc="102-k-线图"><span class="toc-n mono">·</span><span class="toc-t">10.2 K 线图</span></a></li><li class="toc-l3"><a href="#103-自定义策略编辑器" data-toc="103-自定义策略编辑器"><span class="toc-n mono">·</span><span class="toc-t">10.3 自定义策略编辑器</span></a></li><li class="toc-l3"><a href="#104-设置" data-toc="104-设置"><span class="toc-n mono">·</span><span class="toc-t">10.4 设置</span></a></li><li class="toc-l3"><a href="#105-主题" data-toc="105-主题"><span class="toc-n mono">·</span><span class="toc-t">10.5 主题</span></a></li><li class="toc-l2"><a href="#11-量化项目生成与-ssh-部署" data-toc="11-量化项目生成与-ssh-部署"><span class="toc-n mono">11</span><span class="toc-t">11. 量化项目生成与 SSH 部署</span></a></li><li class="toc-l3"><a href="#111-生成流程" data-toc="111-生成流程"><span class="toc-n mono">·</span><span class="toc-t">11.1 生成流程</span></a></li><li class="toc-l3"><a href="#112-akquant-架构" data-toc="112-akquant-架构"><span class="toc-n mono">·</span><span class="toc-t">11.2 AKQuant 架构</span></a></li><li class="toc-l3"><a href="#113-ssh-自动安装" data-toc="113-ssh-自动安装"><span class="toc-n mono">·</span><span class="toc-t">11.3 SSH 自动安装</span></a></li><li class="toc-l2"><a href="#12-构建运行与部署" data-toc="12-构建运行与部署"><span class="toc-n mono">12</span><span class="toc-t">12. 构建、运行与部署</span></a></li><li class="toc-l3"><a href="#121-依赖" data-toc="121-依赖"><span class="toc-n mono">·</span><span class="toc-t">12.1 依赖</span></a></li><li class="toc-l3"><a href="#122-启动" data-toc="122-启动"><span class="toc-n mono">·</span><span class="toc-t">12.2 启动</span></a></li><li class="toc-l3"><a href="#123-rust-构建" data-toc="123-rust-构建"><span class="toc-n mono">·</span><span class="toc-t">12.3 Rust 构建</span></a></li><li class="toc-l3"><a href="#124-cli" data-toc="124-cli"><span class="toc-n mono">·</span><span class="toc-t">12.4 CLI</span></a></li><li class="toc-l2"><a href="#13-测试" data-toc="13-测试"><span class="toc-n mono">13</span><span class="toc-t">13. 测试</span></a></li><li class="toc-l2"><a href="#14-性能" data-toc="14-性能"><span class="toc-n mono">14</span><span class="toc-t">14. 性能</span></a></li><li class="toc-l2"><a href="#15-安全与隐私" data-toc="15-安全与隐私"><span class="toc-n mono">15</span><span class="toc-t">15. 安全与隐私</span></a></li><li class="toc-l2"><a href="#16-已知限制" data-toc="16-已知限制"><span class="toc-n mono">16</span><span class="toc-t">16. 已知限制</span></a></li><li class="toc-l2"><a href="#17-版本历史" data-toc="17-版本历史"><span class="toc-n mono">17</span><span class="toc-t">17. 版本历史</span></a></li><li class="toc-l3"><a href="#0202026-12-05" data-toc="0202026-12-05"><span class="toc-n mono">·</span><span class="toc-t">0.2.0（2026-12-05）</span></a></li><li class="toc-l3"><a href="#0112026-10-17" data-toc="0112026-10-17"><span class="toc-n mono">·</span><span class="toc-t">0.1.1（2026-10-17）</span></a></li><li class="toc-l3"><a href="#0102026-10-17" data-toc="0102026-10-17"><span class="toc-n mono">·</span><span class="toc-t">0.1.0（2026-10-17）</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SSS</span><span class="slash">/</span><span class="zh">TOOLS · 策略工具</span>
+        </div>
+        <h1 class="doc-title">股票策略工坊 · 技术文档</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-sliders"></use></svg><span class="mono">SSS</span><span class="meta-zh">stock-strategy-studio</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-05</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">14</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">19.1</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">17</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">47</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-文档说明" data-toc="1-文档说明"><span class="toc-n mono">01</span><span class="toc-t">1. 文档说明</span></a></li><li class="toc-l2"><a href="#2-系统概述" data-toc="2-系统概述"><span class="toc-n mono">02</span><span class="toc-t">2. 系统概述</span></a></li><li class="toc-l2"><a href="#3-总体架构" data-toc="3-总体架构"><span class="toc-n mono">03</span><span class="toc-t">3. 总体架构</span></a></li><li class="toc-l3"><a href="#31-运行进程模型" data-toc="31-运行进程模型"><span class="toc-n mono">·</span><span class="toc-t">3.1 运行进程模型</span></a></li><li class="toc-l3"><a href="#32-关键设计原则" data-toc="32-关键设计原则"><span class="toc-n mono">·</span><span class="toc-t">3.2 关键设计原则</span></a></li><li class="toc-l2"><a href="#4-目录与模块" data-toc="4-目录与模块"><span class="toc-n mono">04</span><span class="toc-t">4. 目录与模块</span></a></li><li class="toc-l2"><a href="#5-数据层" data-toc="5-数据层"><span class="toc-n mono">05</span><span class="toc-t">5. 数据层</span></a></li><li class="toc-l3"><a href="#51-数据源与回退顺序" data-toc="51-数据源与回退顺序"><span class="toc-n mono">·</span><span class="toc-t">5.1 数据源与回退顺序</span></a></li><li class="toc-l3"><a href="#52-sqlite-表结构" data-toc="52-sqlite-表结构"><span class="toc-n mono">·</span><span class="toc-t">5.2 SQLite 表结构</span></a></li><li class="toc-l3"><a href="#53-数据导入" data-toc="53-数据导入"><span class="toc-n mono">·</span><span class="toc-t">5.3 数据导入</span></a></li><li class="toc-l2"><a href="#6-指标层" data-toc="6-指标层"><span class="toc-n mono">06</span><span class="toc-t">6. 指标层</span></a></li><li class="toc-l3"><a href="#61-基础指标" data-toc="61-基础指标"><span class="toc-n mono">·</span><span class="toc-t">6.1 基础指标</span></a></li><li class="toc-l3"><a href="#62-指标目录" data-toc="62-指标目录"><span class="toc-n mono">·</span><span class="toc-t">6.2 指标目录</span></a></li><li class="toc-l3"><a href="#63-自定义条件策略" data-toc="63-自定义条件策略"><span class="toc-n mono">·</span><span class="toc-t">6.3 自定义条件策略</span></a></li><li class="toc-l2"><a href="#7-策略与模型接口" data-toc="7-策略与模型接口"><span class="toc-n mono">07</span><span class="toc-t">7. 策略与模型接口</span></a></li><li class="toc-l3"><a href="#71-策略接口" data-toc="71-策略接口"><span class="toc-n mono">·</span><span class="toc-t">7.1 策略接口</span></a></li><li class="toc-l3"><a href="#72-模型接口" data-toc="72-模型接口"><span class="toc-n mono">·</span><span class="toc-t">7.2 模型接口</span></a></li><li class="toc-l3"><a href="#73-模型插件" data-toc="73-模型插件"><span class="toc-n mono">·</span><span class="toc-t">7.3 模型插件</span></a></li><li class="toc-l2"><a href="#8-回测引擎" data-toc="8-回测引擎"><span class="toc-n mono">08</span><span class="toc-t">8. 回测引擎</span></a></li><li class="toc-l3"><a href="#81-python-引擎" data-toc="81-python-引擎"><span class="toc-n mono">·</span><span class="toc-t">8.1 Python 引擎</span></a></li><li class="toc-l3"><a href="#82-rust-引擎" data-toc="82-rust-引擎"><span class="toc-n mono">·</span><span class="toc-t">8.2 Rust 引擎</span></a></li><li class="toc-l3"><a href="#83-指标" data-toc="83-指标"><span class="toc-n mono">·</span><span class="toc-t">8.3 指标</span></a></li><li class="toc-l3"><a href="#84-回退策略" data-toc="84-回退策略"><span class="toc-n mono">·</span><span class="toc-t">8.4 回退策略</span></a></li><li class="toc-l2"><a href="#9-全市场逐股回测" data-toc="9-全市场逐股回测"><span class="toc-n mono">09</span><span class="toc-t">9. 全市场逐股回测</span></a></li><li class="toc-l2"><a href="#10-gui" data-toc="10-gui"><span class="toc-n mono">10</span><span class="toc-t">10. GUI</span></a></li><li class="toc-l3"><a href="#101-主界面" data-toc="101-主界面"><span class="toc-n mono">·</span><span class="toc-t">10.1 主界面</span></a></li><li class="toc-l3"><a href="#102-k-线图" data-toc="102-k-线图"><span class="toc-n mono">·</span><span class="toc-t">10.2 K 线图</span></a></li><li class="toc-l3"><a href="#103-自定义策略编辑器" data-toc="103-自定义策略编辑器"><span class="toc-n mono">·</span><span class="toc-t">10.3 自定义策略编辑器</span></a></li><li class="toc-l3"><a href="#104-设置" data-toc="104-设置"><span class="toc-n mono">·</span><span class="toc-t">10.4 设置</span></a></li><li class="toc-l3"><a href="#105-主题" data-toc="105-主题"><span class="toc-n mono">·</span><span class="toc-t">10.5 主题</span></a></li><li class="toc-l2"><a href="#11-量化项目生成与-ssh-部署" data-toc="11-量化项目生成与-ssh-部署"><span class="toc-n mono">11</span><span class="toc-t">11. 量化项目生成与 SSH 部署</span></a></li><li class="toc-l3"><a href="#111-生成流程" data-toc="111-生成流程"><span class="toc-n mono">·</span><span class="toc-t">11.1 生成流程</span></a></li><li class="toc-l3"><a href="#112-akquant-架构" data-toc="112-akquant-架构"><span class="toc-n mono">·</span><span class="toc-t">11.2 AKQuant 架构</span></a></li><li class="toc-l3"><a href="#113-ssh-自动安装" data-toc="113-ssh-自动安装"><span class="toc-n mono">·</span><span class="toc-t">11.3 SSH 自动安装</span></a></li><li class="toc-l2"><a href="#12-构建运行与部署" data-toc="12-构建运行与部署"><span class="toc-n mono">12</span><span class="toc-t">12. 构建、运行与部署</span></a></li><li class="toc-l3"><a href="#121-依赖" data-toc="121-依赖"><span class="toc-n mono">·</span><span class="toc-t">12.1 依赖</span></a></li><li class="toc-l3"><a href="#122-启动" data-toc="122-启动"><span class="toc-n mono">·</span><span class="toc-t">12.2 启动</span></a></li><li class="toc-l3"><a href="#123-rust-构建" data-toc="123-rust-构建"><span class="toc-n mono">·</span><span class="toc-t">12.3 Rust 构建</span></a></li><li class="toc-l3"><a href="#124-cli" data-toc="124-cli"><span class="toc-n mono">·</span><span class="toc-t">12.4 CLI</span></a></li><li class="toc-l2"><a href="#13-测试" data-toc="13-测试"><span class="toc-n mono">13</span><span class="toc-t">13. 测试</span></a></li><li class="toc-l2"><a href="#14-性能" data-toc="14-性能"><span class="toc-n mono">14</span><span class="toc-t">14. 性能</span></a></li><li class="toc-l2"><a href="#15-安全与隐私" data-toc="15-安全与隐私"><span class="toc-n mono">15</span><span class="toc-t">15. 安全与隐私</span></a></li><li class="toc-l2"><a href="#16-已知限制" data-toc="16-已知限制"><span class="toc-n mono">16</span><span class="toc-t">16. 已知限制</span></a></li><li class="toc-l2"><a href="#17-版本历史" data-toc="17-版本历史"><span class="toc-n mono">17</span><span class="toc-t">17. 版本历史</span></a></li><li class="toc-l3"><a href="#0202026-12-05" data-toc="0202026-12-05"><span class="toc-n mono">·</span><span class="toc-t">0.2.0（2026-12-05）</span></a></li><li class="toc-l3"><a href="#0112026-10-17" data-toc="0112026-10-17"><span class="toc-n mono">·</span><span class="toc-t">0.1.1（2026-10-17）</span></a></li><li class="toc-l3"><a href="#0102026-10-17" data-toc="0102026-10-17"><span class="toc-n mono">·</span><span class="toc-t">0.1.0（2026-10-17）</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产品名称</td>
+<td>股票策略工坊</td>
+</tr>
+<tr>
+<td>版本</td>
+<td><strong>0.2.0</strong></td>
+</tr>
+<tr>
+<td>文档版本</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>更新日期</td>
+<td>2026-12-05</td>
+</tr>
+<tr>
+<td>运行形态</td>
+<td>本地桌面 GUI + 命令行</td>
+</tr>
+<tr>
+<td>主要语言</td>
+<td>Python 3.10+、Rust</td>
+</tr>
+<tr>
+<td>数据源</td>
+<td>AKShare、本地 SQLite、内置示例行情</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>本地研究/回测工具，非实盘交易系统</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="1-文档说明">1. 文档说明</h2>
+<p>本文档描述 0.1.1 版本的总体架构、数据模型、策略/模型接口、回测执行规则、Rust 加速、
+全市场逐股回测、数据导入、GUI、个性化设置、构建部署与测试方法。</p>
+<p>相关文档：</p>
+<ul>
+<li><a href="/docs/stock-strategy-studio-model-api/">模型接口</a></li>
+<li><a href="/docs/stock-strategy-studio-strategy-api/">策略接口</a></li>
+<li><a href="/docs/stock-strategy-studio-data-import/">本地行情导入</a></li>
+<li><a href="/docs/stock-strategy-studio-rust-backtest/">Rust 回测加速</a></li>
+<li><a href="/docs/stock-strategy-studio-quant-export/">量化项目生成与 SSH 安装</a></li>
+</ul>
+<hr>
+<h2 id="2-系统概述">2. 系统概述</h2>
+<p>股票策略工坊是一个面向 A 股的本地量化研究与回测工具，提供：</p>
+<ol>
+<li>单股策略回测：均线、突破、自定义条件策略，以及接入模型插件的模型策略。</li>
+<li>全市场逐股回测：从本地数据库扫描 A 股，逐股独立本金回测并汇总。</li>
+<li>可插拔策略与模型接口：自动加载 Python 插件和 JSON 自定义条件策略。</li>
+<li>AKShare 多通道行情与本地 SQLite 缓存，本地数据优先。</li>
+<li>CSV / SQLite 行情导入，支持拖放、自动导入、导入文件夹扫描。</li>
+<li>高对比 GUI、红涨绿跌、K 线缩放/拖拽、交易明细与导出。</li>
+<li>颜色、均线类型/周期、常用指标默认参数可配置。</li>
+<li>按当前策略生成 AKQuant 项目，支持 SSH 上传和远程自动安装。</li>
+<li>Rust 回测撮合引擎加速，失败自动回退 Python。</li>
+</ol>
+<p>非目标：实盘下单、分钟级撮合、多股票组合优化、券商接入、交易风控审批流。</p>
+<hr>
+<h2 id="3-总体架构">3. 总体架构</h2>
+<div class="hl"><pre><span></span><code>flowchart TD
+    UI[Tkinter GUI] --&gt;|单股回测| Runner[core.runner]
+    UI --&gt;|全市场回测| Market[core.market]
+    UI --&gt;|导入| Importer[core.importer]
+    UI --&gt;|设置| Settings[core.settings]
+    Runner --&gt; DataFeed[core.datafeed]
+    Market --&gt; Cache[(SQLite data/cache.db)]
+    Importer --&gt; Cache
+    DataFeed --&gt; Cache
+    DataFeed --&gt; AK[AKShare 多通道]
+    Runner --&gt; Strategy[策略插件 / 自定义条件]
+    Runner --&gt; Model[模型插件]
+    Strategy --&gt; BT[回测引擎]
+    Model --&gt; BT
+    Market --&gt; Strategy
+    Market --&gt; BT
+    BT --&gt; Native[Rust libbtcore.so]
+    BT --&gt; Python[Python 回测引擎]
+    Native -. 不可用/异常 .-&gt; Python
+    Settings --&gt; UI
+    Settings --&gt; Charts[EquityChart / KLineChart]
+</code></pre></div>
+
+<h3 id="31-运行进程模型">3.1 运行进程模型</h3>
+<ul>
+<li>主进程：Tkinter 事件循环。</li>
+<li>回测/导入：后台守护线程；通过 <code>queue.Queue</code> 将进度和结果回传主线程。</li>
+<li>数据访问：每次线程创建独立 SQLite 连接，WAL 模式。</li>
+<li>Rust 共享库：通过 ctypes 在进程内调用，不启动外部子进程。</li>
+</ul>
+<h3 id="32-关键设计原则">3.2 关键设计原则</h3>
+<ul>
+<li><strong>本地优先</strong>：缓存覆盖请求区间时不访问网络；全市场回测只读本地库。</li>
+<li><strong>无未来函数</strong>：信号在 T 日收盘后产生，T+1 开盘执行。</li>
+<li><strong>接口可扩展</strong>：策略与模型均使用注册表/插件机制，不改回测引擎。</li>
+<li><strong>故障降级</strong>：AKShare 通道回退、Rust 回退 Python、模型/策略插件失败隔离。</li>
+<li><strong>配置与数据不入仓</strong>：缓存、会话、设置、导出文件均不提交 Git。</li>
+</ul>
+<hr>
+<h2 id="4-目录与模块">4. 目录与模块</h2>
+<div class="hl"><pre><span></span><code>stock_strategy_studio/
+├── app.py                     # GUI 入口
+├── cli.py                     # 命令行入口
+├── gui.py                     # Tkinter UI、图表、编辑器、设置、导入、全市场窗口
+├── launch.sh                  # 启动/构建脚本
+├── requirements.txt
+├── VERSION                    # 0.1.1
+├── assets/                    # 截图与图标
+├── core/
+│   ├── backtest.py            # Python/Rust 回测结果组装与指标
+│   ├── datafeed.py            # AKShare 通道、SQLite 缓存、本地优先
+│   ├── importer.py            # CSV/SQLite 导入
+│   ├── indicator_catalog.py   # 42 个条件化指标
+│   ├── indicators.py          # 基础指标函数
+│   ├── market.py              # 全市场逐股回测
+│   ├── quant_generator.py     # AKQuant 项目生成
+│   ├── remote_deploy.py       # SSH/SFTP 自动安装
+│   ├── model_api.py           # 模型接口
+│   ├── params.py              # ParamSpec/Meta
+│   ├── runner.py              # 单股回测编排与导出
+│   ├── rust_engine.py         # Rust ctypes 封装
+│   ├── settings.py            # 个性化设置
+│   ├── strategy_api.py        # 策略接口
+│   └── native/libbtcore.so    # Rust 共享库
+├── models/
+│   ├── registry.py
+│   ├── artifacts/             # 模型文件（本地放置，不入库）
+│   └── plugins/               # 模型插件
+├── strategies/
+│   ├── builtin.py
+│   ├── custom.py              # 条件策略解释器
+│   ├── custom_store.py        # JSON 自定义策略持久化
+│   ├── custom/                # 自定义策略文件
+│   └── plugins/               # Python 策略插件
+├── rust/
+│   ├── backtest_core.rs
+│   └── build.sh
+├── docs/
+├── sample_data/
+├── tests/
+├── data/cache.db              # 运行时行情库（Git 忽略）
+└── config/                    # 会话与设置（Git 忽略）
+</code></pre></div>
+
+<hr>
+<h2 id="5-数据层">5. 数据层</h2>
+<h3 id="51-数据源与回退顺序">5.1 数据源与回退顺序</h3>
+<p>股票日线：</p>
+<ol>
+<li>东方财富 <code>ak.stock_zh_a_hist</code></li>
+<li>腾讯 <code>ak.stock_zh_a_hist_tx</code></li>
+<li>新浪 <code>ak.stock_zh_a_daily</code></li>
+<li>本地缓存</li>
+<li>内置示例（仅 <code>sz000001</code>）</li>
+</ol>
+<p>基准指数：</p>
+<ol>
+<li>新浪 <code>stock_zh_index_daily</code></li>
+<li>东方财富 <code>index_zh_a_hist</code></li>
+<li>本地缓存 / 内置上证指数示例</li>
+</ol>
+<p>实际顺序由 <code>DataFeed</code> 控制：<strong>本地缓存覆盖请求区间时直接返回</strong>，否则联网补拉，
+联网失败时回退缓存或示例。</p>
+<h3 id="52-sqlite-表结构">5.2 SQLite 表结构</h3>
+<div class="hl"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">bars</span><span class="p">(</span>
+<span class="w">  </span><span class="n">symbol</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="n">adjust</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">          </span><span class="c1">-- qfq / hfq / ''</span>
+<span class="w">  </span><span class="nb">date</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span><span class="w">            </span><span class="c1">-- YYYY-MM-DD</span>
+<span class="w">  </span><span class="k">open</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span><span class="w"> </span><span class="k">close</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span>
+<span class="w">  </span><span class="n">volume</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span>
+<span class="w">  </span><span class="k">source</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">updated_at</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">  </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="n">adjust</span><span class="p">,</span><span class="w"> </span><span class="nb">date</span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">index_bars</span><span class="p">(</span>
+<span class="w">  </span><span class="n">symbol</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="nb">date</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">,</span>
+<span class="w">  </span><span class="k">open</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span><span class="w"> </span><span class="n">high</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span><span class="w"> </span><span class="n">low</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span><span class="w"> </span><span class="k">close</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span>
+<span class="w">  </span><span class="n">volume</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="nb">REAL</span><span class="p">,</span>
+<span class="w">  </span><span class="k">source</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span><span class="w"> </span><span class="n">updated_at</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">,</span>
+<span class="w">  </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">(</span><span class="n">symbol</span><span class="p">,</span><span class="w"> </span><span class="nb">date</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+
+<ul>
+<li>主键保证幂等 UPSERT。</li>
+<li>缓存与导入使用 <code>(symbol, adjust, date)</code> 唯一约束。</li>
+<li>符号统一为 <code>sh600000</code> / <code>sz000001</code> / <code>bj...</code>。</li>
+<li>全市场股票池过滤规则：<code>sh60*</code>、<code>sh68*</code>、<code>sz00*</code>、<code>sz30*</code>、<code>bj*</code>。</li>
+</ul>
+<h3 id="53-数据导入">5.3 数据导入</h3>
+<p><code>core.importer</code>：</p>
+<ul>
+<li>CSV：支持中英文列名、UTF-8/GBK/GB18030、单股票文件名识别、长表多股票。</li>
+<li>SQLite：支持本项目 <code>bars</code> 表和常见 <code>daily_bars(code,date,open,high,low,close,vol)</code>。</li>
+<li>日期：支持 <code>YYYY-MM-DD</code>、<code>YYYYMMDD</code>，SQLite 导入会标准化日期。</li>
+<li>复权：文件名自动识别 qfq/hfq；数据库未标注时按窗口选择或默认 hfq。</li>
+<li>批量写入：<code>executemany</code> 分块 + UPSERT。</li>
+<li>GUI：拖放、文件/文件夹选择、自动导入开关、导入文件夹扫描、进度与日志。</li>
+</ul>
+<p>更完整的字段和操作说明见 <a href="/docs/stock-strategy-studio-data-import/">DATA_IMPORT.md</a>。</p>
+<hr>
+<h2 id="6-指标层">6. 指标层</h2>
+<h3 id="61-基础指标">6.1 基础指标</h3>
+<p><code>core/indicators.py</code> 提供 SMA、EMA、RSI、ATR、MACD、KDJ、BOLL、量比、滚动高低点等基础函数，
+全部基于 Pandas/NumPy 的向量化计算。</p>
+<h3 id="62-指标目录">6.2 指标目录</h3>
+<p><code>core/indicator_catalog.py</code> 定义 42 个可条件化指标，分组：</p>
+<ul>
+<li>价格：收盘/开盘/最高/最低/涨跌幅/振幅/跳空</li>
+<li>趋势：SMA/EMA/MACD/DMI/ADX/BIAS</li>
+<li>动量：RSI/KDJ/CCI/Williams %R/ROC/Momentum/PSY</li>
+<li>波动：BOLL/ATR/VWAP</li>
+<li>量能：成交量/成交额/量比/OBV/MFI</li>
+<li>通道：前 N 日高低、区间位置</li>
+</ul>
+<p>每个指标包含：key、名称、分组、参数定义、计算函数、说明。</p>
+<h3 id="63-自定义条件策略">6.3 自定义条件策略</h3>
+<p>保存格式（<code>strategies/custom/*.json</code>）：</p>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"custom_20261017_120000"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"我的策略"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"entry_logic"</span><span class="p">:</span><span class="w"> </span><span class="s2">"all"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"exit_logic"</span><span class="p">:</span><span class="w"> </span><span class="s2">"any"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"entry_conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"left"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"indicator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ma"</span><span class="p">,</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"period"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">}},</span>
+<span class="w">      </span><span class="nt">"op"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cross_above"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"right"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"indicator"</span><span class="p">,</span><span class="w"> </span><span class="nt">"indicator"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ma"</span><span class="p">,</span><span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"period"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">}}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"exit_conditions"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>操作符：<code>gt/ge/lt/le/cross_above/cross_below/between/rising/falling</code>。</p>
+<p>执行流程：</p>
+<div class="hl"><pre><span></span><code>JSON -&gt; normalize_definition
+     -&gt; 每个条件计算 Pandas Series
+     -&gt; 比较/交叉/区间/趋势运算
+     -&gt; AND/OR 合成 entry/exit
+     -&gt; 回测引擎执行
+</code></pre></div>
+
+<p>信号为 T 日收盘值，T+1 开盘执行。</p>
+<hr>
+<h2 id="7-策略与模型接口">7. 策略与模型接口</h2>
+<h3 id="71-策略接口">7.1 策略接口</h3>
+<p><code>core.strategy_api.BaseStrategy</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="n">bars</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">StrategyContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+</code></pre></div>
+
+<p>返回以日期为索引的 DataFrame，列：<code>entry</code>、<code>exit</code>、<code>score</code>、<code>entry_reason</code>、<code>exit_reason</code>。</p>
+<h3 id="72-模型接口">7.2 模型接口</h3>
+<p><code>core.model_api.BaseModel</code>：</p>
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="n">bars</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">context</span><span class="p">:</span> <span class="n">ModelContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span>
+</code></pre></div>
+
+<p>输出列：<code>date</code>、<code>score</code>（0~1）、可选 <code>reason</code>。</p>
+<p>关键约束：</p>
+<ul>
+<li>严格因果，不使用未来数据。</li>
+<li>模型声明的复权口径（如 <code>hfq</code>）由运行器自动加载。</li>
+<li>模型文件放在 <code>models/artifacts/&lt;slug&gt;/</code>（本地，不入库）。</li>
+<li>模型异常/缺失不影响其他策略。</li>
+</ul>
+<h3 id="73-模型插件">7.3 模型插件</h3>
+<ul>
+<li>仓库不附带模型权重与私有特征；接入方式见 <code>docs/MODEL_API.md</code>。</li>
+<li>模型输出 0~1 分数，阈值与风控属于策略层。</li>
+<li>单标的回测时横截面类特征需自行退化（如排名填中性值），市场环境可用基准指数近似。</li>
+<li>模型仅作信号源，不代表策略有效性承诺。</li>
+</ul>
+<hr>
+<h2 id="8-回测引擎">8. 回测引擎</h2>
+<h3 id="81-python-引擎">8.1 Python 引擎</h3>
+<p><code>core/backtest.py</code>：</p>
+<ul>
+<li>信号 T 日收盘生成，T+1 开盘成交。</li>
+<li>A 股 T+1、100 股整手。</li>
+<li>佣金（默认万 2.5，最低 5 元）、印花税（卖出 0.05%）、过户费 0.001%、滑点。</li>
+<li>仓位比例、止损、止盈、最长持有。</li>
+<li>期末清仓可选；最后一天买入不违反 T+1。</li>
+<li>输出：资金曲线、成交明细、信号、指标、警告。</li>
+</ul>
+<h3 id="82-rust-引擎">8.2 Rust 引擎</h3>
+<p>源码：<code>rust/backtest_core.rs</code>，构建为 <code>core/native/libbtcore.so</code>。</p>
+<p>ABI 输入：</p>
+<ul>
+<li><code>open[n]</code>、<code>close[n]</code>、<code>entry[n]</code>、<code>exit[n]</code></li>
+<li>配置：初始资金、费率、滑点、整手、仓位、止损/止盈、最长持有、期末清仓</li>
+<li>输出：equity/cash/position_value/exposure 数组、成交数组、期末持仓</li>
+</ul>
+<p>Rust 负责逐日撮合和资金曲线，Python 负责信号、基准、交易原因和指标汇总。
+<code>tests/test_native.py</code> 对 Rust 与 Python 逐笔交易和关键指标做一致性校验。</p>
+<h3 id="83-指标">8.3 指标</h3>
+<ul>
+<li>总收益、年化收益、最大回撤、Sharpe、Sortino、波动率</li>
+<li>交易次数、胜率、盈亏比、平均单笔收益、暴露度</li>
+<li>基准收益、超额收益</li>
+</ul>
+<h3 id="84-回退策略">8.4 回退策略</h3>
+<ul>
+<li>共享库不存在/加载失败：Python。</li>
+<li>原生执行错误：该股票回退 Python。</li>
+<li>单股自动路径：<code>run_backtest_auto</code>。</li>
+</ul>
+<hr>
+<h2 id="9-全市场逐股回测">9. 全市场逐股回测</h2>
+<p><code>core.market.run_market</code>：</p>
+<ol>
+<li>按选定复权口径查询本地 A 股代码。</li>
+<li>要求每只股票在预热期 + 回测区间至少 <code>min_bars</code> 根 K 线。</li>
+<li>对每只股票独立加载行情，生成信号，调用回测引擎。</li>
+<li>每只股票使用独立初始资金（不是组合资金池）。</li>
+<li>汇总：覆盖数、成功/跳过、平均/中位收益、正收益占比、平均回撤、跑赢基准比例。</li>
+<li>结果表支持列排序；导出 <code>stocks.csv</code>、<code>summary.json</code>、<code>report.md</code>。</li>
+</ol>
+<p>若模型策略需要不同复权口径（如模型声明 <code>hfq</code>），股票池会取两种行情的交集。</p>
+<hr>
+<h2 id="10-gui">10. GUI</h2>
+<h3 id="101-主界面">10.1 主界面</h3>
+<ul>
+<li>左侧滚动面板：行情、策略、交易参数、运行按钮。</li>
+<li>右侧：指标卡、Tabs（净值与回撤、K 线与交易点、交易明细、运行日志）。</li>
+<li>顶部：导入数据、全市场回测、设置、文档链接、数据目录。</li>
+<li>左侧任意子控件均支持鼠标滚轮滚动。</li>
+</ul>
+<h3 id="102-k-线图">10.2 K 线图</h3>
+<ul>
+<li>蜡烛图 + 成交量 + MA/EMA 均线。</li>
+<li>红涨绿跌（默认）、买入/卖出标记。</li>
+<li>鼠标滚轮缩放、左键拖拽平移。</li>
+<li>十字光标与 OHLC/涨跌/成交量提示。</li>
+<li>均线类型、周期和颜色来自设置。</li>
+</ul>
+<h3 id="103-自定义策略编辑器">10.3 自定义策略编辑器</h3>
+<ul>
+<li>左侧已保存策略列表。</li>
+<li>右侧多条件构建器：指标、参数、操作符、右侧数值/指标。</li>
+<li>入场/离场 AND/OR 逻辑。</li>
+<li>另存为、删除、校验、指标库。</li>
+<li>新建条件使用设置中的指标默认参数。</li>
+</ul>
+<h3 id="104-设置">10.4 设置</h3>
+<p>三个页签：</p>
+<ol>
+<li>颜色与标记：上涨/下跌/买卖/策略线/基准线/回撤线/MA 颜色。</li>
+<li>K 线指标：MA/EMA 类型、三条均线周期。</li>
+<li>指标默认参数：SMA/EMA/RSI/MACD/KDJ/BOLL/ATR/量比/BIAS。</li>
+</ol>
+<p>设置保存到 <code>config/settings.json</code>，保存后立即应用。默认：</p>
+<div class="hl"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"rise_color"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#ff4d4d"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"fall_color"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#00ff9c"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"buy_color"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#ff4d4d"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"sell_color"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#00ff9c"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"ma_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MA"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"ma_periods"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">20</span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>实际文件还包含策略线、基准线、回撤线、MA 颜色和指标默认参数。</p>
+<h3 id="105-主题">10.5 主题</h3>
+<ul>
+<li>高对比黑色主题：纯黑背景、纯白文字、亮青强调。</li>
+<li>价格涨跌使用用户设置，默认红涨绿跌。</li>
+<li>颜色改动会同步到 K 线、指标卡、交易明细和全市场结果。</li>
+</ul>
+<hr>
+<h2 id="11-量化项目生成与-ssh-部署">11. 量化项目生成与 SSH 部署</h2>
+<h3 id="111-生成流程">11.1 生成流程</h3>
+<p>「生成量化」按钮位于主界面策略区。流程：</p>
+<div class="hl"><pre><span></span><code>当前策略快照
+   ↓
+core.runner.execute() 生成 bars + signals
+   ↓
+core.quant_generator.generate_quant_project()
+   ↓
+独立 AKQuant 项目（bars.csv / signals.csv / Strategy / backtest.py）
+</code></pre></div>
+
+<ul>
+<li>生成的文件在 <code>exports/quant/akquant_&lt;策略&gt;_&lt;代码&gt;_&lt;时间&gt;/</code>。</li>
+<li>生成物包含参考回测交易和指标，便于与桌面回测对照。</li>
+<li>任意策略（内置、自定义条件、模型插件策略）都可以生成，因为信号来自桌面策略引擎。</li>
+</ul>
+<h3 id="112-akquant-架构">11.2 AKQuant 架构</h3>
+<p>当前采用 <strong>AKQuant 信号回放</strong>：</p>
+<ul>
+<li><code>quant_app/strategy.py</code> 继承 <code>akquant.Strategy</code>。</li>
+<li>T 日收盘读取 <code>signals.csv</code>，提交买卖；AKQuant 在下一根 K 线执行。</li>
+<li>T+1、整手、佣金、印花税、过户费由 AKQuant 回测配置执行。</li>
+<li>生成项目依赖 <code>akquant==0.3.67</code>、Pandas、NumPy。</li>
+</ul>
+<p>当前不是实时策略：行情和信号是生成时快照，实盘和实时重算将在后续版本接入。</p>
+<h3 id="113-ssh-自动安装">11.3 SSH 自动安装</h3>
+<p><code>core.remote_deploy</code> 使用 Paramiko：</p>
+<ol>
+<li>本地 tar.gz 打包（排除 <code>.venv</code>/<code>output</code>/缓存）。</li>
+<li>SSH 密码认证 + SFTP 上传。</li>
+<li>远程目录解压。</li>
+<li>检查 Python &gt;= 3.10。</li>
+<li>创建 <code>.venv</code> 并安装 <code>requirements.txt</code>。</li>
+<li>执行 <code>quant_app.backtest --check</code>。</li>
+<li>可选运行一次 AKQuant 回测。</li>
+</ol>
+<p>密码只保存在 UI 内存，不写入文件/日志。首次连接自动接受主机指纹并记录指纹；生产环境建议使用 SSH Key。</p>
+<p>详见 <a href="/docs/stock-strategy-studio-quant-export/">QUANT_EXPORT.md</a>。</p>
+<hr>
+<h2 id="12-构建运行与部署">12. 构建、运行与部署</h2>
+<h3 id="121-依赖">12.1 依赖</h3>
+<div class="hl"><pre><span></span><code>Python 3.10+
+akshare, pandas, numpy, lightgbm, tkinterdnd2, paramiko
+Rust 1.70+（可选，用于回测加速）
+akquant==0.3.67（仅在生成/远程安装的 AKQuant 项目中使用）
+</code></pre></div>
+
+<h3 id="122-启动">12.2 启动</h3>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/桌面/stock_strategy_studio
+./launch.sh
+</code></pre></div>
+
+<p><code>launch.sh</code>：</p>
+<ol>
+<li>如果没有 <code>.venv</code>，创建并安装依赖。</li>
+<li>如果 Rust 共享库缺失且有 rustc，则自动构建。</li>
+<li>启动 <code>app.py</code>。</li>
+</ol>
+<h3 id="123-rust-构建">12.3 Rust 构建</h3>
+<div class="hl"><pre><span></span><code>./rust/build.sh
+</code></pre></div>
+
+<h3 id="124-cli">12.4 CLI</h3>
+<div class="hl"><pre><span></span><code>.venv/bin/python<span class="w"> </span>cli.py<span class="w"> </span>--list-strategies
+.venv/bin/python<span class="w"> </span>cli.py<span class="w"> </span>--symbol<span class="w"> </span>sz000001<span class="w"> </span>--strategy<span class="w"> </span>dual_ma<span class="w"> </span>--offline
+</code></pre></div>
+
+<hr>
+<h2 id="13-测试">13. 测试</h2>
+<div class="hl"><pre><span></span><code>.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>unittest<span class="w"> </span>discover<span class="w"> </span>-s<span class="w"> </span>tests<span class="w"> </span>-v
+</code></pre></div>
+
+<p>当前 35 项测试覆盖：</p>
+<ul>
+<li>数据缓存与离线示例</li>
+<li>模型注册、插件发现与加载错误隔离</li>
+<li>策略注册、自定义条件、指标库</li>
+<li>Python/Rust 回测一致性</li>
+<li>回测 T+1/整手/费用/风控</li>
+<li>CSV/SQLite 导入</li>
+<li>全市场逐股回测与导出</li>
+<li>用户设置保存、校验与红绿颜色默认值</li>
+<li>AKQuant 项目生成、打包、<code>--check</code> 与本地回测执行</li>
+<li>SSH 部署编排（模拟 Paramiko）与密码不落日志验证</li>
+</ul>
+<hr>
+<h2 id="14-性能">14. 性能</h2>
+<ul>
+<li>指标计算：Pandas/NumPy 向量化。</li>
+<li>撮合：Rust 原生循环；单股回测相对 Python 约 4~5 倍加速。</li>
+<li>全市场主要瓶颈：指标计算、模型推理、SQLite I/O。</li>
+<li>建议：SSD、本地导入完整行情、按需设置股票数量上限进行快速验证。</li>
+<li>全市场逐股回测当前为顺序执行；后续可引入多进程/分片并行。</li>
+</ul>
+<hr>
+<h2 id="15-安全与隐私">15. 安全与隐私</h2>
+<ul>
+<li>不包含任何 API Key；密钥不写入仓库。</li>
+<li><code>data/cache.db</code>、<code>config/last_session.json</code>、<code>config/settings.json</code>、<code>data/import/*</code> 均在 <code>.gitignore</code> 中。</li>
+<li>导出文件位于 <code>exports/</code>，默认不纳入仓库。</li>
+<li>模型文件和示例行情随项目保留，仅用于本地演示。</li>
+<li>本项目不执行实盘交易，不连接券商账户。</li>
+</ul>
+<hr>
+<h2 id="16-已知限制">16. 已知限制</h2>
+<ul>
+<li>全市场回测是<strong>逐股独立</strong>口径，不是组合资金/持仓回测。</li>
+<li>日线级近似：不模拟盘中滑点、涨跌停排队、停牌、除权细节。</li>
+<li>单标的场景下模型横截面特征需自行退化，市场环境用基准指数近似。</li>
+<li>图形界面使用 Tkinter，未做多语言和移动端适配。</li>
+<li>Rust 预编译库与平台/CPU 相关；不支持时自动回退 Python。</li>
+<li>自定义条件编辑器只支持技术指标，不支持直接嵌套模型信号。</li>
+<li>生成量化当前为 AKQuant 信号回放项目，尚未实现实时行情重算和实盘券商接口。</li>
+<li>SSH 部署使用密码认证和自动主机指纹，生产环境应改用 SSH Key。</li>
+</ul>
+<hr>
+<h2 id="17-版本历史">17. 版本历史</h2>
+<h3 id="0202026-12-05">0.2.0（2026-12-05）</h3>
+<ul>
+<li>开源清理：移除内置 SM701 模型权重、特征实现与配套策略，仓库不再携带任何
+  模型/私有特征资产；<code>models/artifacts/</code> 内容加入 <code>.gitignore</code>。</li>
+<li>模型接入完全走 <code>models/plugins/</code> 插件机制；无模型时规则策略与自定义条件策略照常可用。</li>
+<li>GUI 默认策略改为双均线趋势；测试改为通用模型注册表/插件机制测试。</li>
+<li><code>lightgbm</code> 改为可选依赖；文档同步更新。</li>
+</ul>
+<h3 id="0112026-10-17">0.1.1（2026-10-17）</h3>
+<ul>
+<li>新增「生成量化」按钮：基于当前策略生成 AKQuant 信号回放回测项目。</li>
+<li>新增 SSH/SFTP 自动安装：输入 IP、端口、用户名、密码，自动上传、建 venv、安装 AKQuant 与依赖、执行自检。</li>
+<li>新增生成项目参考交易/指标、项目自检与可选远程回测。</li>
+<li>新增 Paramiko 依赖与 <code>docs/QUANT_EXPORT.md</code>。</li>
+<li>版本号更新为 0.1.1。</li>
+</ul>
+<h3 id="0102026-10-17">0.1.0（2026-10-17）</h3>
+<ul>
+<li>AKShare 单股行情、SQLite 缓存、模型接口与插件机制。</li>
+<li>单股回测、自定义条件策略、42 个指标。</li>
+<li>高对比 GUI、K 线缩放/拖拽、交易明细分页。</li>
+<li>全市场逐股回测。</li>
+<li>CSV/SQLite 导入与拖放、本地优先。</li>
+<li>Rust 回测撮合引擎与 Python 回退。</li>
+<li>红涨绿跌、可配置颜色、均线类型/周期、指标默认参数。</li>
+<li>技术文档、README、接口文档和 33 项测试。</li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-strategy-studio" target="_blank" rel="noopener noreferrer">stock-strategy-studio</a>，原始文件 <code>docs/TECHNICAL.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-strategy-studio/blob/main/docs/TECHNICAL.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-strategy-studio/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">股票策略工坊 · 策略研究与回测</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-strategy-studio-strategy-api/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">股票策略工坊 · 策略接口文档</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

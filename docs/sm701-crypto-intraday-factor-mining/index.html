@@ -1,0 +1,3304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm701 · BTC/ETH 分时因子 IC 报告 · 獨白文档终端</title>
+<meta name="description" content="Binance 早年真实停机缺口：1h 32 根 / 5m 466 根（两币相同，多在 2020–2021，如 2020-02-19、2021-04-25、2021-08-13）…">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm701-crypto-intraday-factor-mining/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm701 · BTC/ETH 分时因子 IC 报告">
+<meta property="og:description" content="Binance 早年真实停机缺口：1h 32 根 / 5m 466 根（两币相同，多在 2020–2021，如 2020-02-19、2021-04-25、2021-08-13）…">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm701-crypto-intraday-factor-mining/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM701 · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">24 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">18</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-数据补全" data-toc="1-数据补全"><span class="toc-n mono">01</span><span class="toc-t">1 数据补全</span></a></li><li class="toc-l2"><a href="#2-实验口径" data-toc="2-实验口径"><span class="toc-n mono">02</span><span class="toc-t">2 实验口径</span></a></li><li class="toc-l2"><a href="#3-因子库总览分组-持有期-rankic组内因子均值" data-toc="3-因子库总览分组-持有期-rankic组内因子均值"><span class="toc-n mono">03</span><span class="toc-t">3 因子库总览：分组 × 持有期 RankIC（组内因子均值）</span></a></li><li class="toc-l2"><a href="#4-ic-排名" data-toc="4-ic-排名"><span class="toc-n mono">04</span><span class="toc-t">4 IC 排名</span></a></li><li class="toc-l2"><a href="#41-top-因子btc按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能" data-toc="41-top-因子btc按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能"><span class="toc-n mono">05</span><span class="toc-t">4.1 Top 因子（BTC，按训练段月度 ICIR 排序；月度 IC = 期内秩，剔除慢趋势后的「择时技能」）</span></a></li><li class="toc-l2"><a href="#42-top-因子eth按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能" data-toc="42-top-因子eth按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能"><span class="toc-n mono">06</span><span class="toc-t">4.2 Top 因子（ETH，按训练段月度 ICIR 排序；月度 IC = 期内秩，剔除慢趋势后的「择时技能」）</span></a></li><li class="toc-l2"><a href="#5-稳健因子月度-ic-训验测三段同号月icmin003" data-toc="5-稳健因子月度-ic-训验测三段同号月icmin003"><span class="toc-n mono">07</span><span class="toc-t">5 稳健因子（月度 IC 训/验/测三段同号，|月IC|min&gt;0.03）</span></a></li><li class="toc-l2"><a href="#6-多重检验bh-fdrh24-训练段月度-ic-t-值" data-toc="6-多重检验bh-fdrh24-训练段月度-ic-t-值"><span class="toc-n mono">08</span><span class="toc-t">6 多重检验（BH-FDR，h=24 训练段月度 IC t 值）</span></a></li><li class="toc-l2"><a href="#7-附录-a-组合回测口径敏感仅参考" data-toc="7-附录-a-组合回测口径敏感仅参考"><span class="toc-n mono">09</span><span class="toc-t">7 附录 A · 组合回测（口径敏感，仅参考）</span></a></li><li class="toc-l3"><a href="#71-选法-ann" data-toc="71-选法-ann"><span class="toc-n mono">·</span><span class="toc-t">7.1 选法 ann</span></a></li><li class="toc-l3"><a href="#72-选法-ic" data-toc="72-选法-ic"><span class="toc-n mono">·</span><span class="toc-t">7.2 选法 ic</span></a></li><li class="toc-l3"><a href="#73-选法-stab" data-toc="73-选法-stab"><span class="toc-n mono">·</span><span class="toc-t">7.3 选法 stab</span></a></li><li class="toc-l3"><a href="#74-成本敏感性h24格式-训练-验证-测试单边成本-0-2bp-5bp基准-10bp" data-toc="74-成本敏感性h24格式-训练-验证-测试单边成本-0-2bp-5bp基准-10bp"><span class="toc-n mono">·</span><span class="toc-t">7.4 成本敏感性（h=24，格式 = 训练 / 验证 / 测试，单边成本 0 / 2bp / 5bp(基准) / 10bp）</span></a></li><li class="toc-l3"><a href="#75-分年收益净含成本" data-toc="75-分年收益净含成本"><span class="toc-n mono">·</span><span class="toc-t">7.5 分年收益（净，含成本）</span></a></li><li class="toc-l2"><a href="#8-附录-b-杠杆表先不管爆仓线性-1x-年化杠杆回撤杠杆的近似上限复利-按-lev日收益复利净值0-即记爆仓日期" data-toc="8-附录-b-杠杆表先不管爆仓线性-1x-年化杠杆回撤杠杆的近似上限复利-按-lev日收益复利净值0-即记爆仓日期"><span class="toc-n mono">10</span><span class="toc-t">8 附录 B · 杠杆表（先不管爆仓：线性 = 1x 年化×杠杆、回撤×杠杆的近似上限；复利 = 按 lev×日收益复利，净值≤0 即记爆仓日期）</span></a></li><li class="toc-l2"><a href="#9-附录-c-组合因子名单" data-toc="9-附录-c-组合因子名单"><span class="toc-n mono">11</span><span class="toc-t">9 附录 C · 组合因子名单</span></a></li><li class="toc-l2"><a href="#10-风险与限制" data-toc="10-风险与限制"><span class="toc-n mono">12</span><span class="toc-t">10 风险与限制</span></a></li><li class="toc-l2"><a href="#11-复现" data-toc="11-复现"><span class="toc-n mono">13</span><span class="toc-t">11 复现</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM701</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">sm701 · BTC/ETH 分时因子 IC 报告</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-cpu"></use></svg><span class="mono">SM701</span><span class="meta-zh">sm701</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">24</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">39.2</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">13</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">18</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#1-数据补全" data-toc="1-数据补全"><span class="toc-n mono">01</span><span class="toc-t">1 数据补全</span></a></li><li class="toc-l2"><a href="#2-实验口径" data-toc="2-实验口径"><span class="toc-n mono">02</span><span class="toc-t">2 实验口径</span></a></li><li class="toc-l2"><a href="#3-因子库总览分组-持有期-rankic组内因子均值" data-toc="3-因子库总览分组-持有期-rankic组内因子均值"><span class="toc-n mono">03</span><span class="toc-t">3 因子库总览：分组 × 持有期 RankIC（组内因子均值）</span></a></li><li class="toc-l2"><a href="#4-ic-排名" data-toc="4-ic-排名"><span class="toc-n mono">04</span><span class="toc-t">4 IC 排名</span></a></li><li class="toc-l2"><a href="#41-top-因子btc按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能" data-toc="41-top-因子btc按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能"><span class="toc-n mono">05</span><span class="toc-t">4.1 Top 因子（BTC，按训练段月度 ICIR 排序；月度 IC = 期内秩，剔除慢趋势后的「择时技能」）</span></a></li><li class="toc-l2"><a href="#42-top-因子eth按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能" data-toc="42-top-因子eth按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能"><span class="toc-n mono">06</span><span class="toc-t">4.2 Top 因子（ETH，按训练段月度 ICIR 排序；月度 IC = 期内秩，剔除慢趋势后的「择时技能」）</span></a></li><li class="toc-l2"><a href="#5-稳健因子月度-ic-训验测三段同号月icmin003" data-toc="5-稳健因子月度-ic-训验测三段同号月icmin003"><span class="toc-n mono">07</span><span class="toc-t">5 稳健因子（月度 IC 训/验/测三段同号，|月IC|min&gt;0.03）</span></a></li><li class="toc-l2"><a href="#6-多重检验bh-fdrh24-训练段月度-ic-t-值" data-toc="6-多重检验bh-fdrh24-训练段月度-ic-t-值"><span class="toc-n mono">08</span><span class="toc-t">6 多重检验（BH-FDR，h=24 训练段月度 IC t 值）</span></a></li><li class="toc-l2"><a href="#7-附录-a-组合回测口径敏感仅参考" data-toc="7-附录-a-组合回测口径敏感仅参考"><span class="toc-n mono">09</span><span class="toc-t">7 附录 A · 组合回测（口径敏感，仅参考）</span></a></li><li class="toc-l3"><a href="#71-选法-ann" data-toc="71-选法-ann"><span class="toc-n mono">·</span><span class="toc-t">7.1 选法 ann</span></a></li><li class="toc-l3"><a href="#72-选法-ic" data-toc="72-选法-ic"><span class="toc-n mono">·</span><span class="toc-t">7.2 选法 ic</span></a></li><li class="toc-l3"><a href="#73-选法-stab" data-toc="73-选法-stab"><span class="toc-n mono">·</span><span class="toc-t">7.3 选法 stab</span></a></li><li class="toc-l3"><a href="#74-成本敏感性h24格式-训练-验证-测试单边成本-0-2bp-5bp基准-10bp" data-toc="74-成本敏感性h24格式-训练-验证-测试单边成本-0-2bp-5bp基准-10bp"><span class="toc-n mono">·</span><span class="toc-t">7.4 成本敏感性（h=24，格式 = 训练 / 验证 / 测试，单边成本 0 / 2bp / 5bp(基准) / 10bp）</span></a></li><li class="toc-l3"><a href="#75-分年收益净含成本" data-toc="75-分年收益净含成本"><span class="toc-n mono">·</span><span class="toc-t">7.5 分年收益（净，含成本）</span></a></li><li class="toc-l2"><a href="#8-附录-b-杠杆表先不管爆仓线性-1x-年化杠杆回撤杠杆的近似上限复利-按-lev日收益复利净值0-即记爆仓日期" data-toc="8-附录-b-杠杆表先不管爆仓线性-1x-年化杠杆回撤杠杆的近似上限复利-按-lev日收益复利净值0-即记爆仓日期"><span class="toc-n mono">10</span><span class="toc-t">8 附录 B · 杠杆表（先不管爆仓：线性 = 1x 年化×杠杆、回撤×杠杆的近似上限；复利 = 按 lev×日收益复利，净值≤0 即记爆仓日期）</span></a></li><li class="toc-l2"><a href="#9-附录-c-组合因子名单" data-toc="9-附录-c-组合因子名单"><span class="toc-n mono">11</span><span class="toc-t">9 附录 C · 组合因子名单</span></a></li><li class="toc-l2"><a href="#10-风险与限制" data-toc="10-风险与限制"><span class="toc-n mono">12</span><span class="toc-t">10 风险与限制</span></a></li><li class="toc-l2"><a href="#11-复现" data-toc="11-复现"><span class="toc-n mono">13</span><span class="toc-t">11 复现</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>生成时间：2026-11-22 19:27:06；数据：<code>crypto_btc_eth.db</code> （Binance vision 1h+5m，2020-01-01 起；fapi 资金费率）。</p>
+<p><strong>主口径 = IC</strong>：每因子在 6 个持有期（1/4/12/24/72/168h，非重叠采样）× 训/验/测 三段的 RankIC。组合回测/成本/杠杆属「口径选择」，放附录仅参考。</p>
+</blockquote>
+<h2 id="1-数据补全">1 数据补全</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>表</th>
+<th>内容</th>
+<th>规模</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bars_1h</td>
+<td>BTC/ETH 1h K 线（含 trades/taker 买卖占比）</td>
+<td>每币 60,386 行，2020-01-01 ~ 2026-11-22 09:00 UTC</td>
+</tr>
+<tr>
+<td>bars_5m</td>
+<td>BTC/ETH 5m 明细（小时级微观结构来源）</td>
+<td>每币 724,554 行</td>
+</tr>
+<tr>
+<td>funding_daily</td>
+<td>永续资金费率日频（当日 3 次结算均值）</td>
+<td>BTC 2,631 天 / ETH 2,553 天</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Binance 早年真实停机缺口：1h 32 根 / 5m 466 根（两币相同，多在 2020–2021，如 2020-02-19、2021-04-25、2021-08-13），<strong>数据源本身无该 bar</strong>；挖掘时 1h 按「价格=前收盘、量=NaN」占位，量能因子自动视缺失。</li>
+<li>1h 行情已 <code>--merge-main</code> 回写 <code>crypto_hourly.db</code>（生产共用表），stock_cache.db 未动。</li>
+<li>全部字段 PIT：信号在 t 收盘计算，t+1 开盘执行；资金费率用 t-1 UTC 日的日均值（t-1 日 16:00 已结算完）。</li>
+</ul>
+<h2 id="2-实验口径">2 实验口径</h2>
+<ul>
+<li><strong>切分</strong>：训练 2020-01 ~ 2023-12 / 验证 2024-01 ~ 2025-12 / 测试 2026-01 ~ 最新；<strong>按持有期各自做标签 embargo</strong>（标签窗口不跨段）。</li>
+<li><strong>IC 定义</strong>：信号时刻采样（h≥24 锚定每日 23:00 UTC、每 h/24 天一次；h&lt;24 按 hour%h==0），因子值 vs 未来收益 <code>close[t+h]/open[t+1] − 1</code> 的 Spearman。</li>
+<li><strong>月度 IC / ICIR</strong>（h=24）：训练段按月切，ICIR = 月均/月std×√12；t 值 → BH-FDR 控多重检验（因子方向、阈值、组合名单都只用训练段）。</li>
+<li><strong>因子标准化</strong>：滚动 720h（30 天）z 分数（只用过去数据），clip ±5。</li>
+<li>IC 主口径不涉及成本/杠杆；附录回测用单边 0.05%（合约 taker 口径）。</li>
+</ul>
+<h2 id="3-因子库总览分组-持有期-rankic组内因子均值">3 因子库总览：分组 × 持有期 RankIC（组内因子均值）</h2>
+<p><strong>训练段</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">12</th>
+<th style="text-align: right;">24</th>
+<th style="text-align: right;">72</th>
+<th style="text-align: left;">168</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">c K线形态</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">-0.001</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: left;">0.019</td>
+</tr>
+<tr>
+<td style="text-align: left;">f 资金费率</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">-0.005</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: left;">0.029</td>
+</tr>
+<tr>
+<td style="text-align: left;">m 动量/趋势</td>
+<td style="text-align: right;">-0.018</td>
+<td style="text-align: right;">-0.021</td>
+<td style="text-align: right;">-0.012</td>
+<td style="text-align: right;">-0.029</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: left;">-0.027</td>
+</tr>
+<tr>
+<td style="text-align: left;">o 摆动/反转</td>
+<td style="text-align: right;">-0.019</td>
+<td style="text-align: right;">-0.024</td>
+<td style="text-align: right;">-0.014</td>
+<td style="text-align: right;">-0.038</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: left;">-0.027</td>
+</tr>
+<tr>
+<td style="text-align: left;">q 量能/微观</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: right;">-0.001</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: left;">0.075</td>
+</tr>
+<tr>
+<td style="text-align: left;">t 时间</td>
+<td style="text-align: right;">-0.001</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">v 波动率</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">0.024</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: left;">0.023</td>
+</tr>
+<tr>
+<td style="text-align: left;">w 5m微观</td>
+<td style="text-align: right;">-0.015</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">-0.005</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: left;">0.034</td>
+</tr>
+<tr>
+<td style="text-align: left;">x 跨币种</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">-0.012</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">-0.011</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: left;">-0.010</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>验证段</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">12</th>
+<th style="text-align: right;">24</th>
+<th style="text-align: right;">72</th>
+<th style="text-align: left;">168</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">c K线形态</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">-0.005</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: left;">0.016</td>
+</tr>
+<tr>
+<td style="text-align: left;">f 资金费率</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">-0.003</td>
+<td style="text-align: right;">-0</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: left;">0.037</td>
+</tr>
+<tr>
+<td style="text-align: left;">m 动量/趋势</td>
+<td style="text-align: right;">-0.024</td>
+<td style="text-align: right;">-0.033</td>
+<td style="text-align: right;">-0.027</td>
+<td style="text-align: right;">-0.021</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: left;">0.055</td>
+</tr>
+<tr>
+<td style="text-align: left;">o 摆动/反转</td>
+<td style="text-align: right;">-0.024</td>
+<td style="text-align: right;">-0.034</td>
+<td style="text-align: right;">-0.03</td>
+<td style="text-align: right;">-0.024</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: left;">0.069</td>
+</tr>
+<tr>
+<td style="text-align: left;">q 量能/微观</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: left;">0.026</td>
+</tr>
+<tr>
+<td style="text-align: left;">t 时间</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: right;">-0.031</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">v 波动率</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: left;">0.053</td>
+</tr>
+<tr>
+<td style="text-align: left;">w 5m微观</td>
+<td style="text-align: right;">-0.016</td>
+<td style="text-align: right;">-0.005</td>
+<td style="text-align: right;">-0</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: left;">-0.008</td>
+</tr>
+<tr>
+<td style="text-align: left;">x 跨币种</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">-0.003</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">0.038</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>测试段</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">12</th>
+<th style="text-align: right;">24</th>
+<th style="text-align: right;">72</th>
+<th style="text-align: left;">168</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">c K线形态</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">-0.001</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">-0.013</td>
+<td style="text-align: left;">0.048</td>
+</tr>
+<tr>
+<td style="text-align: left;">f 资金费率</td>
+<td style="text-align: right;">-0</td>
+<td style="text-align: right;">-0.011</td>
+<td style="text-align: right;">-0.009</td>
+<td style="text-align: right;">-0.052</td>
+<td style="text-align: right;">-0.076</td>
+<td style="text-align: left;">-0.184</td>
+</tr>
+<tr>
+<td style="text-align: left;">m 动量/趋势</td>
+<td style="text-align: right;">-0.014</td>
+<td style="text-align: right;">-0.013</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">-0.003</td>
+<td style="text-align: right;">0.049</td>
+<td style="text-align: left;">0.055</td>
+</tr>
+<tr>
+<td style="text-align: left;">o 摆动/反转</td>
+<td style="text-align: right;">-0.016</td>
+<td style="text-align: right;">-0.016</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: left;">0.037</td>
+</tr>
+<tr>
+<td style="text-align: left;">q 量能/微观</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">-0.038</td>
+<td style="text-align: left;">0.064</td>
+</tr>
+<tr>
+<td style="text-align: left;">t 时间</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">-0.012</td>
+<td style="text-align: right;">-0.026</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">v 波动率</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">-0.007</td>
+<td style="text-align: right;">-0.009</td>
+<td style="text-align: right;">-0.039</td>
+<td style="text-align: right;">-0.071</td>
+<td style="text-align: left;">0.044</td>
+</tr>
+<tr>
+<td style="text-align: left;">w 5m微观</td>
+<td style="text-align: right;">-0.011</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">-0.005</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">-0.011</td>
+<td style="text-align: left;">0.017</td>
+</tr>
+<tr>
+<td style="text-align: left;">x 跨币种</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">-0.011</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: left;">-0.001</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>因子总数 358（两币 × 每币 179 列，含 5m 微观 16 列、跨币 14 列、资金费率 5 列）。</li>
+</ul>
+<h2 id="4-ic-排名">4 IC 排名</h2>
+<ul>
+<li>全量排名已落盘：<code>output/crypto_factor/factor_ic_rank.csv</code>（按 |月度 ICIR| 降序，358 行）；本节只展示前 20。</li>
+</ul>
+<h2 id="41-top-因子btc按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能">4.1 Top 因子（BTC，按训练段月度 ICIR 排序；月度 IC = 期内秩，剔除慢趋势后的「择时技能」）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">因子</th>
+<th style="text-align: left;">类</th>
+<th style="text-align: right;">月IC训</th>
+<th style="text-align: right;">月IC验</th>
+<th style="text-align: right;">月IC测</th>
+<th style="text-align: right;">ICIR训</th>
+<th style="text-align: right;">ICIR验</th>
+<th style="text-align: right;">ICIR测</th>
+<th style="text-align: right;">t</th>
+<th style="text-align: right;">FDR q</th>
+<th style="text-align: left;">逐年同号</th>
+<th style="text-align: right;">IC1h训</th>
+<th style="text-align: right;">IC1h测</th>
+<th style="text-align: right;">IC72h训</th>
+<th style="text-align: right;">IC72h测</th>
+<th style="text-align: right;">IC168h训</th>
+<th style="text-align: right;">IC168h测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">m_mad720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.205</td>
+<td style="text-align: right;">-0.234</td>
+<td style="text-align: right;">-0.186</td>
+<td style="text-align: right;">-4.82</td>
+<td style="text-align: right;">-7.32</td>
+<td style="text-align: right;">-3.5</td>
+<td style="text-align: right;">-9.55</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.056</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">0.07</td>
+<td style="text-align: right;">0.084</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dhigh720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.21</td>
+<td style="text-align: right;">-0.185</td>
+<td style="text-align: right;">-0.189</td>
+<td style="text-align: right;">-4.1</td>
+<td style="text-align: right;">-4.13</td>
+<td style="text-align: right;">-3.24</td>
+<td style="text-align: right;">-8.12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">0.094</td>
+<td style="text-align: right;">0.046</td>
+<td style="text-align: right;">0.07</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_dd720</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.197</td>
+<td style="text-align: right;">-0.184</td>
+<td style="text-align: right;">-0.186</td>
+<td style="text-align: right;">-3.79</td>
+<td style="text-align: right;">-4.24</td>
+<td style="text-align: right;">-3.27</td>
+<td style="text-align: right;">-7.49</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.101</td>
+<td style="text-align: right;">0.051</td>
+<td style="text-align: right;">0.076</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dlow720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.176</td>
+<td style="text-align: right;">-0.174</td>
+<td style="text-align: right;">-0.165</td>
+<td style="text-align: right;">-3.54</td>
+<td style="text-align: right;">-3.82</td>
+<td style="text-align: right;">-2.84</td>
+<td style="text-align: right;">-7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.061</td>
+<td style="text-align: right;">0.109</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.173</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dhigh168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.14</td>
+<td style="text-align: right;">-0.082</td>
+<td style="text-align: right;">-0.093</td>
+<td style="text-align: right;">-3.48</td>
+<td style="text-align: right;">-2.31</td>
+<td style="text-align: right;">-1.81</td>
+<td style="text-align: right;">-6.97</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.018</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">-0.03</td>
+<td style="text-align: right;">0.149</td>
+<td style="text-align: right;">-0.055</td>
+<td style="text-align: right;">0.003</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_donch720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.179</td>
+<td style="text-align: right;">-0.177</td>
+<td style="text-align: right;">-0.163</td>
+<td style="text-align: right;">-3.45</td>
+<td style="text-align: right;">-3.45</td>
+<td style="text-align: right;">-2.87</td>
+<td style="text-align: right;">-6.83</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.047</td>
+<td style="text-align: right;">0.134</td>
+<td style="text-align: right;">0.053</td>
+<td style="text-align: right;">0.128</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_ru720</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.175</td>
+<td style="text-align: right;">-0.172</td>
+<td style="text-align: right;">-0.167</td>
+<td style="text-align: right;">-3.42</td>
+<td style="text-align: right;">-4.05</td>
+<td style="text-align: right;">-2.86</td>
+<td style="text-align: right;">-6.77</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.062</td>
+<td style="text-align: right;">0.103</td>
+<td style="text-align: right;">0.095</td>
+<td style="text-align: right;">0.142</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_z720</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.156</td>
+<td style="text-align: right;">-0.179</td>
+<td style="text-align: right;">-0.136</td>
+<td style="text-align: right;">-3.31</td>
+<td style="text-align: right;">-4.15</td>
+<td style="text-align: right;">-2.55</td>
+<td style="text-align: right;">-6.56</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.073</td>
+<td style="text-align: right;">0.169</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.137</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret336</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.152</td>
+<td style="text-align: right;">-0.16</td>
+<td style="text-align: right;">-0.152</td>
+<td style="text-align: right;">-3.31</td>
+<td style="text-align: right;">-4.41</td>
+<td style="text-align: right;">-2.99</td>
+<td style="text-align: right;">-6.62</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.066</td>
+<td style="text-align: right;">0.184</td>
+<td style="text-align: right;">0.034</td>
+<td style="text-align: right;">0.142</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ema168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.137</td>
+<td style="text-align: right;">-0.114</td>
+<td style="text-align: right;">-0.097</td>
+<td style="text-align: right;">-3.23</td>
+<td style="text-align: right;">-2.71</td>
+<td style="text-align: right;">-1.88</td>
+<td style="text-align: right;">-6.46</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.003</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">0.021</td>
+<td style="text-align: right;">0.133</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.045</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_dd168</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.129</td>
+<td style="text-align: right;">-0.081</td>
+<td style="text-align: right;">-0.082</td>
+<td style="text-align: right;">-3.22</td>
+<td style="text-align: right;">-2.41</td>
+<td style="text-align: right;">-1.71</td>
+<td style="text-align: right;">-6.44</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.015</td>
+<td style="text-align: right;">-0</td>
+<td style="text-align: right;">-0.019</td>
+<td style="text-align: right;">0.163</td>
+<td style="text-align: right;">-0.044</td>
+<td style="text-align: right;">0.052</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.167</td>
+<td style="text-align: right;">-0.212</td>
+<td style="text-align: right;">-0.201</td>
+<td style="text-align: right;">-3.16</td>
+<td style="text-align: right;">-4.19</td>
+<td style="text-align: right;">-3.4</td>
+<td style="text-align: right;">-6.26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">0.081</td>
+<td style="text-align: right;">0.125</td>
+<td style="text-align: right;">0.068</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_mad168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.133</td>
+<td style="text-align: right;">-0.104</td>
+<td style="text-align: right;">-0.112</td>
+<td style="text-align: right;">-2.99</td>
+<td style="text-align: right;">-2.31</td>
+<td style="text-align: right;">-2.13</td>
+<td style="text-align: right;">-5.99</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">0.009</td>
+<td style="text-align: right;">0.129</td>
+<td style="text-align: right;">-0.018</td>
+<td style="text-align: right;">0.034</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_slope168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.112</td>
+<td style="text-align: right;">-0.146</td>
+<td style="text-align: right;">-0.08</td>
+<td style="text-align: right;">-2.82</td>
+<td style="text-align: right;">-3.24</td>
+<td style="text-align: right;">-2.16</td>
+<td style="text-align: right;">-5.64</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.017</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">0.172</td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">0.175</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_vwapd168</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.136</td>
+<td style="text-align: right;">-0.087</td>
+<td style="text-align: right;">-0.123</td>
+<td style="text-align: right;">-2.8</td>
+<td style="text-align: right;">-2.2</td>
+<td style="text-align: right;">-2.33</td>
+<td style="text-align: right;">-5.6</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">-0.013</td>
+<td style="text-align: right;">-0.016</td>
+<td style="text-align: right;">0.116</td>
+<td style="text-align: right;">-0.023</td>
+<td style="text-align: right;">0.047</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_macd_dif</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.117</td>
+<td style="text-align: right;">-0.07</td>
+<td style="text-align: right;">-0.018</td>
+<td style="text-align: right;">-2.74</td>
+<td style="text-align: right;">-1.49</td>
+<td style="text-align: right;">-0.36</td>
+<td style="text-align: right;">-5.47</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.015</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">0.117</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">0.025</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret120</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.123</td>
+<td style="text-align: right;">-0.101</td>
+<td style="text-align: right;">-0.103</td>
+<td style="text-align: right;">-2.69</td>
+<td style="text-align: right;">-2.47</td>
+<td style="text-align: right;">-1.97</td>
+<td style="text-align: right;">-5.39</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">-0.001</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.126</td>
+<td style="text-align: right;">-0.058</td>
+<td style="text-align: right;">0.043</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.124</td>
+<td style="text-align: right;">-0.115</td>
+<td style="text-align: right;">-0.078</td>
+<td style="text-align: right;">-2.61</td>
+<td style="text-align: right;">-2.78</td>
+<td style="text-align: right;">-1.68</td>
+<td style="text-align: right;">-5.22</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.142</td>
+<td style="text-align: right;">-0.015</td>
+<td style="text-align: right;">0.058</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_rsi72</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.115</td>
+<td style="text-align: right;">-0.096</td>
+<td style="text-align: right;">-0.107</td>
+<td style="text-align: right;">-2.57</td>
+<td style="text-align: right;">-2.24</td>
+<td style="text-align: right;">-1.92</td>
+<td style="text-align: right;">-5.14</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.005</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">0.122</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">-0.012</td>
+</tr>
+<tr>
+<td style="text-align: left;">x_lag24_eth</td>
+<td style="text-align: left;">跨币种</td>
+<td style="text-align: right;">-0.115</td>
+<td style="text-align: right;">-0.071</td>
+<td style="text-align: right;">-0.046</td>
+<td style="text-align: right;">-2.57</td>
+<td style="text-align: right;">-1.34</td>
+<td style="text-align: right;">-0.82</td>
+<td style="text-align: right;">-5.14</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.031</td>
+<td style="text-align: right;">-0.005</td>
+<td style="text-align: right;">-0.051</td>
+<td style="text-align: right;">-0.021</td>
+<td style="text-align: right;">-0.019</td>
+<td style="text-align: right;">0.05</td>
+</tr>
+<tr>
+<td style="text-align: left;">- 说明：月度 IC 用期内秩（每月 ~30 个样本内排秩），与跨期全样本秩的<code>ic_train/ic_val/ic_test</code>（factor_ic.csv 另存）口径不同；位置类因子（ma 偏离/donchian/回撤深度）月度 IC 为负 = 期内反转，这正是可作为「新因子」的方向。</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="42-top-因子eth按训练段月度-icir-排序月度-ic-期内秩剔除慢趋势后的择时技能">4.2 Top 因子（ETH，按训练段月度 ICIR 排序；月度 IC = 期内秩，剔除慢趋势后的「择时技能」）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">因子</th>
+<th style="text-align: left;">类</th>
+<th style="text-align: right;">月IC训</th>
+<th style="text-align: right;">月IC验</th>
+<th style="text-align: right;">月IC测</th>
+<th style="text-align: right;">ICIR训</th>
+<th style="text-align: right;">ICIR验</th>
+<th style="text-align: right;">ICIR测</th>
+<th style="text-align: right;">t</th>
+<th style="text-align: right;">FDR q</th>
+<th style="text-align: left;">逐年同号</th>
+<th style="text-align: right;">IC1h训</th>
+<th style="text-align: right;">IC1h测</th>
+<th style="text-align: right;">IC72h训</th>
+<th style="text-align: right;">IC72h测</th>
+<th style="text-align: right;">IC168h训</th>
+<th style="text-align: right;">IC168h测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">m_mad720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.225</td>
+<td style="text-align: right;">-0.24</td>
+<td style="text-align: right;">-0.208</td>
+<td style="text-align: right;">-4.58</td>
+<td style="text-align: right;">-6.99</td>
+<td style="text-align: right;">-4.57</td>
+<td style="text-align: right;">-9.07</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.123</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.109</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dhigh720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.213</td>
+<td style="text-align: right;">-0.265</td>
+<td style="text-align: right;">-0.237</td>
+<td style="text-align: right;">-4.47</td>
+<td style="text-align: right;">-4.97</td>
+<td style="text-align: right;">-5.25</td>
+<td style="text-align: right;">-8.86</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.046</td>
+<td style="text-align: right;">0.096</td>
+<td style="text-align: right;">0.037</td>
+<td style="text-align: right;">0.048</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_dd720</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.21</td>
+<td style="text-align: right;">-0.266</td>
+<td style="text-align: right;">-0.236</td>
+<td style="text-align: right;">-4.37</td>
+<td style="text-align: right;">-5.1</td>
+<td style="text-align: right;">-4.93</td>
+<td style="text-align: right;">-8.64</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.051</td>
+<td style="text-align: right;">0.094</td>
+<td style="text-align: right;">0.045</td>
+<td style="text-align: right;">0.06</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret336</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.18</td>
+<td style="text-align: right;">-0.18</td>
+<td style="text-align: right;">-0.166</td>
+<td style="text-align: right;">-3.97</td>
+<td style="text-align: right;">-5.03</td>
+<td style="text-align: right;">-3.69</td>
+<td style="text-align: right;">-7.95</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.045</td>
+<td style="text-align: right;">0.132</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.175</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_donch720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.192</td>
+<td style="text-align: right;">-0.206</td>
+<td style="text-align: right;">-0.2</td>
+<td style="text-align: right;">-3.82</td>
+<td style="text-align: right;">-5.05</td>
+<td style="text-align: right;">-3.78</td>
+<td style="text-align: right;">-7.57</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.004</td>
+<td style="text-align: right;">0.058</td>
+<td style="text-align: right;">0.134</td>
+<td style="text-align: right;">0.039</td>
+<td style="text-align: right;">0.125</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dlow720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.195</td>
+<td style="text-align: right;">-0.18</td>
+<td style="text-align: right;">-0.179</td>
+<td style="text-align: right;">-3.78</td>
+<td style="text-align: right;">-4.61</td>
+<td style="text-align: right;">-3.3</td>
+<td style="text-align: right;">-7.48</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.042</td>
+<td style="text-align: right;">0.074</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.216</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_ru720</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.194</td>
+<td style="text-align: right;">-0.172</td>
+<td style="text-align: right;">-0.187</td>
+<td style="text-align: right;">-3.49</td>
+<td style="text-align: right;">-4.77</td>
+<td style="text-align: right;">-3.43</td>
+<td style="text-align: right;">-6.91</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.172</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_z720</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.169</td>
+<td style="text-align: right;">-0.186</td>
+<td style="text-align: right;">-0.144</td>
+<td style="text-align: right;">-3.3</td>
+<td style="text-align: right;">-4.75</td>
+<td style="text-align: right;">-2.82</td>
+<td style="text-align: right;">-6.54</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.056</td>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.183</td>
+</tr>
+<tr>
+<td style="text-align: left;">q_amihud24</td>
+<td style="text-align: left;">量能/微观</td>
+<td style="text-align: right;">0.133</td>
+<td style="text-align: right;">0.127</td>
+<td style="text-align: right;">0.084</td>
+<td style="text-align: right;">3.22</td>
+<td style="text-align: right;">2.52</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">6.44</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.114</td>
+<td style="text-align: right;">0.139</td>
+<td style="text-align: right;">0.221</td>
+<td style="text-align: right;">0.185</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dhigh168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.144</td>
+<td style="text-align: right;">-0.099</td>
+<td style="text-align: right;">-0.173</td>
+<td style="text-align: right;">-3.1</td>
+<td style="text-align: right;">-2.9</td>
+<td style="text-align: right;">-3.99</td>
+<td style="text-align: right;">-6.21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.018</td>
+<td style="text-align: right;">-0.006</td>
+<td style="text-align: right;">-0.025</td>
+<td style="text-align: right;">0.103</td>
+<td style="text-align: right;">-0.104</td>
+<td style="text-align: right;">-0.103</td>
+</tr>
+<tr>
+<td style="text-align: left;">q_amihud168</td>
+<td style="text-align: left;">量能/微观</td>
+<td style="text-align: right;">0.131</td>
+<td style="text-align: right;">0.159</td>
+<td style="text-align: right;">0.062</td>
+<td style="text-align: right;">3.06</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">6.12</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.015</td>
+<td style="text-align: right;">0.125</td>
+<td style="text-align: right;">0.157</td>
+<td style="text-align: right;">0.194</td>
+<td style="text-align: right;">0.224</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_dd168</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.137</td>
+<td style="text-align: right;">-0.102</td>
+<td style="text-align: right;">-0.17</td>
+<td style="text-align: right;">-2.96</td>
+<td style="text-align: right;">-3.1</td>
+<td style="text-align: right;">-4.14</td>
+<td style="text-align: right;">-5.91</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.018</td>
+<td style="text-align: right;">-0.007</td>
+<td style="text-align: right;">-0.02</td>
+<td style="text-align: right;">0.103</td>
+<td style="text-align: right;">-0.084</td>
+<td style="text-align: right;">-0.067</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_slope168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.127</td>
+<td style="text-align: right;">-0.125</td>
+<td style="text-align: right;">-0.089</td>
+<td style="text-align: right;">-2.95</td>
+<td style="text-align: right;">-2.84</td>
+<td style="text-align: right;">-2.63</td>
+<td style="text-align: right;">-5.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.019</td>
+<td style="text-align: right;">0.011</td>
+<td style="text-align: right;">0.145</td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.164</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.171</td>
+<td style="text-align: right;">-0.191</td>
+<td style="text-align: right;">-0.222</td>
+<td style="text-align: right;">-2.9</td>
+<td style="text-align: right;">-3.78</td>
+<td style="text-align: right;">-4.71</td>
+<td style="text-align: right;">-5.74</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.016</td>
+<td style="text-align: right;">0.094</td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">0.083</td>
+<td style="text-align: right;">0.101</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ema168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.146</td>
+<td style="text-align: right;">-0.113</td>
+<td style="text-align: right;">-0.148</td>
+<td style="text-align: right;">-2.8</td>
+<td style="text-align: right;">-3.65</td>
+<td style="text-align: right;">-2.98</td>
+<td style="text-align: right;">-5.59</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">-0.008</td>
+<td style="text-align: right;">-0.002</td>
+<td style="text-align: right;">0.042</td>
+<td style="text-align: right;">-0.066</td>
+<td style="text-align: right;">0.068</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_mad168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.134</td>
+<td style="text-align: right;">-0.115</td>
+<td style="text-align: right;">-0.164</td>
+<td style="text-align: right;">-2.68</td>
+<td style="text-align: right;">-3.74</td>
+<td style="text-align: right;">-3.01</td>
+<td style="text-align: right;">-5.35</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.001</td>
+<td style="text-align: right;">-0.014</td>
+<td style="text-align: right;">-0.014</td>
+<td style="text-align: right;">0.048</td>
+<td style="text-align: right;">-0.091</td>
+<td style="text-align: right;">0.063</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.142</td>
+<td style="text-align: right;">-0.119</td>
+<td style="text-align: right;">-0.109</td>
+<td style="text-align: right;">-2.59</td>
+<td style="text-align: right;">-3.04</td>
+<td style="text-align: right;">-2.98</td>
+<td style="text-align: right;">-5.19</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">0.007</td>
+<td style="text-align: right;">0.003</td>
+<td style="text-align: right;">-0.024</td>
+<td style="text-align: right;">0.11</td>
+<td style="text-align: right;">-0.1</td>
+<td style="text-align: right;">0.069</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_vwapd168</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.131</td>
+<td style="text-align: right;">-0.102</td>
+<td style="text-align: right;">-0.166</td>
+<td style="text-align: right;">-2.58</td>
+<td style="text-align: right;">-3.47</td>
+<td style="text-align: right;">-3.14</td>
+<td style="text-align: right;">-5.17</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.004</td>
+<td style="text-align: right;">-0.019</td>
+<td style="text-align: right;">-0.028</td>
+<td style="text-align: right;">0.046</td>
+<td style="text-align: right;">-0.09</td>
+<td style="text-align: right;">0.078</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dhigh72</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.114</td>
+<td style="text-align: right;">-0.051</td>
+<td style="text-align: right;">-0.108</td>
+<td style="text-align: right;">-2.54</td>
+<td style="text-align: right;">-1.32</td>
+<td style="text-align: right;">-1.81</td>
+<td style="text-align: right;">-5.08</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.027</td>
+<td style="text-align: right;">-0.017</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.099</td>
+<td style="text-align: right;">-0.083</td>
+<td style="text-align: right;">-0.111</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_donch168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.13</td>
+<td style="text-align: right;">-0.074</td>
+<td style="text-align: right;">-0.149</td>
+<td style="text-align: right;">-2.53</td>
+<td style="text-align: right;">-2.45</td>
+<td style="text-align: right;">-3.47</td>
+<td style="text-align: right;">-5.05</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">4/4</td>
+<td style="text-align: right;">-0.011</td>
+<td style="text-align: right;">-0.022</td>
+<td style="text-align: right;">-0.015</td>
+<td style="text-align: right;">0.038</td>
+<td style="text-align: right;">-0.087</td>
+<td style="text-align: right;">-0.002</td>
+</tr>
+<tr>
+<td style="text-align: left;">- 说明：月度 IC 用期内秩（每月 ~30 个样本内排秩），与跨期全样本秩的<code>ic_train/ic_val/ic_test</code>（factor_ic.csv 另存）口径不同；位置类因子（ma 偏离/donchian/回撤深度）月度 IC 为负 = 期内反转，这正是可作为「新因子」的方向。</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-稳健因子月度-ic-训验测三段同号月icmin003">5 稳健因子（月度 IC 训/验/测三段同号，|月IC|min&gt;0.03）</h2>
+<p><strong>BTC</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">因子</th>
+<th style="text-align: left;">类</th>
+<th style="text-align: right;">月IC训</th>
+<th style="text-align: right;">月IC验</th>
+<th style="text-align: right;">月IC测</th>
+<th style="text-align: right;">ICIR训</th>
+<th style="text-align: right;">ICIR验</th>
+<th style="text-align: right;">ICIR测</th>
+<th style="text-align: left;">逐年同号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">m_mad720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.205</td>
+<td style="text-align: right;">-0.234</td>
+<td style="text-align: right;">-0.186</td>
+<td style="text-align: right;">-4.82</td>
+<td style="text-align: right;">-7.32</td>
+<td style="text-align: right;">-3.5</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dhigh720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.21</td>
+<td style="text-align: right;">-0.185</td>
+<td style="text-align: right;">-0.189</td>
+<td style="text-align: right;">-4.1</td>
+<td style="text-align: right;">-4.13</td>
+<td style="text-align: right;">-3.24</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_dd720</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.197</td>
+<td style="text-align: right;">-0.184</td>
+<td style="text-align: right;">-0.186</td>
+<td style="text-align: right;">-3.79</td>
+<td style="text-align: right;">-4.24</td>
+<td style="text-align: right;">-3.27</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_ru720</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.175</td>
+<td style="text-align: right;">-0.172</td>
+<td style="text-align: right;">-0.167</td>
+<td style="text-align: right;">-3.42</td>
+<td style="text-align: right;">-4.05</td>
+<td style="text-align: right;">-2.86</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.167</td>
+<td style="text-align: right;">-0.212</td>
+<td style="text-align: right;">-0.201</td>
+<td style="text-align: right;">-3.16</td>
+<td style="text-align: right;">-4.19</td>
+<td style="text-align: right;">-3.4</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dlow720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.176</td>
+<td style="text-align: right;">-0.174</td>
+<td style="text-align: right;">-0.165</td>
+<td style="text-align: right;">-3.54</td>
+<td style="text-align: right;">-3.82</td>
+<td style="text-align: right;">-2.84</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_donch720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.179</td>
+<td style="text-align: right;">-0.177</td>
+<td style="text-align: right;">-0.163</td>
+<td style="text-align: right;">-3.45</td>
+<td style="text-align: right;">-3.45</td>
+<td style="text-align: right;">-2.87</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret336</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.152</td>
+<td style="text-align: right;">-0.16</td>
+<td style="text-align: right;">-0.152</td>
+<td style="text-align: right;">-3.31</td>
+<td style="text-align: right;">-4.41</td>
+<td style="text-align: right;">-2.99</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_z720</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.156</td>
+<td style="text-align: right;">-0.179</td>
+<td style="text-align: right;">-0.136</td>
+<td style="text-align: right;">-3.31</td>
+<td style="text-align: right;">-4.15</td>
+<td style="text-align: right;">-2.55</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_mad168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.133</td>
+<td style="text-align: right;">-0.104</td>
+<td style="text-align: right;">-0.112</td>
+<td style="text-align: right;">-2.99</td>
+<td style="text-align: right;">-2.31</td>
+<td style="text-align: right;">-2.13</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">q_amihud24</td>
+<td style="text-align: left;">量能/微观</td>
+<td style="text-align: right;">0.115</td>
+<td style="text-align: right;">0.102</td>
+<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">2.19</td>
+<td style="text-align: right;">1.86</td>
+<td style="text-align: right;">2.38</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret120</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.123</td>
+<td style="text-align: right;">-0.101</td>
+<td style="text-align: right;">-0.103</td>
+<td style="text-align: right;">-2.69</td>
+<td style="text-align: right;">-2.47</td>
+<td style="text-align: right;">-1.97</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ema168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.137</td>
+<td style="text-align: right;">-0.114</td>
+<td style="text-align: right;">-0.097</td>
+<td style="text-align: right;">-3.23</td>
+<td style="text-align: right;">-2.71</td>
+<td style="text-align: right;">-1.88</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_rsi72</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.115</td>
+<td style="text-align: right;">-0.096</td>
+<td style="text-align: right;">-0.107</td>
+<td style="text-align: right;">-2.57</td>
+<td style="text-align: right;">-2.24</td>
+<td style="text-align: right;">-1.92</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ETH</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">因子</th>
+<th style="text-align: left;">类</th>
+<th style="text-align: right;">月IC训</th>
+<th style="text-align: right;">月IC验</th>
+<th style="text-align: right;">月IC测</th>
+<th style="text-align: right;">ICIR训</th>
+<th style="text-align: right;">ICIR验</th>
+<th style="text-align: right;">ICIR测</th>
+<th style="text-align: left;">逐年同号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">m_dhigh720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.213</td>
+<td style="text-align: right;">-0.265</td>
+<td style="text-align: right;">-0.237</td>
+<td style="text-align: right;">-4.47</td>
+<td style="text-align: right;">-4.97</td>
+<td style="text-align: right;">-5.25</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_dd720</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.21</td>
+<td style="text-align: right;">-0.266</td>
+<td style="text-align: right;">-0.236</td>
+<td style="text-align: right;">-4.37</td>
+<td style="text-align: right;">-5.1</td>
+<td style="text-align: right;">-4.93</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_mad720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.225</td>
+<td style="text-align: right;">-0.24</td>
+<td style="text-align: right;">-0.208</td>
+<td style="text-align: right;">-4.58</td>
+<td style="text-align: right;">-6.99</td>
+<td style="text-align: right;">-4.57</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_donch720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.192</td>
+<td style="text-align: right;">-0.206</td>
+<td style="text-align: right;">-0.2</td>
+<td style="text-align: right;">-3.82</td>
+<td style="text-align: right;">-5.05</td>
+<td style="text-align: right;">-3.78</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_dlow720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.195</td>
+<td style="text-align: right;">-0.18</td>
+<td style="text-align: right;">-0.179</td>
+<td style="text-align: right;">-3.78</td>
+<td style="text-align: right;">-4.61</td>
+<td style="text-align: right;">-3.3</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">v_ru720</td>
+<td style="text-align: left;">波动率</td>
+<td style="text-align: right;">-0.194</td>
+<td style="text-align: right;">-0.172</td>
+<td style="text-align: right;">-0.187</td>
+<td style="text-align: right;">-3.49</td>
+<td style="text-align: right;">-4.77</td>
+<td style="text-align: right;">-3.43</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret720</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.171</td>
+<td style="text-align: right;">-0.191</td>
+<td style="text-align: right;">-0.222</td>
+<td style="text-align: right;">-2.9</td>
+<td style="text-align: right;">-3.78</td>
+<td style="text-align: right;">-4.71</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret336</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.18</td>
+<td style="text-align: right;">-0.18</td>
+<td style="text-align: right;">-0.166</td>
+<td style="text-align: right;">-3.97</td>
+<td style="text-align: right;">-5.03</td>
+<td style="text-align: right;">-3.69</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">o_z720</td>
+<td style="text-align: left;">摆动/反转</td>
+<td style="text-align: right;">-0.169</td>
+<td style="text-align: right;">-0.186</td>
+<td style="text-align: right;">-0.144</td>
+<td style="text-align: right;">-3.3</td>
+<td style="text-align: right;">-4.75</td>
+<td style="text-align: right;">-2.82</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret120</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.129</td>
+<td style="text-align: right;">-0.118</td>
+<td style="text-align: right;">-0.15</td>
+<td style="text-align: right;">-2.52</td>
+<td style="text-align: right;">-2.66</td>
+<td style="text-align: right;">-2.7</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_mad168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.134</td>
+<td style="text-align: right;">-0.115</td>
+<td style="text-align: right;">-0.164</td>
+<td style="text-align: right;">-2.68</td>
+<td style="text-align: right;">-3.74</td>
+<td style="text-align: right;">-3.01</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ema168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.146</td>
+<td style="text-align: right;">-0.113</td>
+<td style="text-align: right;">-0.148</td>
+<td style="text-align: right;">-2.8</td>
+<td style="text-align: right;">-3.65</td>
+<td style="text-align: right;">-2.98</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">m_ret168</td>
+<td style="text-align: left;">动量/趋势</td>
+<td style="text-align: right;">-0.142</td>
+<td style="text-align: right;">-0.119</td>
+<td style="text-align: right;">-0.109</td>
+<td style="text-align: right;">-2.59</td>
+<td style="text-align: right;">-3.04</td>
+<td style="text-align: right;">-2.98</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+<tr>
+<td style="text-align: left;">x_rz720_btc</td>
+<td style="text-align: left;">跨币种</td>
+<td style="text-align: right;">-0.108</td>
+<td style="text-align: right;">-0.139</td>
+<td style="text-align: right;">-0.131</td>
+<td style="text-align: right;">-2.04</td>
+<td style="text-align: right;">-3.26</td>
+<td style="text-align: right;">-3.51</td>
+<td style="text-align: left;">4/4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-多重检验bh-fdrh24-训练段月度-ic-t-值">6 多重检验（BH-FDR，h=24 训练段月度 IC t 值）</h2>
+<ul>
+<li>q≤0.1: <strong>198 / 358</strong> 个因子通过</li>
+<li>q≤0.2: <strong>225 / 358</strong> 个因子通过</li>
+<li>q≤0.25: <strong>230 / 358</strong> 个因子通过</li>
+</ul>
+<p>按 |t| 前 5（参考）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">币</th>
+<th style="text-align: left;">因子</th>
+<th style="text-align: right;">月IC</th>
+<th style="text-align: right;">ICIR</th>
+<th style="text-align: right;">t</th>
+<th style="text-align: right;">FDR q</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">m_mad720</td>
+<td style="text-align: right;">-0.205</td>
+<td style="text-align: right;">-4.82</td>
+<td style="text-align: right;">-9.55</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">m_mad720</td>
+<td style="text-align: right;">-0.225</td>
+<td style="text-align: right;">-4.58</td>
+<td style="text-align: right;">-9.07</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">m_dhigh720</td>
+<td style="text-align: right;">-0.213</td>
+<td style="text-align: right;">-4.47</td>
+<td style="text-align: right;">-8.86</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">v_dd720</td>
+<td style="text-align: right;">-0.21</td>
+<td style="text-align: right;">-4.37</td>
+<td style="text-align: right;">-8.64</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">m_dhigh720</td>
+<td style="text-align: right;">-0.21</td>
+<td style="text-align: right;">-4.1</td>
+<td style="text-align: right;">-8.12</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>训练段月数 36–48，两币合计 358 次检验下 FDR 全军覆没——单币时序因子的月度 IC 稳定性本就偏弱，属诚实结果，不硬凑显著。</li>
+</ul>
+<h2 id="7-附录-a-组合回测口径敏感仅参考">7 附录 A · 组合回测（口径敏感，仅参考）</h2>
+<p>三种选法（都只用训练段）：<strong>ann</strong> = 训练段年化排序；<strong>ic</strong> = 训练段月度 ICIR 排序；<strong>stab</strong> = 训练段逐年 IC 同号 ≥3 年后按年化排序。「持有」= 持仓小时数；成本单边 0.05%，按 |Δpos| 收。</p>
+<h3 id="71-选法-ann">7.1 选法 ann</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">标的</th>
+<th style="text-align: left;">持有</th>
+<th style="text-align: left;">阈值</th>
+<th style="text-align: left;">方向</th>
+<th style="text-align: left;">年化训</th>
+<th style="text-align: left;">年化验</th>
+<th style="text-align: left;">年化测</th>
+<th style="text-align: right;">Sharpe训</th>
+<th style="text-align: right;">Sharpe验</th>
+<th style="text-align: right;">Sharpe测</th>
+<th style="text-align: left;">回撤训</th>
+<th style="text-align: left;">回撤验</th>
+<th style="text-align: left;">回撤测</th>
+<th style="text-align: left;">持币训</th>
+<th style="text-align: left;">持币验</th>
+<th style="text-align: left;">持币测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+73.8%</td>
+<td style="text-align: left;">+0.7%</td>
+<td style="text-align: left;">-19.8%</td>
+<td style="text-align: right;">1.35</td>
+<td style="text-align: right;">0.21</td>
+<td style="text-align: right;">-0.38</td>
+<td style="text-align: left;">-44.7%</td>
+<td style="text-align: left;">-31.1%</td>
+<td style="text-align: left;">-32.3%</td>
+<td style="text-align: left;">+55.9%</td>
+<td style="text-align: left;">+40.9%</td>
+<td style="text-align: left;">-35.5%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+0.6%</td>
+<td style="text-align: left;">-4.6%</td>
+<td style="text-align: left;">-27.8%</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.06</td>
+<td style="text-align: right;">-1.03</td>
+<td style="text-align: left;">-82.9%</td>
+<td style="text-align: left;">-35.2%</td>
+<td style="text-align: left;">-23.8%</td>
+<td style="text-align: left;">+57.4%</td>
+<td style="text-align: left;">+42.6%</td>
+<td style="text-align: left;">-34.6%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-3.6%</td>
+<td style="text-align: left;">+11.8%</td>
+<td style="text-align: left;">-51.9%</td>
+<td style="text-align: right;">0.22</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">-1.74</td>
+<td style="text-align: left;">-59.1%</td>
+<td style="text-align: left;">-28.6%</td>
+<td style="text-align: left;">-56.8%</td>
+<td style="text-align: left;">+56.1%</td>
+<td style="text-align: left;">+43.2%</td>
+<td style="text-align: left;">-34.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+71.1%</td>
+<td style="text-align: left;">-30.8%</td>
+<td style="text-align: left;">-51.5%</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">-0.37</td>
+<td style="text-align: right;">-1.14</td>
+<td style="text-align: left;">-63.2%</td>
+<td style="text-align: left;">-63.0%</td>
+<td style="text-align: left;">-47.2%</td>
+<td style="text-align: left;">+104.4%</td>
+<td style="text-align: left;">+12.4%</td>
+<td style="text-align: left;">-47.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-39.8%</td>
+<td style="text-align: left;">-51.5%</td>
+<td style="text-align: left;">-74.7%</td>
+<td style="text-align: right;">-0.34</td>
+<td style="text-align: right;">-0.86</td>
+<td style="text-align: right;">-2.26</td>
+<td style="text-align: left;">-95.1%</td>
+<td style="text-align: left;">-79.7%</td>
+<td style="text-align: left;">-70.8%</td>
+<td style="text-align: left;">+105.9%</td>
+<td style="text-align: left;">+15.2%</td>
+<td style="text-align: left;">-48.0%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-8.3%</td>
+<td style="text-align: left;">-19.1%</td>
+<td style="text-align: left;">-23.8%</td>
+<td style="text-align: right;">0.29</td>
+<td style="text-align: right;">-0.1</td>
+<td style="text-align: right;">-0.48</td>
+<td style="text-align: left;">-68.8%</td>
+<td style="text-align: left;">-55.9%</td>
+<td style="text-align: left;">-32.8%</td>
+<td style="text-align: left;">+102.7%</td>
+<td style="text-align: left;">+16.0%</td>
+<td style="text-align: left;">-48.8%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">+83.1%</td>
+<td style="text-align: left;">-13.3%</td>
+<td style="text-align: left;">-35.7%</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">-0.16</td>
+<td style="text-align: right;">-0.96</td>
+<td style="text-align: left;">-40.6%</td>
+<td style="text-align: left;">-37.7%</td>
+<td style="text-align: left;">-35.2%</td>
+<td style="text-align: left;">+84.1%</td>
+<td style="text-align: left;">+28.7%</td>
+<td style="text-align: left;">-41.5%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">-16.4%</td>
+<td style="text-align: left;">-28.5%</td>
+<td style="text-align: left;">-55.1%</td>
+<td style="text-align: right;">-0.09</td>
+<td style="text-align: right;">-0.6</td>
+<td style="text-align: right;">-2.21</td>
+<td style="text-align: left;">-79.8%</td>
+<td style="text-align: left;">-57.4%</td>
+<td style="text-align: left;">-50.6%</td>
+<td style="text-align: left;">+86.1%</td>
+<td style="text-align: left;">+31.6%</td>
+<td style="text-align: left;">-41.2%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">+2.7%</td>
+<td style="text-align: left;">+0.0%</td>
+<td style="text-align: left;">-36.3%</td>
+<td style="text-align: right;">0.32</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">-1.55</td>
+<td style="text-align: left;">-55.4%</td>
+<td style="text-align: left;">-38.7%</td>
+<td style="text-align: left;">-37.2%</td>
+<td style="text-align: left;">+83.8%</td>
+<td style="text-align: left;">+32.3%</td>
+<td style="text-align: left;">-41.7%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="72-选法-ic">7.2 选法 ic</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">标的</th>
+<th style="text-align: left;">持有</th>
+<th style="text-align: left;">阈值</th>
+<th style="text-align: left;">方向</th>
+<th style="text-align: left;">年化训</th>
+<th style="text-align: left;">年化验</th>
+<th style="text-align: left;">年化测</th>
+<th style="text-align: right;">Sharpe训</th>
+<th style="text-align: right;">Sharpe验</th>
+<th style="text-align: right;">Sharpe测</th>
+<th style="text-align: left;">回撤训</th>
+<th style="text-align: left;">回撤验</th>
+<th style="text-align: left;">回撤测</th>
+<th style="text-align: left;">持币训</th>
+<th style="text-align: left;">持币验</th>
+<th style="text-align: left;">持币测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+48.2%</td>
+<td style="text-align: left;">-2.2%</td>
+<td style="text-align: left;">-8.0%</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">-0.07</td>
+<td style="text-align: left;">-53.2%</td>
+<td style="text-align: left;">-35.8%</td>
+<td style="text-align: left;">-27.5%</td>
+<td style="text-align: left;">+55.9%</td>
+<td style="text-align: left;">+40.9%</td>
+<td style="text-align: left;">-35.5%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+17.7%</td>
+<td style="text-align: left;">+5.4%</td>
+<td style="text-align: left;">-6.2%</td>
+<td style="text-align: right;">0.58</td>
+<td style="text-align: right;">0.33</td>
+<td style="text-align: right;">-0.09</td>
+<td style="text-align: left;">-52.2%</td>
+<td style="text-align: left;">-21.3%</td>
+<td style="text-align: left;">-20.9%</td>
+<td style="text-align: left;">+57.4%</td>
+<td style="text-align: left;">+42.6%</td>
+<td style="text-align: left;">-34.6%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-33.4%</td>
+<td style="text-align: left;">-10.5%</td>
+<td style="text-align: left;">-24.0%</td>
+<td style="text-align: right;">-0.56</td>
+<td style="text-align: right;">-0.13</td>
+<td style="text-align: right;">-0.49</td>
+<td style="text-align: left;">-84.8%</td>
+<td style="text-align: left;">-46.9%</td>
+<td style="text-align: left;">-40.9%</td>
+<td style="text-align: left;">+56.1%</td>
+<td style="text-align: left;">+43.2%</td>
+<td style="text-align: left;">-34.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">+20%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+59.0%</td>
+<td style="text-align: left;">+41.4%</td>
+<td style="text-align: left;">-67.0%</td>
+<td style="text-align: right;">1.07</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">-2.07</td>
+<td style="text-align: left;">-53.6%</td>
+<td style="text-align: left;">-22.6%</td>
+<td style="text-align: left;">-63.5%</td>
+<td style="text-align: left;">+104.4%</td>
+<td style="text-align: left;">+12.4%</td>
+<td style="text-align: left;">-47.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">+20%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-12.7%</td>
+<td style="text-align: left;">-23.7%</td>
+<td style="text-align: left;">-64.3%</td>
+<td style="text-align: right;">-0.01</td>
+<td style="text-align: right;">-0.41</td>
+<td style="text-align: right;">-1.86</td>
+<td style="text-align: left;">-68.0%</td>
+<td style="text-align: left;">-44.1%</td>
+<td style="text-align: left;">-63.8%</td>
+<td style="text-align: left;">+105.9%</td>
+<td style="text-align: left;">+15.2%</td>
+<td style="text-align: left;">-48.0%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">+20%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-11.1%</td>
+<td style="text-align: left;">+18.9%</td>
+<td style="text-align: left;">-36.1%</td>
+<td style="text-align: right;">0.09</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">-1.3</td>
+<td style="text-align: left;">-63.4%</td>
+<td style="text-align: left;">-29.3%</td>
+<td style="text-align: left;">-32.6%</td>
+<td style="text-align: left;">+102.7%</td>
+<td style="text-align: left;">+16.0%</td>
+<td style="text-align: left;">-48.8%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">+61.4%</td>
+<td style="text-align: left;">+21.7%</td>
+<td style="text-align: left;">-43.4%</td>
+<td style="text-align: right;">1.24</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">-1.43</td>
+<td style="text-align: left;">-46.2%</td>
+<td style="text-align: left;">-21.2%</td>
+<td style="text-align: left;">-41.1%</td>
+<td style="text-align: left;">+84.1%</td>
+<td style="text-align: left;">+28.7%</td>
+<td style="text-align: left;">-41.5%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">+6.2%</td>
+<td style="text-align: left;">-7.4%</td>
+<td style="text-align: left;">-39.8%</td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">-0.12</td>
+<td style="text-align: right;">-1.48</td>
+<td style="text-align: left;">-39.3%</td>
+<td style="text-align: left;">-22.0%</td>
+<td style="text-align: left;">-39.2%</td>
+<td style="text-align: left;">+86.1%</td>
+<td style="text-align: left;">+31.6%</td>
+<td style="text-align: left;">-41.2%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">-19.4%</td>
+<td style="text-align: left;">+7.8%</td>
+<td style="text-align: left;">-28.2%</td>
+<td style="text-align: right;">-0.26</td>
+<td style="text-align: right;">0.46</td>
+<td style="text-align: right;">-1.02</td>
+<td style="text-align: left;">-66.1%</td>
+<td style="text-align: left;">-20.3%</td>
+<td style="text-align: left;">-33.7%</td>
+<td style="text-align: left;">+83.8%</td>
+<td style="text-align: left;">+32.3%</td>
+<td style="text-align: left;">-41.7%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="73-选法-stab">7.3 选法 stab</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">标的</th>
+<th style="text-align: left;">持有</th>
+<th style="text-align: left;">阈值</th>
+<th style="text-align: left;">方向</th>
+<th style="text-align: left;">年化训</th>
+<th style="text-align: left;">年化验</th>
+<th style="text-align: left;">年化测</th>
+<th style="text-align: right;">Sharpe训</th>
+<th style="text-align: right;">Sharpe验</th>
+<th style="text-align: right;">Sharpe测</th>
+<th style="text-align: left;">回撤训</th>
+<th style="text-align: left;">回撤验</th>
+<th style="text-align: left;">回撤测</th>
+<th style="text-align: left;">持币训</th>
+<th style="text-align: left;">持币验</th>
+<th style="text-align: left;">持币测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+73.8%</td>
+<td style="text-align: left;">+0.7%</td>
+<td style="text-align: left;">-19.8%</td>
+<td style="text-align: right;">1.35</td>
+<td style="text-align: right;">0.21</td>
+<td style="text-align: right;">-0.38</td>
+<td style="text-align: left;">-44.7%</td>
+<td style="text-align: left;">-31.1%</td>
+<td style="text-align: left;">-32.3%</td>
+<td style="text-align: left;">+55.9%</td>
+<td style="text-align: left;">+40.9%</td>
+<td style="text-align: left;">-35.5%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+0.6%</td>
+<td style="text-align: left;">-4.6%</td>
+<td style="text-align: left;">-27.8%</td>
+<td style="text-align: right;">0.28</td>
+<td style="text-align: right;">0.06</td>
+<td style="text-align: right;">-1.03</td>
+<td style="text-align: left;">-82.9%</td>
+<td style="text-align: left;">-35.2%</td>
+<td style="text-align: left;">-23.8%</td>
+<td style="text-align: left;">+57.4%</td>
+<td style="text-align: left;">+42.6%</td>
+<td style="text-align: left;">-34.6%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTCUSDT</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-3.6%</td>
+<td style="text-align: left;">+11.8%</td>
+<td style="text-align: left;">-51.9%</td>
+<td style="text-align: right;">0.22</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">-1.74</td>
+<td style="text-align: left;">-59.1%</td>
+<td style="text-align: left;">-28.6%</td>
+<td style="text-align: left;">-56.8%</td>
+<td style="text-align: left;">+56.1%</td>
+<td style="text-align: left;">+43.2%</td>
+<td style="text-align: left;">-34.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">+71.1%</td>
+<td style="text-align: left;">-30.8%</td>
+<td style="text-align: left;">-51.5%</td>
+<td style="text-align: right;">1.14</td>
+<td style="text-align: right;">-0.37</td>
+<td style="text-align: right;">-1.14</td>
+<td style="text-align: left;">-63.2%</td>
+<td style="text-align: left;">-63.0%</td>
+<td style="text-align: left;">-47.2%</td>
+<td style="text-align: left;">+104.4%</td>
+<td style="text-align: left;">+12.4%</td>
+<td style="text-align: left;">-47.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-39.8%</td>
+<td style="text-align: left;">-51.5%</td>
+<td style="text-align: left;">-74.7%</td>
+<td style="text-align: right;">-0.34</td>
+<td style="text-align: right;">-0.86</td>
+<td style="text-align: right;">-2.26</td>
+<td style="text-align: left;">-95.1%</td>
+<td style="text-align: left;">-79.7%</td>
+<td style="text-align: left;">-70.8%</td>
+<td style="text-align: left;">+105.9%</td>
+<td style="text-align: left;">+15.2%</td>
+<td style="text-align: left;">-48.0%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ETHUSDT</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">+30%</td>
+<td style="text-align: left;">+</td>
+<td style="text-align: left;">-8.3%</td>
+<td style="text-align: left;">-19.1%</td>
+<td style="text-align: left;">-23.8%</td>
+<td style="text-align: right;">0.29</td>
+<td style="text-align: right;">-0.1</td>
+<td style="text-align: right;">-0.48</td>
+<td style="text-align: left;">-68.8%</td>
+<td style="text-align: left;">-55.9%</td>
+<td style="text-align: left;">-32.8%</td>
+<td style="text-align: left;">+102.7%</td>
+<td style="text-align: left;">+16.0%</td>
+<td style="text-align: left;">-48.8%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">24h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">+83.1%</td>
+<td style="text-align: left;">-13.3%</td>
+<td style="text-align: left;">-35.7%</td>
+<td style="text-align: right;">1.48</td>
+<td style="text-align: right;">-0.16</td>
+<td style="text-align: right;">-0.96</td>
+<td style="text-align: left;">-40.6%</td>
+<td style="text-align: left;">-37.7%</td>
+<td style="text-align: left;">-35.2%</td>
+<td style="text-align: left;">+84.1%</td>
+<td style="text-align: left;">+28.7%</td>
+<td style="text-align: left;">-41.5%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">72h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">-16.4%</td>
+<td style="text-align: left;">-28.5%</td>
+<td style="text-align: left;">-55.1%</td>
+<td style="text-align: right;">-0.09</td>
+<td style="text-align: right;">-0.6</td>
+<td style="text-align: right;">-2.21</td>
+<td style="text-align: left;">-79.8%</td>
+<td style="text-align: left;">-57.4%</td>
+<td style="text-align: left;">-50.6%</td>
+<td style="text-align: left;">+86.1%</td>
+<td style="text-align: left;">+31.6%</td>
+<td style="text-align: left;">-41.2%</td>
+</tr>
+<tr>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">168h</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">+2.7%</td>
+<td style="text-align: left;">+0.0%</td>
+<td style="text-align: left;">-36.3%</td>
+<td style="text-align: right;">0.32</td>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">-1.55</td>
+<td style="text-align: left;">-55.4%</td>
+<td style="text-align: left;">-38.7%</td>
+<td style="text-align: left;">-37.2%</td>
+<td style="text-align: left;">+83.8%</td>
+<td style="text-align: left;">+32.3%</td>
+<td style="text-align: left;">-41.7%</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="74-成本敏感性h24格式-训练-验证-测试单边成本-0-2bp-5bp基准-10bp">7.4 成本敏感性（h=24，格式 = 训练 / 验证 / 测试，单边成本 0 / 2bp / 5bp(基准) / 10bp）</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">选法</th>
+<th style="text-align: left;">标的</th>
+<th style="text-align: left;">0bp</th>
+<th style="text-align: left;">2bp</th>
+<th style="text-align: left;">5bp</th>
+<th style="text-align: left;">10bp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">+99.9% / +16.1% / -8.4%</td>
+<td style="text-align: left;">+89.0% / +9.7% / -13.2%</td>
+<td style="text-align: left;">+73.8% / +0.7% / -19.8%</td>
+<td style="text-align: left;">+51.0% / -12.7% / -29.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">+90.5% / -22.7% / -45.7%</td>
+<td style="text-align: left;">+82.5% / -26.1% / -48.1%</td>
+<td style="text-align: left;">+71.1% / -30.8% / -51.5%</td>
+<td style="text-align: left;">+53.6% / -37.9% / -56.8%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">— / — / —</td>
+<td style="text-align: left;">— / — / —</td>
+<td style="text-align: left;">+83.1% / -13.3% / -35.7%</td>
+<td style="text-align: left;">— / — / —</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">选法</th>
+<th style="text-align: left;">标的</th>
+<th style="text-align: left;">0bp</th>
+<th style="text-align: left;">2bp</th>
+<th style="text-align: left;">5bp</th>
+<th style="text-align: left;">10bp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">+65.0% / +8.6% / +2.3%</td>
+<td style="text-align: left;">+58.1% / +4.1% / -1.9%</td>
+<td style="text-align: left;">+48.2% / -2.2% / -8.0%</td>
+<td style="text-align: left;">+33.0% / -11.9% / -17.3%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">+71.7% / +53.5% / -64.2%</td>
+<td style="text-align: left;">+66.5% / +48.5% / -65.3%</td>
+<td style="text-align: left;">+59.0% / +41.4% / -67.0%</td>
+<td style="text-align: left;">+47.2% / +30.3% / -69.7%</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">— / — / —</td>
+<td style="text-align: left;">— / — / —</td>
+<td style="text-align: left;">+61.4% / +21.7% / -43.4%</td>
+<td style="text-align: left;">— / — / —</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">选法</th>
+<th style="text-align: left;">标的</th>
+<th style="text-align: left;">0bp</th>
+<th style="text-align: left;">2bp</th>
+<th style="text-align: left;">5bp</th>
+<th style="text-align: left;">10bp</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">+99.9% / +16.1% / -8.4%</td>
+<td style="text-align: left;">+89.0% / +9.7% / -13.2%</td>
+<td style="text-align: left;">+73.8% / +0.7% / -19.8%</td>
+<td style="text-align: left;">+51.0% / -12.7% / -29.9%</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">+90.5% / -22.7% / -45.7%</td>
+<td style="text-align: left;">+82.5% / -26.1% / -48.1%</td>
+<td style="text-align: left;">+71.1% / -30.8% / -51.5%</td>
+<td style="text-align: left;">+53.6% / -37.9% / -56.8%</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">— / — / —</td>
+<td style="text-align: left;">— / — / —</td>
+<td style="text-align: left;">+83.1% / -13.3% / -35.7%</td>
+<td style="text-align: left;">— / — / —</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="75-分年收益净含成本">7.5 分年收益（净，含成本）</h3>
+<p><strong>ann</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;"></th>
+<th style="text-align: left;">BTC</th>
+<th style="text-align: left;">ETH</th>
+<th style="text-align: left;">组合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2020</td>
+<td style="text-align: left;">+103.9%</td>
+<td style="text-align: left;">+95.2%</td>
+<td style="text-align: left;">+99.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2021</td>
+<td style="text-align: left;">+147.3%</td>
+<td style="text-align: left;">+144.0%</td>
+<td style="text-align: left;">+145.6%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2022</td>
+<td style="text-align: left;">-4.6%</td>
+<td style="text-align: left;">+21.1%</td>
+<td style="text-align: left;">+8.3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2023</td>
+<td style="text-align: left;">+25.6%</td>
+<td style="text-align: left;">+44.9%</td>
+<td style="text-align: left;">+35.2%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2024</td>
+<td style="text-align: left;">+3.1%</td>
+<td style="text-align: left;">-28.8%</td>
+<td style="text-align: left;">-12.8%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2025</td>
+<td style="text-align: left;">+13.1%</td>
+<td style="text-align: left;">-13.9%</td>
+<td style="text-align: left;">-0.4%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2026</td>
+<td style="text-align: left;">-13.1%</td>
+<td style="text-align: left;">-52.1%</td>
+<td style="text-align: left;">-32.6%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ic</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;"></th>
+<th style="text-align: left;">BTC</th>
+<th style="text-align: left;">ETH</th>
+<th style="text-align: left;">组合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2020</td>
+<td style="text-align: left;">-21.0%</td>
+<td style="text-align: left;">+14.0%</td>
+<td style="text-align: left;">-3.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2021</td>
+<td style="text-align: left;">+114.8%</td>
+<td style="text-align: left;">+239.4%</td>
+<td style="text-align: left;">+177.1%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2022</td>
+<td style="text-align: left;">+17.2%</td>
+<td style="text-align: left;">-13.6%</td>
+<td style="text-align: left;">+1.8%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2023</td>
+<td style="text-align: left;">+108.0%</td>
+<td style="text-align: left;">+27.2%</td>
+<td style="text-align: left;">+67.6%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2024</td>
+<td style="text-align: left;">-23.3%</td>
+<td style="text-align: left;">+49.7%</td>
+<td style="text-align: left;">+13.2%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2025</td>
+<td style="text-align: left;">+31.5%</td>
+<td style="text-align: left;">+37.5%</td>
+<td style="text-align: left;">+34.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2026</td>
+<td style="text-align: left;">-2.0%</td>
+<td style="text-align: left;">-87.8%</td>
+<td style="text-align: left;">-44.9%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>stab</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;"></th>
+<th style="text-align: left;">BTC</th>
+<th style="text-align: left;">ETH</th>
+<th style="text-align: left;">组合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2020</td>
+<td style="text-align: left;">+103.9%</td>
+<td style="text-align: left;">+95.2%</td>
+<td style="text-align: left;">+99.5%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2021</td>
+<td style="text-align: left;">+147.3%</td>
+<td style="text-align: left;">+144.0%</td>
+<td style="text-align: left;">+145.6%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2022</td>
+<td style="text-align: left;">-4.6%</td>
+<td style="text-align: left;">+21.1%</td>
+<td style="text-align: left;">+8.3%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2023</td>
+<td style="text-align: left;">+25.6%</td>
+<td style="text-align: left;">+44.9%</td>
+<td style="text-align: left;">+35.2%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2024</td>
+<td style="text-align: left;">+3.1%</td>
+<td style="text-align: left;">-28.8%</td>
+<td style="text-align: left;">-12.8%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2025</td>
+<td style="text-align: left;">+13.1%</td>
+<td style="text-align: left;">-13.9%</td>
+<td style="text-align: left;">-0.4%</td>
+</tr>
+<tr>
+<td style="text-align: right;">2026</td>
+<td style="text-align: left;">-13.1%</td>
+<td style="text-align: left;">-52.1%</td>
+<td style="text-align: left;">-32.6%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-附录-b-杠杆表先不管爆仓线性-1x-年化杠杆回撤杠杆的近似上限复利-按-lev日收益复利净值0-即记爆仓日期">8 附录 B · 杠杆表（<strong>先不管爆仓</strong>：<code>线性</code> = 1x 年化×杠杆、回撤×杠杆的近似上限；<code>复利</code> = 按 lev×日收益复利，净值≤0 即记爆仓日期）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">选法</th>
+<th style="text-align: left;">标的</th>
+<th style="text-align: left;">杠杆</th>
+<th style="text-align: left;">1x年化</th>
+<th style="text-align: left;">年化(线性)</th>
+<th style="text-align: left;">回撤(线性)</th>
+<th style="text-align: right;">Sharpe(线性)</th>
+<th style="text-align: left;">年化(复利)</th>
+<th style="text-align: left;">回撤(复利)</th>
+<th style="text-align: left;">总收益(复利)</th>
+<th style="text-align: left;">爆仓?</th>
+<th style="text-align: left;">首次爆仓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">-49.8%</td>
+<td style="text-align: right;">0.87</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">-49.8%</td>
+<td style="text-align: left;">+659.7%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+68.4%</td>
+<td style="text-align: left;">-99.6%</td>
+<td style="text-align: right;">1.74</td>
+<td style="text-align: left;">+45.6%</td>
+<td style="text-align: left;">-83.9%</td>
+<td style="text-align: left;">+1234.2%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+102.6%</td>
+<td style="text-align: left;">-149.4%</td>
+<td style="text-align: right;">2.61</td>
+<td style="text-align: left;">+26.5%</td>
+<td style="text-align: left;">-97.9%</td>
+<td style="text-align: left;">+405.1%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+171.0%</td>
+<td style="text-align: left;">-249.0%</td>
+<td style="text-align: right;">4.35</td>
+<td style="text-align: left;">-56.6%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-99.7%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+342.0%</td>
+<td style="text-align: left;">-498.0%</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-120.0%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-09-02</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">-78.7%</td>
+<td style="text-align: right;">0.49</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">-78.7%</td>
+<td style="text-align: left;">+107.2%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+22.3%</td>
+<td style="text-align: left;">-157.5%</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: left;">-19.2%</td>
+<td style="text-align: left;">-98.2%</td>
+<td style="text-align: left;">-77.0%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+33.4%</td>
+<td style="text-align: left;">-236.2%</td>
+<td style="text-align: right;">1.46</td>
+<td style="text-align: left;">-65.5%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-99.9%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+55.7%</td>
+<td style="text-align: left;">-393.6%</td>
+<td style="text-align: right;">2.43</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-101.2%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-04-05</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+111.5%</td>
+<td style="text-align: left;">-787.3%</td>
+<td style="text-align: right;">4.86</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-166.7%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-02-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">-56.4%</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">-56.4%</td>
+<td style="text-align: left;">+459.4%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+56.7%</td>
+<td style="text-align: left;">-112.8%</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: left;">+33.8%</td>
+<td style="text-align: left;">-87.1%</td>
+<td style="text-align: left;">+643.3%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+85.1%</td>
+<td style="text-align: left;">-169.2%</td>
+<td style="text-align: right;">2.34</td>
+<td style="text-align: left;">+11.6%</td>
+<td style="text-align: left;">-98.4%</td>
+<td style="text-align: left;">+113.4%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+141.9%</td>
+<td style="text-align: left;">-282.0%</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: left;">-66.1%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-99.9%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ann</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+283.7%</td>
+<td style="text-align: left;">-564.1%</td>
+<td style="text-align: right;">7.78</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-140.4%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-04-05</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+23.5%</td>
+<td style="text-align: left;">+23.5%</td>
+<td style="text-align: left;">-53.2%</td>
+<td style="text-align: right;">0.69</td>
+<td style="text-align: left;">+23.5%</td>
+<td style="text-align: left;">-53.2%</td>
+<td style="text-align: left;">+328.0%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+23.5%</td>
+<td style="text-align: left;">+47.0%</td>
+<td style="text-align: left;">-106.5%</td>
+<td style="text-align: right;">1.38</td>
+<td style="text-align: left;">+15.2%</td>
+<td style="text-align: left;">-89.9%</td>
+<td style="text-align: left;">+165.6%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+23.5%</td>
+<td style="text-align: left;">+70.4%</td>
+<td style="text-align: left;">-159.7%</td>
+<td style="text-align: right;">2.07</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-561.1%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+23.5%</td>
+<td style="text-align: left;">+117.4%</td>
+<td style="text-align: left;">-266.1%</td>
+<td style="text-align: right;">3.45</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-375.4%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+23.5%</td>
+<td style="text-align: left;">+234.8%</td>
+<td style="text-align: left;">-532.3%</td>
+<td style="text-align: right;">6.9</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-768.0%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+25.2%</td>
+<td style="text-align: left;">+25.2%</td>
+<td style="text-align: left;">-66.2%</td>
+<td style="text-align: right;">0.69</td>
+<td style="text-align: left;">+25.2%</td>
+<td style="text-align: left;">-66.2%</td>
+<td style="text-align: left;">+372.0%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+25.2%</td>
+<td style="text-align: left;">+50.5%</td>
+<td style="text-align: left;">-132.4%</td>
+<td style="text-align: right;">1.38</td>
+<td style="text-align: left;">+1.6%</td>
+<td style="text-align: left;">-91.6%</td>
+<td style="text-align: left;">+11.2%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+25.2%</td>
+<td style="text-align: left;">+75.7%</td>
+<td style="text-align: left;">-198.5%</td>
+<td style="text-align: right;">2.07</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-3969.1%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+25.2%</td>
+<td style="text-align: left;">+126.2%</td>
+<td style="text-align: left;">-330.9%</td>
+<td style="text-align: right;">3.46</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-4011.1%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+25.2%</td>
+<td style="text-align: left;">+252.5%</td>
+<td style="text-align: left;">-661.8%</td>
+<td style="text-align: right;">6.92</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-217.9%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+29.8%</td>
+<td style="text-align: left;">+29.8%</td>
+<td style="text-align: left;">-50.7%</td>
+<td style="text-align: right;">0.83</td>
+<td style="text-align: left;">+29.8%</td>
+<td style="text-align: left;">-50.7%</td>
+<td style="text-align: left;">+503.2%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+29.8%</td>
+<td style="text-align: left;">+59.6%</td>
+<td style="text-align: left;">-101.4%</td>
+<td style="text-align: right;">1.67</td>
+<td style="text-align: left;">+29.5%</td>
+<td style="text-align: left;">-87.6%</td>
+<td style="text-align: left;">+494.3%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+29.8%</td>
+<td style="text-align: left;">+89.4%</td>
+<td style="text-align: left;">-152.1%</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-8743.2%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+29.8%</td>
+<td style="text-align: left;">+148.9%</td>
+<td style="text-align: left;">-253.4%</td>
+<td style="text-align: right;">4.17</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-19028.4%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">ic</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+29.8%</td>
+<td style="text-align: left;">+297.8%</td>
+<td style="text-align: left;">-506.9%</td>
+<td style="text-align: right;">8.35</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-832.0%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-03-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">-49.8%</td>
+<td style="text-align: right;">0.87</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">-49.8%</td>
+<td style="text-align: left;">+659.7%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+68.4%</td>
+<td style="text-align: left;">-99.6%</td>
+<td style="text-align: right;">1.74</td>
+<td style="text-align: left;">+45.6%</td>
+<td style="text-align: left;">-83.9%</td>
+<td style="text-align: left;">+1234.2%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+102.6%</td>
+<td style="text-align: left;">-149.4%</td>
+<td style="text-align: right;">2.61</td>
+<td style="text-align: left;">+26.5%</td>
+<td style="text-align: left;">-97.9%</td>
+<td style="text-align: left;">+405.1%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+171.0%</td>
+<td style="text-align: left;">-249.0%</td>
+<td style="text-align: right;">4.35</td>
+<td style="text-align: left;">-56.6%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-99.7%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+34.2%</td>
+<td style="text-align: left;">+342.0%</td>
+<td style="text-align: left;">-498.0%</td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-120.0%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-09-02</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">-78.7%</td>
+<td style="text-align: right;">0.49</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">-78.7%</td>
+<td style="text-align: left;">+107.2%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+22.3%</td>
+<td style="text-align: left;">-157.5%</td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: left;">-19.2%</td>
+<td style="text-align: left;">-98.2%</td>
+<td style="text-align: left;">-77.0%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+33.4%</td>
+<td style="text-align: left;">-236.2%</td>
+<td style="text-align: right;">1.46</td>
+<td style="text-align: left;">-65.5%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-99.9%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+55.7%</td>
+<td style="text-align: left;">-393.6%</td>
+<td style="text-align: right;">2.43</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-101.2%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-04-05</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+11.1%</td>
+<td style="text-align: left;">+111.5%</td>
+<td style="text-align: left;">-787.3%</td>
+<td style="text-align: right;">4.86</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-166.7%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-02-11</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">1x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">-56.4%</td>
+<td style="text-align: right;">0.78</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">-56.4%</td>
+<td style="text-align: left;">+459.4%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">2x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+56.7%</td>
+<td style="text-align: left;">-112.8%</td>
+<td style="text-align: right;">1.56</td>
+<td style="text-align: left;">+33.8%</td>
+<td style="text-align: left;">-87.1%</td>
+<td style="text-align: left;">+643.3%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">3x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+85.1%</td>
+<td style="text-align: left;">-169.2%</td>
+<td style="text-align: right;">2.34</td>
+<td style="text-align: left;">+11.6%</td>
+<td style="text-align: left;">-98.4%</td>
+<td style="text-align: left;">+113.4%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">5x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+141.9%</td>
+<td style="text-align: left;">-282.0%</td>
+<td style="text-align: right;">3.89</td>
+<td style="text-align: left;">-66.1%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-99.9%</td>
+<td style="text-align: left;">否</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;">stab</td>
+<td style="text-align: left;">BTC+ETH</td>
+<td style="text-align: left;">10x</td>
+<td style="text-align: left;">+28.4%</td>
+<td style="text-align: left;">+283.7%</td>
+<td style="text-align: left;">-564.1%</td>
+<td style="text-align: right;">7.78</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">-140.4%</td>
+<td style="text-align: left;">-100.0%</td>
+<td style="text-align: left;">是</td>
+<td style="text-align: left;">2020-04-05</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-附录-c-组合因子名单">9 附录 C · 组合因子名单</h2>
+<p><strong>[ann] BTC</strong>（阈值 0.3，方向 +1）：</p>
+<ul>
+<li><code>x_rel24_eth</code>（跨币种，方向 +1，训练年化 +74.9%，月IC 0.067，FDR q 0.021）</li>
+<li><code>c_gap_sum24</code>（K线形态，方向 -1，训练年化 +51.1%，月IC -0.058，FDR q 0.044）</li>
+<li><code>v_dvol24</code>（波动率，方向 +1，训练年化 +49.0%，月IC 0.093，FDR q 0.002）</li>
+<li><code>o_macd_dif</code>（摆动/反转，方向 -1，训练年化 +43.0%，月IC -0.117，FDR q 0.000）</li>
+<li><code>m_ret24</code>（动量/趋势，方向 -1，训练年化 +40.3%，月IC -0.118，FDR q 0.000）</li>
+<li><code>m_mad720</code>（动量/趋势，方向 +1，训练年化 +34.9%，月IC -0.205，FDR q 0.000）</li>
+<li><code>o_mfi24</code>（摆动/反转，方向 -1，训练年化 +32.4%，月IC -0.090，FDR q 0.004）</li>
+<li><code>x_mkt24_eth</code>（跨币种，方向 -1，训练年化 +31.7%，月IC -0.117，FDR q 0.000）</li>
+<li><code>x_rel72_eth</code>（跨币种，方向 +1，训练年化 +29.0%，月IC 0.054，FDR q 0.068）</li>
+<li><code>c_body_mean24</code>（K线形态，方向 +1，训练年化 +28.7%，月IC 0.055，FDR q 0.099）</li>
+</ul>
+<p><strong>[ann] ETH</strong>（阈值 0.3，方向 +1）：</p>
+<ul>
+<li><code>f_chg7</code>（资金费率，方向 -1，训练年化 +118.7%，月IC -0.061，FDR q 0.084）</li>
+<li><code>f_z30</code>（资金费率，方向 -1，训练年化 +98.5%，月IC -0.084，FDR q 0.016）</li>
+<li><code>v_range24</code>（波动率，方向 +1，训练年化 +87.7%，月IC 0.067，FDR q 0.039）</li>
+<li><code>x_lag24_btc</code>（跨币种，方向 -1，训练年化 +77.0%，月IC -0.100，FDR q 0.001）</li>
+<li><code>c_cpos_mean72</code>（K线形态，方向 -1，训练年化 +76.5%，月IC -0.098，FDR q 0.001）</li>
+<li><code>v_atr24</code>（波动率，方向 +1，训练年化 +71.3%，月IC 0.081，FDR q 0.011）</li>
+<li><code>v_park24</code>（波动率，方向 +1，训练年化 +66.7%，月IC 0.074，FDR q 0.022）</li>
+<li><code>v_dvol24</code>（波动率，方向 +1，训练年化 +57.5%，月IC 0.120，FDR q 0.000）</li>
+<li><code>c_body_mean24</code>（K线形态，方向 +1，训练年化 +55.6%，月IC 0.069，FDR q 0.048）</li>
+<li><code>m_ret2</code>（动量/趋势，方向 -1，训练年化 +54.7%，月IC -0.065，FDR q 0.049）</li>
+</ul>
+<p><strong>[ic] BTC</strong>（阈值 0.3，方向 +1）：</p>
+<ul>
+<li><code>q_amihud24</code>（量能/微观，方向 +1，训练年化 +13.8%，月IC 0.115，FDR q 0.000）</li>
+<li><code>q_amihud168</code>（量能/微观，方向 +1，训练年化 +7.0%，月IC 0.103，FDR q 0.001）</li>
+<li><code>v_volskew24</code>（波动率，方向 +1，训练年化 +15.4%，月IC 0.100，FDR q 0.001）</li>
+<li><code>v_dvol24</code>（波动率，方向 +1，训练年化 +49.0%，月IC 0.093，FDR q 0.002）</li>
+<li><code>v_volskew168</code>（波动率，方向 -1，训练年化 +11.0%，月IC 0.082，FDR q 0.009）</li>
+<li><code>o_willr24</code>（摆动/反转，方向 -1，训练年化 +0.5%，月IC 0.087，FDR q 0.012）</li>
+<li><code>v_dvol168</code>（波动率，方向 -1，训练年化 -1.8%，月IC 0.074，FDR q 0.016）</li>
+<li><code>x_rel24_eth</code>（跨币种，方向 +1，训练年化 +74.9%，月IC 0.067，FDR q 0.021）</li>
+<li><code>v_park24</code>（波动率，方向 +1，训练年化 +17.4%，月IC 0.068，FDR q 0.033）</li>
+<li><code>q_roll</code>（量能/微观，方向 +1，训练年化 +22.5%，月IC 0.055，FDR q 0.036）</li>
+</ul>
+<p><strong>[ic] ETH</strong>（阈值 0.2，方向 +1）：</p>
+<ul>
+<li><code>q_amihud24</code>（量能/微观，方向 +1，训练年化 +0.9%，月IC 0.133，FDR q 0.000）</li>
+<li><code>q_amihud168</code>（量能/微观，方向 -1，训练年化 +12.5%，月IC 0.131，FDR q 0.000）</li>
+<li><code>v_dvol24</code>（波动率，方向 +1，训练年化 +57.5%，月IC 0.120，FDR q 0.000）</li>
+<li><code>v_volskew24</code>（波动率，方向 +1，训练年化 +34.1%，月IC 0.101，FDR q 0.001）</li>
+<li><code>o_willr24</code>（摆动/反转，方向 +1，训练年化 +18.6%，月IC 0.092，FDR q 0.005）</li>
+<li><code>v_volskew168</code>（波动率，方向 -1，训练年化 +19.8%，月IC 0.092，FDR q 0.006）</li>
+<li><code>v_dvol168</code>（波动率，方向 +1，训练年化 +3.6%，月IC 0.077，FDR q 0.007）</li>
+<li><code>o_willr14</code>（摆动/反转，方向 -1，训练年化 +9.9%，月IC 0.091，FDR q 0.009）</li>
+<li><code>v_atr24</code>（波动率，方向 +1，训练年化 +71.3%，月IC 0.081，FDR q 0.011）</li>
+<li><code>v_rv24</code>（波动率，方向 +1，训练年化 +33.9%，月IC 0.079，FDR q 0.017）</li>
+</ul>
+<p><strong>[stab] BTC</strong>（阈值 0.3，方向 +1）：</p>
+<ul>
+<li><code>x_rel24_eth</code>（跨币种，方向 +1，训练年化 +74.9%，月IC 0.067，FDR q 0.021）</li>
+<li><code>c_gap_sum24</code>（K线形态，方向 -1，训练年化 +51.1%，月IC -0.058，FDR q 0.044）</li>
+<li><code>v_dvol24</code>（波动率，方向 +1，训练年化 +49.0%，月IC 0.093，FDR q 0.002）</li>
+<li><code>o_macd_dif</code>（摆动/反转，方向 -1，训练年化 +43.0%，月IC -0.117，FDR q 0.000）</li>
+<li><code>m_ret24</code>（动量/趋势，方向 -1，训练年化 +40.3%，月IC -0.118，FDR q 0.000）</li>
+<li><code>m_mad720</code>（动量/趋势，方向 +1，训练年化 +34.9%，月IC -0.205，FDR q 0.000）</li>
+<li><code>o_mfi24</code>（摆动/反转，方向 -1，训练年化 +32.4%，月IC -0.090，FDR q 0.004）</li>
+<li><code>x_mkt24_eth</code>（跨币种，方向 -1，训练年化 +31.7%，月IC -0.117，FDR q 0.000）</li>
+<li><code>x_rel72_eth</code>（跨币种，方向 +1，训练年化 +29.0%，月IC 0.054，FDR q 0.068）</li>
+<li><code>c_body_mean24</code>（K线形态，方向 +1，训练年化 +28.7%，月IC 0.055，FDR q 0.099）</li>
+</ul>
+<p><strong>[stab] ETH</strong>（阈值 0.3，方向 +1）：</p>
+<ul>
+<li><code>f_chg7</code>（资金费率，方向 -1，训练年化 +118.7%，月IC -0.061，FDR q 0.084）</li>
+<li><code>f_z30</code>（资金费率，方向 -1，训练年化 +98.5%，月IC -0.084，FDR q 0.016）</li>
+<li><code>v_range24</code>（波动率，方向 +1，训练年化 +87.7%，月IC 0.067，FDR q 0.039）</li>
+<li><code>x_lag24_btc</code>（跨币种，方向 -1，训练年化 +77.0%，月IC -0.100，FDR q 0.001）</li>
+<li><code>c_cpos_mean72</code>（K线形态，方向 -1，训练年化 +76.5%，月IC -0.098，FDR q 0.001）</li>
+<li><code>v_atr24</code>（波动率，方向 +1，训练年化 +71.3%，月IC 0.081，FDR q 0.011）</li>
+<li><code>v_park24</code>（波动率，方向 +1，训练年化 +66.7%，月IC 0.074，FDR q 0.022）</li>
+<li><code>v_dvol24</code>（波动率，方向 +1，训练年化 +57.5%，月IC 0.120，FDR q 0.000）</li>
+<li><code>c_body_mean24</code>（K线形态，方向 +1，训练年化 +55.6%，月IC 0.069，FDR q 0.048）</li>
+<li><code>m_ret2</code>（动量/趋势，方向 -1，训练年化 +54.7%，月IC -0.065，FDR q 0.049）</li>
+</ul>
+<h2 id="10-风险与限制">10 风险与限制</h2>
+<ol>
+<li><strong>过拟合</strong>：179 列 × 6 持有期 × 3 段的 IC 矩阵仍可能挑出幸运儿；IC 主口径已控多重检验（FDR），但单币时序月度 IC 的检验功效低（36–48 个月）。</li>
+<li><strong>成本口径</strong>：IC 与成本无关；附录回测用 0.05% 单边，现货 0.1% 会更差（见 §7.4 敏感性）。资金费率收支未计入多腿。</li>
+<li><strong>爆仓未建模</strong>：杠杆表只是线性缩放；复利口径的爆仓日期即真实强平点（表中已标出）。</li>
+<li><strong>执行假设</strong>：t 收盘出信号 → t+1 开盘成交，无滑点/排队；23:00→00:00 的1h 空档未计收益。</li>
+<li><strong>数据缺口</strong>：Binance 早年停机 32 根 1h 已占位（价格平推），对量能因子是缺失而非造假；5m 同源缺口 466 根。</li>
+<li>研究产物，不构成投资建议。</li>
+</ol>
+<h2 id="11-复现">11 复现</h2>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>fetch_crypto_btc_eth_intraday.py<span class="w">            </span><span class="c1"># 补数据（可反复）</span>
+python3<span class="w"> </span>mine_crypto_intraday_factors.py<span class="w">             </span><span class="c1"># IC 矩阵 + 附录回测</span>
+python3<span class="w"> </span>report_crypto_intraday_factors.py<span class="w">           </span><span class="c1"># 生成报告</span>
+</code></pre></div>
+
+<p>IC 矩阵列说明：<code>ic_{train,val,test}</code> = h24；<code>ic_h{1,4,12,72,168}_{split}</code> = 对应持有期；<code>ic_m/icir_m/t_m/p_train/q_fdr</code> = h24 月度统计；<code>stab</code> = 训练段逐年同号数。</p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm701" target="_blank" rel="noopener noreferrer">sm701</a>，原始文件 <code>reports/crypto_intraday_factor_mining.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm701/blob/master/reports/crypto_intraday_factor_mining.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm701-backtest-report-20261018/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm701 · 生产回测报告（2026-10-18）</span></a>
+        <a class="pn-link pn-next" href="/docs/sm701-micro-factors-round1/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm701 · micro 因子第一轮实验</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

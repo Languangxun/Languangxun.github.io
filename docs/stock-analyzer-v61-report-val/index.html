@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-analyzer · v6.1.x 回测报告（val） · 獨白文档终端</title>
+<meta name="description" content="生成时间：2026-12-13 19:05；版本：v7.5.78">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-analyzer-v61-report-val/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-analyzer · v6.1.x 回测报告（val）">
+<meta property="og:description" content="生成时间：2026-12-13 19:05；版本：v7.5.78">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-analyzer-v61-report-val/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SAN · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">5 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">13</span></div>
+        <ol class="toc-list"><li class="toc-l3"><a href="#v7578-标准回测val数据截至-2026-12-11val" data-toc="v7578-标准回测val数据截至-2026-12-11val"><span class="toc-n mono">·</span><span class="toc-t">v7.5.78 标准回测（val，数据截至 2026-12-11，val）</span></a></li><li class="toc-l4"><a href="#全a-组合相位平均含全部费用" data-toc="全a-组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">全A · 组合（相位平均，含全部费用）</span></a></li><li class="toc-l4"><a href="#全a-三基准对照年化-超额pp" data-toc="全a-三基准对照年化-超额pp"><span class="toc-n mono">·</span><span class="toc-t">全A · 三基准对照（年化 / 超额pp）</span></a></li><li class="toc-l4"><a href="#全a-荐股逐笔口径" data-toc="全a-荐股逐笔口径"><span class="toc-n mono">·</span><span class="toc-t">全A · 荐股（逐笔口径）</span></a></li><li class="toc-l4"><a href="#沪深主板-组合相位平均含全部费用" data-toc="沪深主板-组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">沪深主板 · 组合（相位平均，含全部费用）</span></a></li><li class="toc-l4"><a href="#沪深主板-三基准对照年化-超额pp" data-toc="沪深主板-三基准对照年化-超额pp"><span class="toc-n mono">·</span><span class="toc-t">沪深主板 · 三基准对照（年化 / 超额pp）</span></a></li><li class="toc-l4"><a href="#沪深主板-荐股逐笔口径" data-toc="沪深主板-荐股逐笔口径"><span class="toc-n mono">·</span><span class="toc-t">沪深主板 · 荐股（逐笔口径）</span></a></li><li class="toc-l4"><a href="#etf-组合相位平均含全部费用" data-toc="etf-组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">ETF · 组合（相位平均，含全部费用）</span></a></li><li class="toc-l4"><a href="#etf-三基准对照年化-超额pp" data-toc="etf-三基准对照年化-超额pp"><span class="toc-n mono">·</span><span class="toc-t">ETF · 三基准对照（年化 / 超额pp）</span></a></li><li class="toc-l4"><a href="#etf-荐股逐笔口径" data-toc="etf-荐股逐笔口径"><span class="toc-n mono">·</span><span class="toc-t">ETF · 荐股（逐笔口径）</span></a></li><li class="toc-l4"><a href="#全a含etf-组合相位平均含全部费用" data-toc="全a含etf-组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">全A含ETF · 组合（相位平均，含全部费用）</span></a></li><li class="toc-l4"><a href="#全a含etf-三基准对照年化-超额pp" data-toc="全a含etf-三基准对照年化-超额pp"><span class="toc-n mono">·</span><span class="toc-t">全A含ETF · 三基准对照（年化 / 超额pp）</span></a></li><li class="toc-l4"><a href="#全a含etf-荐股逐笔口径" data-toc="全a含etf-荐股逐笔口径"><span class="toc-n mono">·</span><span class="toc-t">全A含ETF · 荐股（逐笔口径）</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SAN</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">stock-analyzer · v6.1.x 回测报告（val）</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-chart"></use></svg><span class="mono">SAN</span><span class="meta-zh">stock-analyzer</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">5</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">7.7</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">13</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">13</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l3"><a href="#v7578-标准回测val数据截至-2026-12-11val" data-toc="v7578-标准回测val数据截至-2026-12-11val"><span class="toc-n mono">·</span><span class="toc-t">v7.5.78 标准回测（val，数据截至 2026-12-11，val）</span></a></li><li class="toc-l4"><a href="#全a-组合相位平均含全部费用" data-toc="全a-组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">全A · 组合（相位平均，含全部费用）</span></a></li><li class="toc-l4"><a href="#全a-三基准对照年化-超额pp" data-toc="全a-三基准对照年化-超额pp"><span class="toc-n mono">·</span><span class="toc-t">全A · 三基准对照（年化 / 超额pp）</span></a></li><li class="toc-l4"><a href="#全a-荐股逐笔口径" data-toc="全a-荐股逐笔口径"><span class="toc-n mono">·</span><span class="toc-t">全A · 荐股（逐笔口径）</span></a></li><li class="toc-l4"><a href="#沪深主板-组合相位平均含全部费用" data-toc="沪深主板-组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">沪深主板 · 组合（相位平均，含全部费用）</span></a></li><li class="toc-l4"><a href="#沪深主板-三基准对照年化-超额pp" data-toc="沪深主板-三基准对照年化-超额pp"><span class="toc-n mono">·</span><span class="toc-t">沪深主板 · 三基准对照（年化 / 超额pp）</span></a></li><li class="toc-l4"><a href="#沪深主板-荐股逐笔口径" data-toc="沪深主板-荐股逐笔口径"><span class="toc-n mono">·</span><span class="toc-t">沪深主板 · 荐股（逐笔口径）</span></a></li><li class="toc-l4"><a href="#etf-组合相位平均含全部费用" data-toc="etf-组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">ETF · 组合（相位平均，含全部费用）</span></a></li><li class="toc-l4"><a href="#etf-三基准对照年化-超额pp" data-toc="etf-三基准对照年化-超额pp"><span class="toc-n mono">·</span><span class="toc-t">ETF · 三基准对照（年化 / 超额pp）</span></a></li><li class="toc-l4"><a href="#etf-荐股逐笔口径" data-toc="etf-荐股逐笔口径"><span class="toc-n mono">·</span><span class="toc-t">ETF · 荐股（逐笔口径）</span></a></li><li class="toc-l4"><a href="#全a含etf-组合相位平均含全部费用" data-toc="全a含etf-组合相位平均含全部费用"><span class="toc-n mono">·</span><span class="toc-t">全A含ETF · 组合（相位平均，含全部费用）</span></a></li><li class="toc-l4"><a href="#全a含etf-三基准对照年化-超额pp" data-toc="全a含etf-三基准对照年化-超额pp"><span class="toc-n mono">·</span><span class="toc-t">全A含ETF · 三基准对照（年化 / 超额pp）</span></a></li><li class="toc-l4"><a href="#全a含etf-荐股逐笔口径" data-toc="全a含etf-荐股逐笔口径"><span class="toc-n mono">·</span><span class="toc-t">全A含ETF · 荐股（逐笔口径）</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <h3 id="v7578-标准回测val数据截至-2026-12-11val">v7.5.78 标准回测（val，数据截至 2026-12-11，val）</h3>
+<ul>
+<li>生成时间：2026-12-13 19:05；版本：v7.5.78</li>
+</ul>
+<h4 id="全a-组合相位平均含全部费用">全A · 组合（相位平均，含全部费用）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>区间</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>Sharpe</th>
+<th>交易</th>
+<th>主基准</th>
+<th>基准年化</th>
+<th>超额(总)</th>
+<th>相位年化区间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>2025-09-25~2026-12-11</td>
+<td>+9.8%</td>
+<td>+8.0%</td>
+<td>-8.8%</td>
+<td>+0.77</td>
+<td>1355</td>
+<td>sh000001</td>
+<td>-4.8%</td>
+<td>+15.6pp</td>
+<td>-15.1% ~ +35.5%</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>2025-09-11~2026-12-11</td>
+<td>+38.8%</td>
+<td>+30.0%</td>
+<td>-9.5%</td>
+<td>+2.05</td>
+<td>1264</td>
+<td>sh000001</td>
+<td>-5.1%</td>
+<td>+45.1pp</td>
+<td>+13.6% ~ +63.9%</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>2025-09-11~2026-12-11</td>
+<td>+24.5%</td>
+<td>+19.2%</td>
+<td>-18.7%</td>
+<td>+1.00</td>
+<td>762</td>
+<td>sh000688</td>
+<td>+17.5%</td>
+<td>+2.2pp</td>
+<td>-26.4% ~ +46.2%</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="全a-三基准对照年化-超额pp">全A · 三基准对照（年化 / 超额pp）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>策略年化</th>
+<th>科创50</th>
+<th>超额</th>
+<th>创业板指</th>
+<th>超额</th>
+<th>上证指数</th>
+<th>超额</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>+8.0%</td>
+<td>+8.2%</td>
+<td>-0.2pp</td>
+<td>-27.0%</td>
+<td>+41.4pp</td>
+<td>-4.8%</td>
+<td>+15.6pp</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>+30.0%</td>
+<td>+17.5%</td>
+<td>+16.4pp</td>
+<td>-22.8%</td>
+<td>+66.3pp</td>
+<td>-5.1%</td>
+<td>+45.1pp</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>+19.2%</td>
+<td>+17.5%</td>
+<td>+2.2pp</td>
+<td>-22.8%</td>
+<td>+52.1pp</td>
+<td>-5.1%</td>
+<td>+30.9pp</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="全a-荐股逐笔口径">全A · 荐股（逐笔口径）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>推荐笔数</th>
+<th>平均收益</th>
+<th>中位</th>
+<th>胜率</th>
+<th>盈亏比</th>
+<th>PF</th>
+<th>均持有(日)</th>
+<th>最好</th>
+<th>最差</th>
+<th>&gt;50%右尾</th>
+<th>退出原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>1355</td>
+<td>+1.50%</td>
+<td>-1.90%</td>
+<td>41.7%</td>
+<td>1.81</td>
+<td>1.29</td>
+<td>16.5</td>
+<td>+188.4%</td>
+<td>-36.4%</td>
+<td>3.2%</td>
+<td>调仓330/闸门445/退市0</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>1264</td>
+<td>+2.77%</td>
+<td>-0.51%</td>
+<td>46.8%</td>
+<td>2.00</td>
+<td>1.76</td>
+<td>10.6</td>
+<td>+118.2%</td>
+<td>-30.7%</td>
+<td>2.7%</td>
+<td>调仓570/闸门460/退市0</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>762</td>
+<td>+1.74%</td>
+<td>-0.62%</td>
+<td>47.9%</td>
+<td>1.58</td>
+<td>1.45</td>
+<td>10.5</td>
+<td>+135.3%</td>
+<td>-35.1%</td>
+<td>2.0%</td>
+<td>调仓505/闸门257/退市0</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="沪深主板-组合相位平均含全部费用">沪深主板 · 组合（相位平均，含全部费用）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>区间</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>Sharpe</th>
+<th>交易</th>
+<th>主基准</th>
+<th>基准年化</th>
+<th>超额(总)</th>
+<th>相位年化区间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>2025-09-25~2026-12-11</td>
+<td>+12.3%</td>
+<td>+10.1%</td>
+<td>-9.4%</td>
+<td>+0.95</td>
+<td>1323</td>
+<td>sh000001</td>
+<td>-4.8%</td>
+<td>+18.2pp</td>
+<td>-22.5% ~ +38.4%</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>2025-09-11~2026-12-11</td>
+<td>+38.4%</td>
+<td>+29.7%</td>
+<td>-10.0%</td>
+<td>+2.14</td>
+<td>1214</td>
+<td>sh000001</td>
+<td>-5.1%</td>
+<td>+44.8pp</td>
+<td>+12.9% ~ +53.2%</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>2025-09-11~2026-12-11</td>
+<td>+57.3%</td>
+<td>+43.7%</td>
+<td>-15.3%</td>
+<td>+1.95</td>
+<td>762</td>
+<td>sh000688</td>
+<td>+17.5%</td>
+<td>+34.9pp</td>
+<td>-12.8% ~ +71.9%</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="沪深主板-三基准对照年化-超额pp">沪深主板 · 三基准对照（年化 / 超额pp）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>策略年化</th>
+<th>科创50</th>
+<th>超额</th>
+<th>创业板指</th>
+<th>超额</th>
+<th>上证指数</th>
+<th>超额</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>+10.1%</td>
+<td>+8.2%</td>
+<td>+2.4pp</td>
+<td>-27.0%</td>
+<td>+44.0pp</td>
+<td>-4.8%</td>
+<td>+18.2pp</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>+29.7%</td>
+<td>+17.5%</td>
+<td>+16.1pp</td>
+<td>-22.8%</td>
+<td>+66.0pp</td>
+<td>-5.1%</td>
+<td>+44.8pp</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>+43.7%</td>
+<td>+17.5%</td>
+<td>+34.9pp</td>
+<td>-22.8%</td>
+<td>+84.8pp</td>
+<td>-5.1%</td>
+<td>+63.6pp</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="沪深主板-荐股逐笔口径">沪深主板 · 荐股（逐笔口径）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>推荐笔数</th>
+<th>平均收益</th>
+<th>中位</th>
+<th>胜率</th>
+<th>盈亏比</th>
+<th>PF</th>
+<th>均持有(日)</th>
+<th>最好</th>
+<th>最差</th>
+<th>&gt;50%右尾</th>
+<th>退出原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>1323</td>
+<td>+1.91%</td>
+<td>-1.89%</td>
+<td>43.2%</td>
+<td>1.79</td>
+<td>1.36</td>
+<td>17.2</td>
+<td>+148.5%</td>
+<td>-38.0%</td>
+<td>3.7%</td>
+<td>调仓324/闸门437/退市0</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>1214</td>
+<td>+2.91%</td>
+<td>-0.36%</td>
+<td>45.9%</td>
+<td>2.09</td>
+<td>1.77</td>
+<td>11.0</td>
+<td>+148.5%</td>
+<td>-28.6%</td>
+<td>2.6%</td>
+<td>调仓551/闸门474/退市0</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>762</td>
+<td>+3.31%</td>
+<td>+0.25%</td>
+<td>51.3%</td>
+<td>1.90</td>
+<td>2.00</td>
+<td>10.5</td>
+<td>+135.3%</td>
+<td>-29.4%</td>
+<td>2.4%</td>
+<td>调仓505/闸门257/退市0</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="etf-组合相位平均含全部费用">ETF · 组合（相位平均，含全部费用）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>区间</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>Sharpe</th>
+<th>交易</th>
+<th>主基准</th>
+<th>基准年化</th>
+<th>超额(总)</th>
+<th>相位年化区间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>2025-09-25~2026-12-11</td>
+<td>-1.3%</td>
+<td>-1.1%</td>
+<td>-5.8%</td>
+<td>-0.13</td>
+<td>435</td>
+<td>sh000001</td>
+<td>-4.8%</td>
+<td>+4.5pp</td>
+<td>-8.2% ~ +6.6%</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>2025-09-11~2026-12-11</td>
+<td>+5.2%</td>
+<td>+4.2%</td>
+<td>-9.4%</td>
+<td>+0.47</td>
+<td>399</td>
+<td>sh000001</td>
+<td>-5.1%</td>
+<td>+11.6pp</td>
+<td>-9.2% ~ +15.5%</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>2025-09-11~2026-12-11</td>
+<td>+7.7%</td>
+<td>+6.2%</td>
+<td>-16.1%</td>
+<td>+0.39</td>
+<td>763</td>
+<td>sh000688</td>
+<td>+17.5%</td>
+<td>-14.6pp</td>
+<td>-25.6% ~ +46.5%</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="etf-三基准对照年化-超额pp">ETF · 三基准对照（年化 / 超额pp）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>策略年化</th>
+<th>科创50</th>
+<th>超额</th>
+<th>创业板指</th>
+<th>超额</th>
+<th>上证指数</th>
+<th>超额</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>-1.1%</td>
+<td>+8.2%</td>
+<td>-11.3pp</td>
+<td>-27.0%</td>
+<td>+30.3pp</td>
+<td>-4.8%</td>
+<td>+4.5pp</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>+4.2%</td>
+<td>+17.5%</td>
+<td>-17.1pp</td>
+<td>-22.8%</td>
+<td>+32.8pp</td>
+<td>-5.1%</td>
+<td>+11.6pp</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>+6.2%</td>
+<td>+17.5%</td>
+<td>-14.6pp</td>
+<td>-22.8%</td>
+<td>+35.3pp</td>
+<td>-5.1%</td>
+<td>+14.1pp</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="etf-荐股逐笔口径">ETF · 荐股（逐笔口径）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>推荐笔数</th>
+<th>平均收益</th>
+<th>中位</th>
+<th>胜率</th>
+<th>盈亏比</th>
+<th>PF</th>
+<th>均持有(日)</th>
+<th>最好</th>
+<th>最差</th>
+<th>&gt;50%右尾</th>
+<th>退出原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>435</td>
+<td>-0.58%</td>
+<td>-1.13%</td>
+<td>35.2%</td>
+<td>1.43</td>
+<td>0.77</td>
+<td>16.4</td>
+<td>+48.7%</td>
+<td>-18.0%</td>
+<td>0.0%</td>
+<td>调仓63/闸门206/退市0</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>399</td>
+<td>+1.29%</td>
+<td>-0.22%</td>
+<td>46.9%</td>
+<td>1.91</td>
+<td>1.69</td>
+<td>10.6</td>
+<td>+19.4%</td>
+<td>-13.9%</td>
+<td>0.0%</td>
+<td>调仓112/闸门207/退市0</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>763</td>
+<td>+0.47%</td>
+<td>-0.75%</td>
+<td>45.2%</td>
+<td>1.44</td>
+<td>1.19</td>
+<td>10.6</td>
+<td>+51.7%</td>
+<td>-20.2%</td>
+<td>0.1%</td>
+<td>调仓503/闸门260/退市0</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="全a含etf-组合相位平均含全部费用">全A含ETF · 组合（相位平均，含全部费用）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>区间</th>
+<th>总收益</th>
+<th>年化</th>
+<th>最大回撤</th>
+<th>Sharpe</th>
+<th>交易</th>
+<th>主基准</th>
+<th>基准年化</th>
+<th>超额(总)</th>
+<th>相位年化区间</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>2025-09-25~2026-12-11</td>
+<td>+6.1%</td>
+<td>+5.0%</td>
+<td>-10.7%</td>
+<td>+0.52</td>
+<td>1334</td>
+<td>sh000001</td>
+<td>-4.8%</td>
+<td>+12.0pp</td>
+<td>-13.9% ~ +27.9%</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>2025-09-11~2026-12-11</td>
+<td>+37.1%</td>
+<td>+28.8%</td>
+<td>-8.4%</td>
+<td>+2.04</td>
+<td>1266</td>
+<td>sh000001</td>
+<td>-5.1%</td>
+<td>+43.5pp</td>
+<td>+16.0% ~ +58.9%</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>2025-09-11~2026-12-11</td>
+<td>+11.1%</td>
+<td>+8.8%</td>
+<td>-16.5%</td>
+<td>+0.50</td>
+<td>780</td>
+<td>sh000688</td>
+<td>+17.5%</td>
+<td>-11.2pp</td>
+<td>-23.7% ~ +47.9%</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="全a含etf-三基准对照年化-超额pp">全A含ETF · 三基准对照（年化 / 超额pp）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>策略年化</th>
+<th>科创50</th>
+<th>超额</th>
+<th>创业板指</th>
+<th>超额</th>
+<th>上证指数</th>
+<th>超额</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>+5.0%</td>
+<td>+8.2%</td>
+<td>-3.9pp</td>
+<td>-27.0%</td>
+<td>+37.8pp</td>
+<td>-4.8%</td>
+<td>+12.0pp</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>+28.8%</td>
+<td>+17.5%</td>
+<td>+14.8pp</td>
+<td>-22.8%</td>
+<td>+64.7pp</td>
+<td>-5.1%</td>
+<td>+43.5pp</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>+8.8%</td>
+<td>+17.5%</td>
+<td>-11.2pp</td>
+<td>-22.8%</td>
+<td>+38.7pp</td>
+<td>-5.1%</td>
+<td>+17.5pp</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="全a含etf-荐股逐笔口径">全A含ETF · 荐股（逐笔口径）</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>档位</th>
+<th>推荐笔数</th>
+<th>平均收益</th>
+<th>中位</th>
+<th>胜率</th>
+<th>盈亏比</th>
+<th>PF</th>
+<th>均持有(日)</th>
+<th>最好</th>
+<th>最差</th>
+<th>&gt;50%右尾</th>
+<th>退出原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>稳健</td>
+<td>1334</td>
+<td>+1.04%</td>
+<td>-1.57%</td>
+<td>41.7%</td>
+<td>1.71</td>
+<td>1.22</td>
+<td>17.4</td>
+<td>+118.2%</td>
+<td>-36.4%</td>
+<td>2.3%</td>
+<td>调仓355/闸门438/退市0</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>1266</td>
+<td>+2.69%</td>
+<td>-0.27%</td>
+<td>47.7%</td>
+<td>2.05</td>
+<td>1.87</td>
+<td>10.7</td>
+<td>+118.2%</td>
+<td>-30.7%</td>
+<td>2.3%</td>
+<td>调仓610/闸门485/退市0</td>
+</tr>
+<tr>
+<td>激进</td>
+<td>780</td>
+<td>+0.73%</td>
+<td>-0.37%</td>
+<td>47.9%</td>
+<td>1.33</td>
+<td>1.22</td>
+<td>10.3</td>
+<td>+135.3%</td>
+<td>-35.1%</td>
+<td>0.6%</td>
+<td>调仓521/闸门259/退市0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>口径：T-1 信号 → T 日收盘成交；含滑点/佣金/印花税/整手/涨跌停/退市了结。</li>
+<li><strong>四口径（v6.1.2）</strong>：<code>all</code>=全A个股（不含 ETF，历史口径不变）/ <code>main</code>=沪深主板 / <code>etf</code>=仅 ETF/LOF / <code>all_etf</code>=全A个股+ETF。各口径<strong>在自己的基数池内做横截面排名</strong>，互不污染。</li>
+<li>ETF 池：东财 ETF/LOF 代码表（1491 只，剔除货币/现金类），回填历史后 1202 只有 K 线、1145 只 ≥250 根；稳健/均衡用 blend + 上证 MA20 闸门（ETF 无创业板语义），其中稳健 reb20/buffer20 长期持有、均衡 reb10/buffer10 中期持有；激进档为板块轮动策略（选股/闸门、允许打板、不设熔断保持进攻弹性）。</li>
+<li>基准：稳健/均衡 = 上证指数；<strong>激进档统一对标科创50</strong>（不分是否具备科创板权限），另附创业板指/上证对照，避免单一强基准使超额恒负。</li>
+<li>档位（v6.5.0）：稳健=blend-Top10/reb20/buffer20/IC/熔断8% 长期持有；均衡=老稳健中期口径（blend-Top10/reb10/buffer10/IC/熔断8%）；激进=板块轮动 rotate-Top5/reb10+轮动闸门+打板；原 beta-Top5 / blend_mom-Top20 均衡策略已淘汰（blend_mom 仅研究对照）。</li>
+<li>注：全部为历史统计研究，不构成投资建议。</li>
+</ul>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-analyzer" target="_blank" rel="noopener noreferrer">stock-analyzer</a>，原始文件 <code>research/v61_report_val.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-analyzer/blob/main/research/v61_report_val.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-analyzer-v61-report/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-analyzer · v6.1.x 回测报告（full）</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-analyzer-v61-report-bull/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-analyzer · v6.1.x 回测报告（bull）</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

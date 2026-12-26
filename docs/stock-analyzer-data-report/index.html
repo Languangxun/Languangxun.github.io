@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-analyzer · 数据异常报告 · 獨白文档终端</title>
+<meta name="description" content="本报告为只读诊断 + 已实施修复的记录；第三节是仍需决策的数据层问题。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-analyzer-data-report/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-analyzer · 数据异常报告">
+<meta property="og:description" content="本报告为只读诊断 + 已实施修复的记录；第三节是仍需决策的数据层问题。">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-analyzer-data-report/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SAN · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">6 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">04</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一已修复浅迁移截断数据丢失-282-万根" data-toc="一已修复浅迁移截断数据丢失-282-万根"><span class="toc-n mono">01</span><span class="toc-t">一、已修复：浅迁移截断（数据丢失 28.2 万根）</span></a></li><li class="toc-l2"><a href="#二已修复扫描误报与噪声同一规则还被-gui-清洗沿用" data-toc="二已修复扫描误报与噪声同一规则还被-gui-清洗沿用"><span class="toc-n mono">02</span><span class="toc-t">二、已修复：扫描误报与噪声（同一规则还被 GUI 清洗沿用）</span></a></li><li class="toc-l2"><a href="#三待决策腾讯-hfq-是仿射变换日收益率被逐股缩放严重" data-toc="三待决策腾讯-hfq-是仿射变换日收益率被逐股缩放严重"><span class="toc-n mono">03</span><span class="toc-t">三、待决策：腾讯 hfq 是仿射变换，日收益率被逐股缩放（严重）</span></a></li><li class="toc-l2"><a href="#四完工复核2026-09-27-1435" data-toc="四完工复核2026-09-27-1435"><span class="toc-n mono">04</span><span class="toc-t">四、完工复核（2026-09-27 14:35）</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SAN</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">stock-analyzer · 数据异常报告</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-chart"></use></svg><span class="mono">SAN</span><span class="meta-zh">stock-analyzer</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">6</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">7.3</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">04</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">04</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#一已修复浅迁移截断数据丢失-282-万根" data-toc="一已修复浅迁移截断数据丢失-282-万根"><span class="toc-n mono">01</span><span class="toc-t">一、已修复：浅迁移截断（数据丢失 28.2 万根）</span></a></li><li class="toc-l2"><a href="#二已修复扫描误报与噪声同一规则还被-gui-清洗沿用" data-toc="二已修复扫描误报与噪声同一规则还被-gui-清洗沿用"><span class="toc-n mono">02</span><span class="toc-t">二、已修复：扫描误报与噪声（同一规则还被 GUI 清洗沿用）</span></a></li><li class="toc-l2"><a href="#三待决策腾讯-hfq-是仿射变换日收益率被逐股缩放严重" data-toc="三待决策腾讯-hfq-是仿射变换日收益率被逐股缩放严重"><span class="toc-n mono">03</span><span class="toc-t">三、待决策：腾讯 hfq 是仿射变换，日收益率被逐股缩放（严重）</span></a></li><li class="toc-l2"><a href="#四完工复核2026-09-27-1435" data-toc="四完工复核2026-09-27-1435"><span class="toc-n mono">04</span><span class="toc-t">四、完工复核（2026-09-27 14:35）</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <p>范围：<code>stock_cache.db</code> 日K（7624 只代码 / 约 1240 万根）与 <code>data_clean.py</code> 清洗链。
+本报告为只读诊断 + 已实施修复的记录；<strong>第三节是仍需决策的数据层问题</strong>。</p>
+<hr>
+<h2 id="一已修复浅迁移截断数据丢失-282-万根">一、已修复：浅迁移截断（数据丢失 28.2 万根）</h2>
+<p><strong>现象</strong>：<code>data_clean.py</code> 旧版 <code>_fetch_tx_kline</code> 固定翻 2 页（腾讯 800/根/页 → 上限
+1600 根）。热修⑩给 <code>--fix</code> 加 <code>force=True</code> 后，被扫描判定（含大量误报）的 664 只
+代码整只重拉，其中约 370 只长历史股被截断：</p>
+<ul>
+<li>全库日K：<strong>12,685,971 → 12,403,617（-282,354 根）</strong>；</li>
+<li>664 只中有 <strong>369 只</strong>现为 1600/1601 根且首根早于 2020-02-26（截断签名），
+  例：创业板指 <code>sz399006</code> 1600 根（起点 2020-02-26），同批指数/老股原为 2400 根
+  （起点 2016-11-11）。</li>
+</ul>
+<p><strong>已修</strong>：
+- 迁移深度改为 <code>max(库内根数, --depth=2400)</code>，按需翻页（最多 6 页/4800 根）；
+- 新增防缩水守卫：新序列首根变晚且不更长（<code>keep_head</code>）或末根变旧（<code>keep_tail</code>）
+  时保留库内原数据，<code>--allow-shrink</code> 才可覆盖；
+- 新增 <code>--repair</code>（GUI 数据工具「截断修复」）：重拉「根数&lt;2400 且首根早于
+  2021-01-01」的 1972 只代码补齐 2016–2020 深历史。实测单只
+  <code>sz399006</code> 1600→2400 根、起点回到 2016-11-11。
+  （<strong>注</strong>：截断修复跑到 600/1972 时，第三节口径问题确认，改为全库
+  <code>--all-adj --force</code> 重迁——该重迁同时补齐深度，修复模式保留供后续使用。）</p>
+<h2 id="二已修复扫描误报与噪声同一规则还被-gui-清洗沿用">二、已修复：扫描误报与噪声（同一规则还被 GUI 清洗沿用）</h2>
+<p>扫描判定原先未复用 <code>stock_gui._bars_anomalous</code> 的误报豁免，导致大量健康数据
+被反复"整只重拉"（即第一节截断的触发源）。现 <code>data_clean</code> 与 GUI 共用同一
+规则（新股前 10 根 / 相邻&gt;30 天停牌复牌 / 现名回溯 ST 放宽到 10% / ETF 折算
+孤立跳变放行 / 指数与退市整理豁免）。修复前后全库扫描对比：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项</th>
+<th>修复前</th>
+<th>修复后</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>涨跌幅越界</td>
+<td>779 只</td>
+<td><strong>59 只</strong></td>
+<td>北交所源停更 84 只单独忽略</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>残留 59 只多数正是第三节仿射失真的表现（收益被放大 <code>s&gt;1</code> 后，真实
+10% 涨停在 hfq 里显示 &gt;13%）；对它们重拉腾讯 hfq 无济于事（<code>_validate</code>
+会拒绝同源失真数据），须等第三节省口径决策后统一处理。
+| 末价&lt;0.5「失真」 | 40 只 | <strong>0</strong> | ETF/退市真实低价不再误报 |
+| 长停牌缺口 | 1316 只 | <strong>41 只</strong> | 只报近一年（陈年停牌属正常） |
+| 落后市场最新日&gt;10天 | 370 只 | <strong>33 只</strong> | 北交所停更 336 只单独统计 |
+| 孤立代码（有K线无代码表） | 未检 | 新增统计 | 如错误前缀 <code>sz688012</code> |
+| 扫描耗时（全库） | 238s | <strong>40s</strong> | 日期解析改 <code>date.fromisoformat</code> |</p>
+</blockquote>
+<p><code>stock_gui.clean_daily_db</code> 同步安全化：判定走 <code>_bars_anomalous</code>，整只重拉
+<code>target=max(库内根数, 2400)</code> 并加丢头/丢尾守卫（不满足则保留原数据）。</p>
+<h2 id="三待决策腾讯-hfq-是仿射变换日收益率被逐股缩放严重">三、待决策：腾讯 hfq 是仿射变换，日收益率被逐股缩放（严重）</h2>
+<p><strong>结论</strong>：库内主口径（热修⑩起统一为腾讯「后复权 hfq」）<strong>不是乘法后复权</strong>。
+实测腾讯 <code>hfqday</code> 在不含除权的区间内严格满足</p>
+<div class="hl"><pre><span></span><code>hfq(t) ≈ a × 不复权价(t) + b     （段内 a、b 恒定）
+</code></pre></div>
+
+<p>于是整段日收益率被缩放为 <code>s = a·P / (a·P + b) ≈ 中位(hfq日收益 / 不复权日收益)</code>；
+该缩放随每次除权除息跳变，且<strong>每一根 bar 都受影响</strong>（不是只在除权日）。</p>
+<p><strong>证据（近 120 根拟合，配对同一交易日）</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>代码</th>
+<th>名称</th>
+<th>拟合 R²</th>
+<th>收益缩放 s</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sh600000</td>
+<td>浦发银行</td>
+<td>0.96</td>
+<td><strong>0.63</strong></td>
+<td>日收益被缩小 37%</td>
+</tr>
+<tr>
+<td>sh601318</td>
+<td>中国平安</td>
+<td>0.98</td>
+<td>0.72</td>
+<td></td>
+</tr>
+<tr>
+<td>sh600519</td>
+<td>贵州茅台</td>
+<td>0.98</td>
+<td>0.82</td>
+<td></td>
+</tr>
+<tr>
+<td>sz000725</td>
+<td>京东方A</td>
+<td>0.9998</td>
+<td>0.87</td>
+<td></td>
+</tr>
+<tr>
+<td>sz300750</td>
+<td>宁德时代</td>
+<td>0.99</td>
+<td>0.95</td>
+<td></td>
+</tr>
+<tr>
+<td>sz000005</td>
+<td>ST星源</td>
+<td>1.0000</td>
+<td><strong>1.75</strong></td>
+<td>日收益被放大 75%</td>
+</tr>
+<tr>
+<td>sh600653</td>
+<td>申华控股</td>
+<td>1.0000</td>
+<td><strong>1.75</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>单日对照（<code>sh600653</code> 2018-08-01，涨跌停 ±10% 的主板股）：
+不复权 <code>1.98→2.18 = +10.10%</code>（涨停）；腾讯 qfq <code>+10.1%</code>（正确）；
+腾讯 hfq <code>+16.35%</code>（失真）。<code>sh600595</code> 2014-07-22/23 两天连续涨停，
+不复权 +10.10%/+10.07%，hfq 报 +15.24%/+14.52%。</p>
+<p><strong>影响面（抽样 8 只，5 只 |s-1|&gt;2%）</strong>：失真既非个别股票也非小量级；
+v6.1.5 起（热修⑩/全库迁移后的）回测、因子、形态匹配所用收益率均带逐股
+缩放，且缩放系数随时间（除权）变化。热修⑩的"重叠日偏差 0.0000%"验证是
+<strong>循环验证</strong>（库内与源同为腾讯 hfq），未检出该问题。</p>
+<p><strong>可复现体检</strong>（新增，只读）：</p>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>data_clean.py<span class="w"> </span>--check-adj<span class="w"> </span>--sample<span class="w"> </span><span class="m">300</span><span class="w">      </span><span class="c1"># 报告 reports/复权体检_*.md</span>
+<span class="c1"># GUI：工具 → 数据工具 → 模式选「复权失真体检」</span>
+</code></pre></div>
+
+<p><strong>处置（2026-09-27 已确认并实施，全链切换）</strong>：</p>
+<p>用新浪复权因子 <code>finance.sina.com.cn/realstock/company/&lt;code&gt;/hfq.js</code>
+× 腾讯不复权日K 重建<strong>真乘法后复权</strong>，已落到全部数据路径：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data_clean.py</code> 迁移</td>
+<td><code>_hfq_mul</code> 为第一候选源（sina &gt; tx hfq &gt; em），K=1/f_last 顺带算出</td>
+</tr>
+<tr>
+<td><code>stock_gui.py</code> 在线拉取</td>
+<td>新增 <code>_fetch_tencent_mul</code>，<code>_fetch_remote_rows</code> 四个腾讯源全部改走它</td>
+</tr>
+<tr>
+<td><code>stock_gui.py</code> 深历史</td>
+<td><code>_bf_tx_pages</code>（不复权可翻页）+ <code>_to_hfq_mul</code>，<code>_bf_fetch_one</code> 重写</td>
+</tr>
+<tr>
+<td><code>backfill_full.py</code></td>
+<td><code>_fetch_one</code> 统一委托 <code>sg._bf_fetch_one</code>，不再直存腾讯 hfq</td>
+</tr>
+<tr>
+<td><code>sync_adjust.py</code></td>
+<td>基期漂移比对改 <code>fetch_hfq_correct</code>（同口径），不再与仿射 hfq 比</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>验证</strong>：<code>sh600000 / sh600653 / sh600595</code> 重建后收益比中位 <strong>1.0000</strong>、
+涨跌停越界 <strong>0 处</strong>（同股腾讯 hfq 越界 70~167 处）；抽样 30 只 ETF/LOF
+用腾讯 qfq，越界 <strong>0</strong>；深度 2400 根。<strong>全库 <code>--all-adj --force</code> 重迁已完成</strong>
+（7103/7105 成功，2 只防缩水保留原数据，约 2 小时；日志
+<code>/tmp/opencode/migrate_basis4.log</code>）。</p>
+<h2 id="四完工复核2026-09-27-1435">四、完工复核（2026-09-27 14:35）</h2>
+<ul>
+<li><code>--check-adj --sample 300</code>：有效 297、低波动不判 3、<strong>失真 0</strong>（s 中位
+  P10/P90 全为 1.000）；</li>
+<li>全库清洗扫描（38s）：结构异常 <strong>0</strong>（修复前 107/10）、负价 <strong>0</strong>、
+  涨跌幅越界 <strong>10 只</strong>（修复前 779，余者为 PT水仙/PT金田A/吉林化工等
+  退市老股的真实历史事件）、末价失真 0、价格粘性 0；</li>
+<li>全库 <strong>12,714,846 根</strong>（受损后 12,403,617、受损前 12,685,971），
+  截断丢失的深度全部补齐且更深：<code>sz399006</code> 1600→<strong>2400</strong>（2016-11 起）、
+  <code>sh600000/sh600519/sz002241/sh510050</code> 均 2400 根；≥2400 根代码 3127 只；</li>
+<li>旧策略缓存 <code>meta</code> 表 <code>strategy:*</code> 7178 条已清空（按需重算）。</li>
+</ul>
+<p><strong>待办</strong>：重跑 v6.1.5 回测 / <code>factor_lab</code> 面板（旧口径结果作废）。</p>
+<p><strong>备选/后续</strong>：
+1. <strong>等东财恢复后验证 <code>fqt=2</code></strong> 收益率保真度，作为新浪因子的交叉校验/容灾；
+2. 若两源都不可用：改存<strong>不复权价 + 除权事件表</strong>，读取层自行复权；
+3. 过渡方案：研究/回测前用体检的 <code>s</code> 还原（不推荐，<code>s</code> 随除权变化）。</p>
+<hr>
+<p><em>生成：v6.1.5 热修⑪（2026-09-27）。不构成投资建议。</em></p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-analyzer" target="_blank" rel="noopener noreferrer">stock-analyzer</a>，原始文件 <code>reports/数据异常报告_20260927.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-analyzer/blob/main/reports/%E6%95%B0%E6%8D%AE%E5%BC%82%E5%B8%B8%E6%8A%A5%E5%91%8A_20260927.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-analyzer-overfit-check/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-analyzer · 过拟合自检</span></a>
+        <a class="pn-link pn-next" href="/docs/stock-analyzer-adjust-check/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">stock-analyzer · 复权体检</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

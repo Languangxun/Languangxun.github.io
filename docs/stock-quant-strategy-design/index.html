@@ -1,0 +1,1959 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>stock-quant · 策略设计文档 · 獨白文档终端</title>
+<meta name="description" content="所有策略 generate_signals(df) 返回与行情 df.index 对齐的 pd.Series，取值如下：">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/stock-quant-strategy-design/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="stock-quant · 策略设计文档">
+<meta property="og:description" content="所有策略 generate_signals(df) 返回与行情 df.index 对齐的 pd.Series，取值如下：">
+<meta property="og:url" content="https://languangxun.github.io/docs/stock-quant-strategy-design/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SQU · 策略工具</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-11-14</span> · <span class="mono">28 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">30</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#〇信号约定与总览" data-toc="〇信号约定与总览"><span class="toc-n mono">01</span><span class="toc-t">〇、信号约定与总览</span></a></li><li class="toc-l3"><a href="#01-信号约定" data-toc="01-信号约定"><span class="toc-n mono">·</span><span class="toc-t">0.1 信号约定</span></a></li><li class="toc-l3"><a href="#011-每日量化评分-score计算与应用" data-toc="011-每日量化评分-score计算与应用"><span class="toc-n mono">·</span><span class="toc-t">0.1.1 每日量化评分 score（计算与应用）</span></a></li><li class="toc-l3"><a href="#02-策略分类总览" data-toc="02-策略分类总览"><span class="toc-n mono">·</span><span class="toc-t">0.2 策略分类总览</span></a></li><li class="toc-l3"><a href="#03-数据来源-src" data-toc="03-数据来源-src"><span class="toc-n mono">·</span><span class="toc-t">0.3 数据来源（--src）</span></a></li><li class="toc-l3"><a href="#04-统一阈值配置squanttoml-的-toolstock-quantthresholds" data-toc="04-统一阈值配置squanttoml-的-toolstock-quantthresholds"><span class="toc-n mono">·</span><span class="toc-t">0.4 统一阈值配置（squant.toml 的 [tool.stock-quant.thresholds]）</span></a></li><li class="toc-l2"><a href="#一技术指标类策略" data-toc="一技术指标类策略"><span class="toc-n mono">02</span><span class="toc-t">一、技术指标类策略</span></a></li><li class="toc-l3"><a href="#11-ma1030-策略-macrossstrategy" data-toc="11-ma1030-策略-macrossstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.1 MA1030 策略 (MACrossStrategy)</span></a></li><li class="toc-l3"><a href="#12-ema1030-策略-emacrossstrategy" data-toc="12-ema1030-策略-emacrossstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.2 EMA1030 策略 (EMACrossStrategy)</span></a></li><li class="toc-l3"><a href="#13-macd-策略-macdstrategy" data-toc="13-macd-策略-macdstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.3 MACD 策略 (MACDStrategy)</span></a></li><li class="toc-l3"><a href="#14-rsi-策略已取消注册" data-toc="14-rsi-策略已取消注册"><span class="toc-n mono">·</span><span class="toc-t">1.4 RSI 策略（已取消注册）</span></a></li><li class="toc-l3"><a href="#15-kdj-策略-kdjstrategy" data-toc="15-kdj-策略-kdjstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.5 KDJ 策略 (KDJStrategy)</span></a></li><li class="toc-l3"><a href="#16-布林带策略-bollingerstrategy" data-toc="16-布林带策略-bollingerstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.6 布林带策略 (BollingerStrategy)</span></a></li><li class="toc-l3"><a href="#17-ma310-策略-sg1strategy" data-toc="17-ma310-策略-sg1strategy"><span class="toc-n mono">·</span><span class="toc-t">1.7 MA310 策略 (SG1Strategy)</span></a></li><li class="toc-l3"><a href="#18-ma520-策略-sg2strategy" data-toc="18-ma520-策略-sg2strategy"><span class="toc-n mono">·</span><span class="toc-t">1.8 MA520 策略 (SG2Strategy)</span></a></li><li class="toc-l3"><a href="#19-ema520-策略-sg3strategy" data-toc="19-ema520-策略-sg3strategy"><span class="toc-n mono">·</span><span class="toc-t">1.9 EMA520 策略 (SG3Strategy)</span></a></li><li class="toc-l3"><a href="#110-sar-策略-sarstrategy" data-toc="110-sar-策略-sarstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.10 SAR 策略 (SARStrategy)</span></a></li><li class="toc-l2"><a href="#二多因子类策略" data-toc="二多因子类策略"><span class="toc-n mono">03</span><span class="toc-t">二、多因子类策略</span></a></li><li class="toc-l3"><a href="#21-质价融合策略-qualityvaluefactorstrategy" data-toc="21-质价融合策略-qualityvaluefactorstrategy"><span class="toc-n mono">·</span><span class="toc-t">2.1 质价融合策略 (QualityValueFactorStrategy)</span></a></li><li class="toc-l2"><a href="#三组合类策略" data-toc="三组合类策略"><span class="toc-n mono">04</span><span class="toc-t">三、组合类策略</span></a></li><li class="toc-l3"><a href="#31-综合策略已取消注册" data-toc="31-综合策略已取消注册"><span class="toc-n mono">·</span><span class="toc-t">3.1 综合策略（已取消注册）</span></a></li><li class="toc-l3"><a href="#32-买入并持有策略-holdstrategy" data-toc="32-买入并持有策略-holdstrategy"><span class="toc-n mono">·</span><span class="toc-t">3.2 买入并持有策略 (HoldStrategy)</span></a></li><li class="toc-l3"><a href="#33-prev-策略analyze-内部计算不参与输出" data-toc="33-prev-策略analyze-内部计算不参与输出"><span class="toc-n mono">·</span><span class="toc-t">3.3 PREV 策略（analyze 内部计算，不参与输出）</span></a></li><li class="toc-l3"><a href="#34-复合策略backtest-自动追加首个买入策略跟随" data-toc="34-复合策略backtest-自动追加首个买入策略跟随"><span class="toc-n mono">·</span><span class="toc-t">3.4 复合策略（backtest 自动追加，首个买入策略跟随）</span></a></li><li class="toc-l2"><a href="#四指数专属策略" data-toc="四指数专属策略"><span class="toc-n mono">05</span><span class="toc-t">四、指数专属策略</span></a></li><li class="toc-l3"><a href="#41-动量分层策略-momentumtieredstrategy" data-toc="41-动量分层策略-momentumtieredstrategy"><span class="toc-n mono">·</span><span class="toc-t">4.1 动量分层策略 (MomentumTieredStrategy)</span></a></li><li class="toc-l3"><a href="#42-波动率择时策略-volatilitytimingstrategy" data-toc="42-波动率择时策略-volatilitytimingstrategy"><span class="toc-n mono">·</span><span class="toc-t">4.2 波动率择时策略 (VolatilityTimingStrategy)</span></a></li><li class="toc-l3"><a href="#43-涨跌比确认策略-breadthconfirmationstrategy" data-toc="43-涨跌比确认策略-breadthconfirmationstrategy"><span class="toc-n mono">·</span><span class="toc-t">4.3 涨跌比确认策略 (BreadthConfirmationStrategy)</span></a></li><li class="toc-l2"><a href="#五信号生成方式汇总对比" data-toc="五信号生成方式汇总对比"><span class="toc-n mono">06</span><span class="toc-t">五、信号生成方式汇总对比</span></a></li><li class="toc-l2"><a href="#六遗留策略说明" data-toc="六遗留策略说明"><span class="toc-n mono">07</span><span class="toc-t">六、遗留策略说明</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SQU</span><span class="slash">/</span><span class="zh">TOOLS · 策略工具</span>
+        </div>
+        <h1 class="doc-title">stock-quant · 策略设计文档</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-folder"></use></svg><span class="mono">SQU</span><span class="meta-zh">stock-quant</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-11-14</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">28</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">39.4</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">07</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">30</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#〇信号约定与总览" data-toc="〇信号约定与总览"><span class="toc-n mono">01</span><span class="toc-t">〇、信号约定与总览</span></a></li><li class="toc-l3"><a href="#01-信号约定" data-toc="01-信号约定"><span class="toc-n mono">·</span><span class="toc-t">0.1 信号约定</span></a></li><li class="toc-l3"><a href="#011-每日量化评分-score计算与应用" data-toc="011-每日量化评分-score计算与应用"><span class="toc-n mono">·</span><span class="toc-t">0.1.1 每日量化评分 score（计算与应用）</span></a></li><li class="toc-l3"><a href="#02-策略分类总览" data-toc="02-策略分类总览"><span class="toc-n mono">·</span><span class="toc-t">0.2 策略分类总览</span></a></li><li class="toc-l3"><a href="#03-数据来源-src" data-toc="03-数据来源-src"><span class="toc-n mono">·</span><span class="toc-t">0.3 数据来源（--src）</span></a></li><li class="toc-l3"><a href="#04-统一阈值配置squanttoml-的-toolstock-quantthresholds" data-toc="04-统一阈值配置squanttoml-的-toolstock-quantthresholds"><span class="toc-n mono">·</span><span class="toc-t">0.4 统一阈值配置（squant.toml 的 [tool.stock-quant.thresholds]）</span></a></li><li class="toc-l2"><a href="#一技术指标类策略" data-toc="一技术指标类策略"><span class="toc-n mono">02</span><span class="toc-t">一、技术指标类策略</span></a></li><li class="toc-l3"><a href="#11-ma1030-策略-macrossstrategy" data-toc="11-ma1030-策略-macrossstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.1 MA1030 策略 (MACrossStrategy)</span></a></li><li class="toc-l3"><a href="#12-ema1030-策略-emacrossstrategy" data-toc="12-ema1030-策略-emacrossstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.2 EMA1030 策略 (EMACrossStrategy)</span></a></li><li class="toc-l3"><a href="#13-macd-策略-macdstrategy" data-toc="13-macd-策略-macdstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.3 MACD 策略 (MACDStrategy)</span></a></li><li class="toc-l3"><a href="#14-rsi-策略已取消注册" data-toc="14-rsi-策略已取消注册"><span class="toc-n mono">·</span><span class="toc-t">1.4 RSI 策略（已取消注册）</span></a></li><li class="toc-l3"><a href="#15-kdj-策略-kdjstrategy" data-toc="15-kdj-策略-kdjstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.5 KDJ 策略 (KDJStrategy)</span></a></li><li class="toc-l3"><a href="#16-布林带策略-bollingerstrategy" data-toc="16-布林带策略-bollingerstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.6 布林带策略 (BollingerStrategy)</span></a></li><li class="toc-l3"><a href="#17-ma310-策略-sg1strategy" data-toc="17-ma310-策略-sg1strategy"><span class="toc-n mono">·</span><span class="toc-t">1.7 MA310 策略 (SG1Strategy)</span></a></li><li class="toc-l3"><a href="#18-ma520-策略-sg2strategy" data-toc="18-ma520-策略-sg2strategy"><span class="toc-n mono">·</span><span class="toc-t">1.8 MA520 策略 (SG2Strategy)</span></a></li><li class="toc-l3"><a href="#19-ema520-策略-sg3strategy" data-toc="19-ema520-策略-sg3strategy"><span class="toc-n mono">·</span><span class="toc-t">1.9 EMA520 策略 (SG3Strategy)</span></a></li><li class="toc-l3"><a href="#110-sar-策略-sarstrategy" data-toc="110-sar-策略-sarstrategy"><span class="toc-n mono">·</span><span class="toc-t">1.10 SAR 策略 (SARStrategy)</span></a></li><li class="toc-l2"><a href="#二多因子类策略" data-toc="二多因子类策略"><span class="toc-n mono">03</span><span class="toc-t">二、多因子类策略</span></a></li><li class="toc-l3"><a href="#21-质价融合策略-qualityvaluefactorstrategy" data-toc="21-质价融合策略-qualityvaluefactorstrategy"><span class="toc-n mono">·</span><span class="toc-t">2.1 质价融合策略 (QualityValueFactorStrategy)</span></a></li><li class="toc-l2"><a href="#三组合类策略" data-toc="三组合类策略"><span class="toc-n mono">04</span><span class="toc-t">三、组合类策略</span></a></li><li class="toc-l3"><a href="#31-综合策略已取消注册" data-toc="31-综合策略已取消注册"><span class="toc-n mono">·</span><span class="toc-t">3.1 综合策略（已取消注册）</span></a></li><li class="toc-l3"><a href="#32-买入并持有策略-holdstrategy" data-toc="32-买入并持有策略-holdstrategy"><span class="toc-n mono">·</span><span class="toc-t">3.2 买入并持有策略 (HoldStrategy)</span></a></li><li class="toc-l3"><a href="#33-prev-策略analyze-内部计算不参与输出" data-toc="33-prev-策略analyze-内部计算不参与输出"><span class="toc-n mono">·</span><span class="toc-t">3.3 PREV 策略（analyze 内部计算，不参与输出）</span></a></li><li class="toc-l3"><a href="#34-复合策略backtest-自动追加首个买入策略跟随" data-toc="34-复合策略backtest-自动追加首个买入策略跟随"><span class="toc-n mono">·</span><span class="toc-t">3.4 复合策略（backtest 自动追加，首个买入策略跟随）</span></a></li><li class="toc-l2"><a href="#四指数专属策略" data-toc="四指数专属策略"><span class="toc-n mono">05</span><span class="toc-t">四、指数专属策略</span></a></li><li class="toc-l3"><a href="#41-动量分层策略-momentumtieredstrategy" data-toc="41-动量分层策略-momentumtieredstrategy"><span class="toc-n mono">·</span><span class="toc-t">4.1 动量分层策略 (MomentumTieredStrategy)</span></a></li><li class="toc-l3"><a href="#42-波动率择时策略-volatilitytimingstrategy" data-toc="42-波动率择时策略-volatilitytimingstrategy"><span class="toc-n mono">·</span><span class="toc-t">4.2 波动率择时策略 (VolatilityTimingStrategy)</span></a></li><li class="toc-l3"><a href="#43-涨跌比确认策略-breadthconfirmationstrategy" data-toc="43-涨跌比确认策略-breadthconfirmationstrategy"><span class="toc-n mono">·</span><span class="toc-t">4.3 涨跌比确认策略 (BreadthConfirmationStrategy)</span></a></li><li class="toc-l2"><a href="#五信号生成方式汇总对比" data-toc="五信号生成方式汇总对比"><span class="toc-n mono">06</span><span class="toc-t">五、信号生成方式汇总对比</span></a></li><li class="toc-l2"><a href="#六遗留策略说明" data-toc="六遗留策略说明"><span class="toc-n mono">07</span><span class="toc-t">六、遗留策略说明</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p>基于 <code>strategies/</code> 目录下各策略源码分析生成，覆盖所有已注册策略。
+策略注册表见 <code>main.py</code> 中的 <code>STRATEGY_MAP</code> / <code>INDEX_STRATEGY_MAP</code> / <code>ETF_STRATEGY_MAP</code>。</p>
+</blockquote>
+<hr>
+<h2 id="〇信号约定与总览">〇、信号约定与总览</h2>
+<h3 id="01-信号约定">0.1 信号约定</h3>
+<p>所有策略 <code>generate_signals(df)</code> 返回与行情 <code>df.index</code> 对齐的 <code>pd.Series</code>，取值如下：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号值</th>
+<th>含义</th>
+<th>报告中显示</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>1</code></td>
+<td>买入</td>
+<td>买（绿色/红色加粗，视上下文）</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>0</code></td>
+<td>观望</td>
+<td>观</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>-1</code></td>
+<td>卖出</td>
+<td>卖</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>信号值约定</strong>：买入 <code>+1</code>、卖出 <code>-1</code>、观望 <code>0</code>。
+<strong>每日量化评分 <code>signals.attrs["score"]</code></strong>：详见 0.1.1。
+回测中（fraction 模式）仓位水平 <code>in_position</code> 为 0~1 浮点数，按 <code>±1</code> 累加/递减并封顶：<code>in_position&lt;1</code> 时买入、<code>&gt;0</code> 时卖出。</p>
+<p>质价融合策略会额外在 <code>signals.attrs</code> 中附加 <code>combined_score</code>（综合得分）、<code>z_score</code>（Z 分数）与 <code>stock_type</code>（标的类型）。</p>
+<p><strong>RSI 过滤已内置</strong>：MA1030 / EMA1030 / MACD / BOLL / MA310 / MA520 / EMA520 的买入条件统一附加
+<code>RSI &lt; MIN_RSI_THRESHOLD</code>（且条件），卖出条件统一附加 <code>或 RSI &gt; MAX_RSI_THRESHOLD</code>（RSI 优先取 <code>RSI14</code>，
+缺失时用 <code>calc_rsi(df,14)</code> 现算）。阈值来自 <code>squant.toml</code> 的 <code>[tool.stock-quant.thresholds]</code>（见 0.4），因此独立的 RSI 策略已取消注册。</p>
+<p><strong>全局买入附加条件</strong>：所有策略的买入信号（<code>&gt;0</code>）统一附加「当日涨幅 &lt; 9.9%」。若 <code>close.pct_change() &gt;= 9.9%</code>，
+该日买入信号被置为观望；卖出/观望信号不受影响。该过滤在信号生成后集中执行（<code>_filter_buy_on_big_gain</code>），
+覆盖回测、扫描、对比、分析、单持仓轮动及次日预测等所有信号入口。</p>
+<p><strong>SAR 买入过滤（<code>SAR_CHECK</code>）</strong>：<code>SAR_CHECK=1</code> 时，除 SAR 策略外的所有策略（含 PREV/复合策略等派生信号）
+的买入信号统一附加「当日 <code>SAR &lt; close</code>」；<code>SAR_CHECK=0</code> 时不检查 SAR。BOLL/SG/MACD 在策略内部同步该条件，
+其余策略在信号生成后外部过滤，避免被过滤的买入影响持仓状态。</p>
+<p><strong>BOLL EMA60 买入过滤（<code>EMA60_CHECK</code>）</strong>：<code>EMA60_CHECK=1</code> 时，BOLL 的买入信号附加
+「当日 <code>EMA60 &lt; close</code>」条件；<code>EMA60_CHECK=0</code> 时不检查 EMA60。</p>
+<p><strong>BOLL ADX 买入过滤（<code>ADX_CHECK</code>）</strong>：<code>ADX_CHECK=1</code> 时，BOLL 的买入信号附加
+「当日 <code>ADX &gt; 20</code>」条件；<code>ADX_CHECK=0</code> 时不检查 ADX。</p>
+<p><strong>全局指数过滤（<code>INDEX_CHECK</code>）</strong>：
+<code>0</code>=不检查；<code>1</code>=所有策略（含 SAR、PREV/复合策略等派生信号）买入需「上证指数收盘 &gt; 上证指数 5 日均线」；
+<code>2</code>=买入需「上证指数收盘 &gt; 上证指数 5 日均线 <strong>或</strong> 个股收盘 &gt; 个股 5 日均线」。
+BOLL/SG/MACD 在策略内部同步该条件，其余策略在信号生成后外部过滤。</p>
+<p><strong>信号序号与 <code>--seqnum/-sn</code>（仅 BOLL 生效）</strong>：买入信号序号表示「自上次卖出以来第几次买入信号」
+（首次为 1）。任何卖出信号（无论持仓还是空仓）都会重置计数；入场时刻本身也视为刚执行了一次卖出，
+入场后的买入信号重新从 1 计数。<code>N=0</code> 表示不过滤；<code>N&gt;0</code> 时仅保留第 N 次买入信号，其余买入按观望处理；
+卖出信号不受影响、始终保留。<strong>其它策略忽略该选项，始终按 <code>N=0</code> 处理。</strong></p>
+<p><strong>最大持股天数 <code>--maxholddays N</code></strong>：自建仓后的首次买入开始按交易日计数，持仓期间重复买入不会重置计时；
+持有时间<strong>超过 N 个交易日、收盘价低于 BOLL 中线且持仓期最大回撤 &gt;10%</strong> 时才生成卖出信号。未持仓时的买入视为新建仓；<code>N</code> 缺省表示不限制。</p>
+<p><strong>in_pos 同步</strong>：BOLL / SG1 / SG2 / SG3 在 <code>generate_signals</code> 内部直接应用「当日涨幅 &lt; 9.9%」
+过滤（BOLL 还同步 <code>-sn</code>），<code>in_pos</code> 只在买入信号实际生效后置位。被过滤的买入不会被视为已入场，
+因此不会抑制后续买入，也不会产生依赖未入场持仓的孤立卖出（例如 2026-07-21 涨幅超限被取消后，
+不应再出现由该笔持仓推导出的 2026-10-12 回撤止损卖出）。BOLL 的序号按原始买入信号计数（包含被涨幅过滤的买入），
+以便 <code>-sn 2</code> 能选中同一卖出周期内的第 2 个买入条件。</p>
+<p><strong>注意</strong>：若一个「卖出→买入」区间内只有一个买入信号，<code>-sn N&gt;1</code> 仍不会产生交易；只有存在多个买入条件时
+（如 000333 BOLL 的 2026-03-24 与 2026-03-31）才能正常触发。</p>
+</blockquote>
+<h3 id="011-每日量化评分-score计算与应用">0.1.1 每日量化评分 score（计算与应用）</h3>
+<h4 id="数据结构">数据结构</h4>
+<p>每个策略返回的 <code>signals</code> 除了买卖值外，还会附带：</p>
+<div class="hl"><pre><span></span><code><span class="n">signals</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s1">'score'</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+    <span class="n">data</span><span class="o">=...</span><span class="p">,</span>              <span class="c1"># 每日评分</span>
+    <span class="n">index</span><span class="o">=</span><span class="n">signals</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>   <span class="c1"># 与信号/行情索引一致</span>
+    <span class="n">dtype</span><span class="o">=</span><span class="s1">'int64'</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div>
+
+<ul>
+<li>类型：<code>pandas.Series</code>，整数；</li>
+<li>索引：与 <code>signals.index</code>、<code>df.index</code> 对齐；</li>
+<li>范围：不固定为 <code>-100~100</code>，按各指标实际累加结果为准；</li>
+<li>当前不写入数据库，只存在于内存中的 <code>signals.attrs</code>。</li>
+<li>同时附加 <code>signals.attrs['score_detail']</code>，为与信号同索引的文本 Series，
+  格式如 <code>+MA,EMA；-KDJ</code>，用于展示每日加减分来源；没有正/负贡献时不显示对应符号。</li>
+</ul>
+<h4 id="计算公式">计算公式</h4>
+<div class="hl"><pre><span></span><code>score_t = Σ component_i(t)
+</code></pre></div>
+
+<p>每个独立指标贡献 <code>-1 / 0 / +1</code>，直接累加，不缩放、不裁剪：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>加分条件（+1）</th>
+<th>减分条件（-1）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MA</td>
+<td><code>price &gt; MA5 &gt; MA10</code></td>
+<td><code>price &lt; MA5 &lt; MA10</code></td>
+</tr>
+<tr>
+<td>EMA</td>
+<td><code>price &gt; EMA12 &gt; EMA26</code></td>
+<td><code>price &lt; EMA12 &lt; EMA26</code></td>
+</tr>
+<tr>
+<td>DMI</td>
+<td><code>25 &lt; ADX &lt; 50</code> 且 <code>+DI &gt; -DI</code></td>
+<td><code>25 &lt; ADX &lt; 50</code> 且 <code>+DI &lt; -DI</code></td>
+</tr>
+<tr>
+<td>AMT</td>
+<td>amount 近5日新高且 price 近5日新高</td>
+<td>amount 近5日新高且 price 近5日新低</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td><code>RSI &lt; 30</code></td>
+<td><code>RSI &gt; 70</code></td>
+</tr>
+<tr>
+<td>WR</td>
+<td>正向 WR &gt; 80（超卖）</td>
+<td>正向 WR &lt; 20（超买）</td>
+</tr>
+<tr>
+<td>SAR</td>
+<td><code>price &gt; SAR</code></td>
+<td><code>price &lt; SAR</code></td>
+</tr>
+<tr>
+<td>PE</td>
+<td><code>0 &lt; PE &lt; 50</code></td>
+<td><code>PE &lt; 0</code>（亏损）</td>
+</tr>
+<tr>
+<td>KDJ</td>
+<td><code>K &lt; 20</code> 或 <code>J &lt; 0</code></td>
+<td><code>D &gt; 80</code> 或 <code>J &gt; 100</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>补充规则：</p>
+<ul>
+<li>AMOUNT 指标已取消：资金放大不能确定买卖方向，因此不再参与评分。</li>
+<li>内部 <code>WR14</code> 为 <code>-100~0</code> 方向，计算时先取反为正向 <code>0~100</code>；</li>
+<li>正向 WR &gt; 80 表示收盘靠近区间低点（超卖），记 +1；</li>
+<li>正向 WR &lt; 20 表示收盘靠近区间高点（超买），记 -1。</li>
+<li>PE 优先读取 <code>valuation_history.pe_ttm</code>：</li>
+<li>先按推断的资产类型查询；</li>
+<li>查不到时回退 <code>asset_type='stock'</code>；</li>
+<li>无 PE 数据时该分量记 0。</li>
+<li>任一指标缺失时，对应分量记 0，不影响其他分量。</li>
+</ul>
+<h4 id="应用位置">应用位置</h4>
+<ol>
+<li><strong>策略信号</strong>：所有策略及 PREV/复合策略的信号都会附加 <code>score</code>。</li>
+<li><strong>Analyze 控制台/HTML</strong>：
+   - 逐策略信号和策略排名显示 <code>买入 (+3)</code> 形式；
+   - 最新信号表列顺序为：<code>股票代码名称 | 最新价格 | 各策略... | 评分 | 评分详情</code>。</li>
+<li><strong>Scan 控制台/HTML</strong>：
+   - 多策略和单策略扫描结果均包含“评分”和“评分详情”列；
+   - 评分详情格式：<code>+MA,EMA；-KDJ</code>；没有“+”或“-”项时不显示对应符号；
+   - 排序规则为：买 &gt; 卖 &gt; 观望，同组按 <code>score</code> 从大到小。</li>
+<li><strong>分析参考</strong>：
+   - <code>score</code> 当前不参与买卖信号的生成；
+   - 仅用于对买卖信号做进一步参考、排序和展示。</li>
+</ol>
+<h4 id="与-combined_score-z_score-的区别">与 <code>combined_score</code> / <code>z_score</code> 的区别</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>属性</th>
+<th>来源</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>score</code></td>
+<td><code>core/scoring.py</code></td>
+<td>9 个独立技术指标直接累加的整数评分</td>
+</tr>
+<tr>
+<td><code>combined_score</code></td>
+<td>质价融合策略</td>
+<td>估值/质量/筹码/增减持/波动率加权得分，0~1</td>
+</tr>
+<tr>
+<td><code>z_score</code></td>
+<td>质价融合策略、复合策略</td>
+<td>对综合得分/加权信号做滚动标准化后的 Z 分数</td>
+</tr>
+</tbody>
+</table></div>
+<p>三者用途不同，不要混用。</p>
+<h4 id="代码位置">代码位置</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>评分计算</td>
+<td><code>core/scoring.py:compute_daily_score()</code></td>
+</tr>
+<tr>
+<td>附加到信号</td>
+<td><code>main.py:_attach_daily_score()</code></td>
+</tr>
+<tr>
+<td>读取最新评分</td>
+<td><code>main.py:_get_latest_score()</code></td>
+</tr>
+<tr>
+<td>读取最新评分详情</td>
+<td><code>main.py:_get_latest_score_detail()</code></td>
+</tr>
+<tr>
+<td>显示格式</td>
+<td><code>main.py:_score_suffix()</code></td>
+</tr>
+<tr>
+<td>最新信号表评分列</td>
+<td><code>main.py:_build_signal_table()</code></td>
+</tr>
+<tr>
+<td>Scan 评分列</td>
+<td><code>main.py:_scan_single()</code> / <code>_scan_multi()</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="02-策略分类总览">0.2 策略分类总览</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>分类</th>
+<th>策略（显示名）</th>
+<th>注册 key</th>
+<th>适用标的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技术指标类</td>
+<td>MA1030 策略</td>
+<td><code>ma1030</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>EMA1030 策略</td>
+<td><code>ema1030</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>MACD 策略</td>
+<td><code>macd</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>MACD1 策略（MACD 参数 6/13/5 版本）</td>
+<td><code>macd1</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>KDJ 策略</td>
+<td><code>kdj</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>SAR 抛物线转向策略</td>
+<td><code>sar</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>布林带策略</td>
+<td><code>boll</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>MA310 策略（MA3/MA10交叉·严格买入）</td>
+<td><code>ma310</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>MA520 策略（MA5/MA20交叉·严格买入）</td>
+<td><code>ma520</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>技术指标类</td>
+<td>EMA520 策略（EMA5/EMA20交叉·严格买入）</td>
+<td><code>ema520</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>多因子类</td>
+<td>质价融合策略</td>
+<td><code>quality_value</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>基准对照</td>
+<td>买入并持有策略</td>
+<td><code>hold</code></td>
+<td>个股 / ETF</td>
+</tr>
+<tr>
+<td>指数专属</td>
+<td>动量分层策略</td>
+<td><code>momentum</code></td>
+<td>指数</td>
+</tr>
+<tr>
+<td>指数专属</td>
+<td>波动率择时策略</td>
+<td><code>volatility</code></td>
+<td>指数</td>
+</tr>
+<tr>
+<td>指数专属</td>
+<td>涨跌比确认策略</td>
+<td><code>breadth</code></td>
+<td>指数</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><code>-g all</code> 展开为 <code>ALL_SELECTION = ['ema1030','macd','boll','kdj','sar','ema520','hold']</code>，<strong>不含 <code>ma1030</code> / <code>ma310</code> / <code>ma520</code></strong>（仍可通过 <code>-g ma1030</code> 等单独指定）。ETF 模式的 <code>-g all</code> 另含 <code>quality_value</code>。
+全量注册表 <code>ALL_STRATEGIES</code> 仍保留 <code>ma1030</code> / <code>ma310</code> / <code>ma520</code>，供 <code>compare</code> 使用。
+<code>analyze</code> 命令除 <code>-g</code> 所选策略外，会在<strong>内部计算 PREV 策略</strong>作为参考，但不再加入屏幕/HTML/通知输出（见 3.3）。
+<code>backtest</code> 命令除 <code>-g</code> 所选策略外，还会<strong>自动追加复合策略</strong>（key <code>combo</code>，见 3.4）。
+RSI 策略与加权投票综合策略（<code>composite</code>）已不再注册到 CLI（见第六节）。</p>
+</blockquote>
+<h3 id="03-数据来源-src">0.3 数据来源（<code>--src</code>）</h3>
+<p>行情数据由 <code>DataFetcher</code> 获取，通过 <code>--src</code> 指定数据通道：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;"><code>--src</code></th>
+<th>取数方式</th>
+<th>失败回退</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>auto</code>（默认）</td>
+<td>启动时对 sina / baostock / eastmoney 并行测速，取最先响应的源；起始日早于 <code>2023-01-01</code> 时用 baostock / eastmoney / akshare</td>
+<td>按固定顺序回退</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>sina</code></td>
+<td>新浪 K 线 API（原始价，约 1000 条）</td>
+<td>Baostock → 东方财富 → akshare</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>baostock</code></td>
+<td>Baostock（<code>adjustflag=3</code>，原始价）</td>
+<td>新浪 → 东方财富 → akshare</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>eastmoney</code></td>
+<td>东方财富 K 线 API（<code>fqt=0</code>，原始价）</td>
+<td>新浪 → Baostock → akshare</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>akshare</code></td>
+<td>akshare 新浪日线（<code>stock_zh_a_daily</code>，原始价，长历史）</td>
+<td>新浪 → Baostock → 东方财富</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong><code>auto</code> 测速规则</strong>：软件启动后并行访问三个站点（sina/eastmoney 取 K 线接口、baostock 取 TCP 连接耗时），一旦有源最先成功返回即中断其余测速并选用该源；其余源只作失败回退，不再做速度排名。<code>akshare</code> 作为长历史兜底源排在最后。</li>
+<li><strong>历史区间限制</strong>：起始日期早于 <code>2023-01-01</code> 时，sina 的约 1000 条上限无法覆盖，自动排除 sina，改用 baostock / eastmoney / akshare（后两者可覆盖长历史）。</li>
+<li><strong>所有网络源只返回原始价</strong>：复权在读取后于内存中完成，默认前复权（qfq）。</li>
+<li><strong>结束日期为当天</strong>：直接走网络获取全部原始 K 线，不读写数据库。</li>
+<li><strong>结束日期非当天</strong>：先读数据库原始 K 线（<code>daily_kline.adjust_type='raw'</code>），检查起始/结束偏差与 &gt;3 天中间间隙，仅对缺失时段走网络补齐并回写数据库，最后统一内存复权。</li>
+<li><code>eastmoney</code> 不提供股票列表接口；<code>scan</code> / 随机抽样会回退到其它通道。</li>
+<li><strong>回测 HTML 报告</strong>在概要区显示本次实际使用的数据来源（如 <code>sina</code>、<code>db</code>、<code>db+network</code>；批量回测可能显示 <code>sina, baostock</code>）。</li>
+<li>适用于 <code>analyze</code> / <code>scan</code> / <code>backtest</code> / <code>compare</code> / <code>indicators</code>；<code>strategy_rank_test.py</code> 亦支持 <code>--src</code> 并透传给 <code>backtest</code>。</li>
+<li>数据获取起点 = 分析/回测 <code>start</code> 前推 90 自然日（<code>_ANALYSIS_WARMUP_DAYS</code>）以正确计算指标，计算后截断回 <code>start</code>。</li>
+<li><strong>股票列表同样遵守 <code>--src</code></strong>：<code>get_stock_list()</code> 首选源失败时自动切换备用源；sina 走行情中心分页，
+  baostock 走最近交易日全市场快照。Baostock 不提供总市值，<code>--nolowcap</code>/市值排序在该源下不生效并给出警告。</li>
+<li>实现见 <code>core/data_fetcher.py</code>（<code>set_primary_source</code> / <code>_get_a_stock_data</code> / <code>get_stock_list</code>），数据格式详见 <code>doc/data_structure.md</code>。</li>
+</ul>
+<h3 id="04-统一阈值配置squanttoml-的-toolstock-quantthresholds">0.4 统一阈值配置（<code>squant.toml</code> 的 <code>[tool.stock-quant.thresholds]</code>）</h3>
+<p>阈值集中在 <code>squant.toml</code> 的 <code>[tool.stock-quant.thresholds]</code> 节，策略未显式传参时自动读取（<code>core/thresholds.py</code>），<strong>以配置当前值为准</strong>：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配置项</th>
+<th style="text-align: center;">代码回退默认</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MAX_DRAWDWON_THRESHOLD</code></td>
+<td style="text-align: center;">15</td>
+<td>最大回撤止损阈值（百分比）：买入后自最高收盘价回撤 ≥ 该值 → 卖出（<strong>或</strong>条件）</td>
+</tr>
+<tr>
+<td><code>MAX_RSI_THRESHOLD</code></td>
+<td style="text-align: center;">85</td>
+<td>RSI 卖出阈值：<code>RSI &gt; 该值</code> → 卖出（<strong>或</strong>条件）</td>
+</tr>
+<tr>
+<td><code>MIN_RSI_THRESHOLD</code></td>
+<td style="text-align: center;">25</td>
+<td>RSI 买入阈值：<code>RSI &lt; 该值</code> → 允许买入（<strong>且</strong>条件）</td>
+</tr>
+<tr>
+<td><code>PE_THRESHOLD</code></td>
+<td style="text-align: center;">100</td>
+<td><code>scan</code> 选股 PE 上限：<code>PE &gt; 该值</code> 剔除（不参与策略信号）</td>
+</tr>
+<tr>
+<td><code>BOLL_SQUEEZE_SCALE</code></td>
+<td style="text-align: center;">0.2</td>
+<td>BOLL 挤压判定比例因子：<code>bbw &lt;= bbw_pctl × 该值</code></td>
+</tr>
+<tr>
+<td><code>BOLL_EXTRAWIDE_SCALE</code></td>
+<td style="text-align: center;">1.2</td>
+<td>BOLL 极端宽判定比例因子：<code>bbw &gt;= bbw_pctl × 该值</code></td>
+</tr>
+<tr>
+<td><code>SAR_CHECK</code></td>
+<td style="text-align: center;">0</td>
+<td>买入 SAR 过滤开关：<code>1</code>=除 SAR 策略外，买入需 <code>SAR &lt; close</code>；<code>0</code>=不检查</td>
+</tr>
+<tr>
+<td><code>EMA60_CHECK</code></td>
+<td style="text-align: center;">0</td>
+<td>BOLL 买入 EMA60 过滤开关：<code>1</code>=买入需 <code>EMA60 &lt; close</code>；<code>0</code>=不检查</td>
+</tr>
+<tr>
+<td><code>ADX_CHECK</code></td>
+<td style="text-align: center;">0</td>
+<td>BOLL 买入 ADX 过滤开关：<code>1</code>=买入需 <code>ADX &gt; 20</code>；<code>0</code>=不检查</td>
+</tr>
+<tr>
+<td><code>INDEX_CHECK</code></td>
+<td style="text-align: center;">0</td>
+<td>全局买入指数过滤：<code>0</code>=不检查；<code>1</code>=上证指数收盘 &gt; 指数 MA5；<code>2</code>=指数 MA5 或个股 MA5</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>生效策略：MA1030 / EMA1030 / MACD / BOLL / MA310 / MA520 / EMA520（以及历史 <code>RSIStrategy</code>）。
+  <code>BOLL_SQUEEZE_SCALE</code> / <code>BOLL_EXTRAWIDE_SCALE</code> / <code>bbw_lookback</code> 当前不生效（BOLL 带宽过滤已停用）。</li>
+<li>构造参数显式传入时以传入值为准；传 <code>None</code> 表示禁用该过滤（如显式传 <code>max_drawdown=None</code> 禁用回撤止损）。</li>
+<li>加载结果在进程内缓存，修改配置后需重新启动进程生效。</li>
+</ul>
+<hr>
+<h2 id="一技术指标类策略">一、技术指标类策略</h2>
+<h3 id="11-ma1030-策略-macrossstrategy">1.1 MA1030 策略 (MACrossStrategy)</h3>
+<p><strong>定位：</strong> 经典趋势跟踪，适用于有明显趋势的市场。</p>
+<p><strong>因子（指标）选择</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: center;">周期</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>快线 <code>fast_ma</code></td>
+<td style="text-align: center;">10</td>
+<td>短期 SMA，反映近期价格</td>
+</tr>
+<tr>
+<td>慢线 <code>slow_ma</code></td>
+<td style="text-align: center;">30</td>
+<td>中期 SMA，反映趋势方向</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td style="text-align: center;">14</td>
+<td>相对强弱，用于买卖过滤</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td>金叉（<code>fast_ma.shift(1) &lt;= slow_ma.shift(1)</code> 且 <code>fast_ma &gt; slow_ma</code>）且 <code>RSI &lt; MIN_RSI_THRESHOLD</code></td>
+<td>金叉 + 未过热</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td>死叉（<code>fast_ma.shift(1) &gt;= slow_ma.shift(1)</code> 且 <code>fast_ma &lt; slow_ma</code>）<strong>或</strong> <code>RSI &gt; MAX_RSI_THRESHOLD</code></td>
+<td>死叉或 RSI 超买</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>其余</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fast_period</code></td>
+<td style="text-align: center;">10</td>
+<td>快线周期</td>
+</tr>
+<tr>
+<td><code>slow_period</code></td>
+<td style="text-align: center;">30</td>
+<td>慢线周期</td>
+</tr>
+<tr>
+<td><code>rsi_buy_max</code></td>
+<td style="text-align: center;">配置 <code>MIN_RSI_THRESHOLD</code></td>
+<td>买入附加条件 <code>RSI &lt; MIN_RSI_THRESHOLD</code>（<code>None</code> 不启用）</td>
+</tr>
+<tr>
+<td><code>rsi_sell_min</code></td>
+<td style="text-align: center;">配置 <code>MAX_RSI_THRESHOLD</code></td>
+<td>卖出附加条件 <code>RSI &gt; MAX_RSI_THRESHOLD</code>（<code>None</code> 不启用）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点：</strong> 用 <code>shift(1)</code> 检测交叉的"边沿"而非"状态"，仅在交叉发生当日出信号，其余交易日保持观望，避免重复信号。买入附加 <code>RSI &lt; MIN_RSI_THRESHOLD</code>，以过滤过热追高。ETF 版参数为 MA10/MA40。</p>
+<hr>
+<h3 id="12-ema1030-策略-emacrossstrategy">1.2 EMA1030 策略 (EMACrossStrategy)</h3>
+<p><strong>定位：</strong> 与 ma1030 类似，仅将快慢均线由 SMA 换成 EMA（指数移动平均）。EMA 对近期价格赋予更高权重、反应更快。</p>
+<p><strong>因子（指标）选择</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: center;">周期</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>快线 <code>fast_ema</code></td>
+<td style="text-align: center;">10</td>
+<td>短期 EMA，反映近期价格</td>
+</tr>
+<tr>
+<td>慢线 <code>slow_ema</code></td>
+<td style="text-align: center;">30</td>
+<td>中期 EMA，反映趋势方向</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td style="text-align: center;">14</td>
+<td>相对强弱，用于买卖过滤</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td>金叉（<code>fast_ema.shift(1) &lt;= slow_ema.shift(1)</code> 且 <code>fast_ema &gt; slow_ema</code>）且 <code>RSI &lt; MIN_RSI_THRESHOLD</code></td>
+<td>金叉 + 未过热</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td>死叉（<code>fast_ema.shift(1) &gt;= slow_ema.shift(1)</code> 且 <code>fast_ema &lt; slow_ema</code>）<strong>或</strong> <code>RSI &gt; MAX_RSI_THRESHOLD</code></td>
+<td>死叉或 RSI 超买</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>其余</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fast_period</code></td>
+<td style="text-align: center;">10</td>
+<td>快线周期</td>
+</tr>
+<tr>
+<td><code>slow_period</code></td>
+<td style="text-align: center;">30</td>
+<td>慢线周期</td>
+</tr>
+<tr>
+<td><code>rsi_buy_max</code></td>
+<td style="text-align: center;">配置 <code>MIN_RSI_THRESHOLD</code></td>
+<td>买入附加条件 <code>RSI &lt; MIN_RSI_THRESHOLD</code></td>
+</tr>
+<tr>
+<td><code>rsi_sell_min</code></td>
+<td style="text-align: center;">配置 <code>MAX_RSI_THRESHOLD</code></td>
+<td>卖出附加条件 <code>RSI &gt; MAX_RSI_THRESHOLD</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h3 id="13-macd-策略-macdstrategy">1.3 MACD 策略 (MACDStrategy)</h3>
+<p><strong>定位：</strong> 趋势跟踪动量策略，通过快慢 EMA 差值反映趋势强度与方向变化。</p>
+<p><strong>因子（指标）选择</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>计算</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DIF</td>
+<td>EMA12 - EMA26</td>
+<td>快慢线差，动量核心</td>
+</tr>
+<tr>
+<td>DEA</td>
+<td>DIF 的 9 日 EMA</td>
+<td>信号线</td>
+</tr>
+<tr>
+<td>MACD 柱</td>
+<td>2 × (DIF - DEA)</td>
+<td>动能强弱</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td>14</td>
+<td>相对强弱，用于买卖过滤</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td><code>DIF.shift(1) &lt;= DEA.shift(1)</code> 且 <code>DIF &gt; DEA</code> 且 <code>RSI &lt; MIN_RSI_THRESHOLD</code></td>
+<td>金叉 + 未过热</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td>死叉（<code>DIF.shift(1) &gt;= DEA.shift(1)</code> 且 <code>DIF &lt; DEA</code>）<strong>或</strong> <code>RSI &gt; MAX_RSI_THRESHOLD</code>；<strong>或</strong> 买入后自最高收盘价回撤 ≥ <code>MAX_DRAWDWON_THRESHOLD</code></td>
+<td>死叉/RSI 超买或回撤止损</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>其余</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fast</code></td>
+<td style="text-align: center;">12</td>
+<td>快速 EMA 周期</td>
+</tr>
+<tr>
+<td><code>slow</code></td>
+<td style="text-align: center;">26</td>
+<td>慢速 EMA 周期</td>
+</tr>
+<tr>
+<td><code>signal</code></td>
+<td style="text-align: center;">9</td>
+<td>DEA 信号线周期</td>
+</tr>
+<tr>
+<td><code>rsi_buy_max</code></td>
+<td style="text-align: center;">配置 <code>MIN_RSI_THRESHOLD</code></td>
+<td>买入附加条件 <code>RSI &lt; MIN_RSI_THRESHOLD</code>（<code>None</code> 不启用）</td>
+</tr>
+<tr>
+<td><code>rsi_sell_min</code></td>
+<td style="text-align: center;">配置 <code>MAX_RSI_THRESHOLD</code></td>
+<td>卖出附加条件 <code>RSI &gt; MAX_RSI_THRESHOLD</code>（<code>None</code> 不启用）</td>
+</tr>
+<tr>
+<td><code>max_drawdown</code></td>
+<td style="text-align: center;">配置 <code>MAX_DRAWDWON_THRESHOLD</code> / 100</td>
+<td>买入后自最高收盘价回撤 ≥ 阈值止损卖出（<code>None</code> 不启用）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点：</strong> 金叉时 <code>DIF &gt; DEA</code> 恒成立，故 <code>MACD柱 &gt; 0</code> 为冗余条件已省略；买卖附加 RSI 过滤（<code>RSI&lt;MIN_RSI_THRESHOLD</code> / <code>RSI&gt;MAX_RSI_THRESHOLD</code>）以抑制过热追高与提前离场。RSI 已并入金叉/死叉定义。买入后逐日跟踪最高收盘价，回撤达到 <code>MAX_DRAWDWON_THRESHOLD</code> 时优先卖出。</p>
+<p><strong>MACD1 变体：</strong> <code>-g macd1</code> 与 <code>macd</code> 的逻辑、过滤和风控完全相同，仅默认参数改为：</p>
+<div class="hl"><pre><span></span><code>fast=6, slow=13, signal=5
+</code></pre></div>
+
+<p>ETF 专用模式下 <code>macd1</code> 同样使用该默认参数。</p>
+<hr>
+<h3 id="14-rsi-策略已取消注册">1.4 RSI 策略（已取消注册）</h3>
+<p>独立 RSI 策略不再注册到 CLI（<code>-g rsi</code> 不可用）。原因是 RSI 已被整合进其它策略的买卖过滤条件
+（MA1030 / EMA1030 / MACD / BOLL / MA310 / MA520 / EMA520 均附加 <code>RSI &lt; MIN_RSI_THRESHOLD</code> 买入、
+<code>RSI &gt; MAX_RSI_THRESHOLD</code> 卖出）。
+源码 <code>strategies/rsi_strategy.py</code> 保留供参考与历史脚本使用。</p>
+<hr>
+<h3 id="15-kdj-策略-kdjstrategy">1.5 KDJ 策略 (KDJStrategy)</h3>
+<p><strong>定位：</strong> 随机振荡指标（KDJ），比较收盘价在近期高低价区间中的位置，捕捉低位金叉/高位死叉的超买超卖反转。</p>
+<p><strong>因子（指标）选择</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: center;">周期</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K</td>
+<td style="text-align: center;">n=9, m1=3</td>
+<td>RSV 的平滑线</td>
+</tr>
+<tr>
+<td>D</td>
+<td style="text-align: center;">m2=3</td>
+<td>K 的平滑线</td>
+</tr>
+<tr>
+<td>J</td>
+<td style="text-align: center;">—</td>
+<td>3K - 2D，反映偏离度</td>
+</tr>
+<tr>
+<td>MA60</td>
+<td style="text-align: center;">60</td>
+<td>买入过滤（站上 60 日线）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td><code>K.shift(1) &lt;= D.shift(1)</code> 且 <code>K &gt; D</code> 且 <code>close &gt; MA60</code></td>
+<td>金叉 + 站上 60 日线</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td><code>K.shift(1) &gt;= D.shift(1)</code> 且 <code>K &lt; D</code></td>
+<td>死叉：K 下穿 D</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>其余</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n</code></td>
+<td style="text-align: center;">9</td>
+<td>RSV 计算周期</td>
+</tr>
+<tr>
+<td><code>m1</code></td>
+<td style="text-align: center;">3</td>
+<td>K 线平滑周期</td>
+</tr>
+<tr>
+<td><code>m2</code></td>
+<td style="text-align: center;">3</td>
+<td>D 线平滑周期</td>
+</tr>
+<tr>
+<td><code>oversold</code></td>
+<td style="text-align: center;">20</td>
+<td>超卖阈值（K 低于此值视为超卖）</td>
+</tr>
+<tr>
+<td><code>overbought</code></td>
+<td style="text-align: center;">80</td>
+<td>超买阈值（K 高于此值视为超买）</td>
+</tr>
+<tr>
+<td><code>ma_slow</code></td>
+<td style="text-align: center;">60</td>
+<td>买入过滤用慢速均线（MA60）周期</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点：</strong> 基础买卖判定（交叉边沿 + <code>close&gt;MA60</code> 过滤）即为最终逻辑，依赖 <code>high</code>/<code>low</code>/<code>close</code> 三列。</p>
+<hr>
+<h3 id="16-布林带策略-bollingerstrategy">1.6 布林带策略 (BollingerStrategy)</h3>
+<p><strong>定位：</strong> 利用布林带上下轨作为支撑/阻力位的均值回归反转策略。</p>
+<p><strong>因子（指标）选择</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>计算</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中轨 MIDDLE</td>
+<td>20 日 SMA</td>
+<td>趋势基准</td>
+</tr>
+<tr>
+<td>上轨 UPPER</td>
+<td>中轨 + 2σ</td>
+<td>阻力位</td>
+</tr>
+<tr>
+<td>下轨 LOWER</td>
+<td>中轨 - 2σ</td>
+<td>支撑位</td>
+</tr>
+<tr>
+<td>RSI</td>
+<td>14</td>
+<td>买入/卖出过滤</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td>下轨反弹（<code>close.shift(1) &lt;= lower.shift(1)</code> 且 <code>close &gt; lower</code>）<strong>且</strong> <code>RSI &lt; MIN_RSI_THRESHOLD</code>；<code>EMA60_CHECK=1</code> 时<strong>且</strong> <code>EMA60 &lt; close</code>；<code>ADX_CHECK=1</code> 时<strong>且</strong> <code>ADX &gt; 20</code></td>
+<td>低位反弹 + 未过热（带宽过滤已停用）</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td>上轨回落（<code>close.shift(1) &gt;= upper.shift(1)</code> 且 <code>close &lt; upper</code>）<strong>或</strong> <code>RSI &gt; MAX_RSI_THRESHOLD</code>；<strong>或</strong> 买入后自最高收盘价回撤 ≥ <code>MAX_DRAWDWON_THRESHOLD</code></td>
+<td>上轨回落/RSI 超买或回撤止损（不受带宽过滤影响）</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>其余</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>period</code></td>
+<td style="text-align: center;">20</td>
+<td>中轨周期</td>
+</tr>
+<tr>
+<td><code>std</code></td>
+<td style="text-align: center;">2</td>
+<td>标准差倍数</td>
+</tr>
+<tr>
+<td><code>bbw_lookback</code></td>
+<td style="text-align: center;">10</td>
+<td>带宽过滤统计回看窗口（当前过滤已停用）</td>
+</tr>
+<tr>
+<td><code>max_drawdown</code></td>
+<td style="text-align: center;">配置 <code>MAX_DRAWDWON_THRESHOLD</code> / 100</td>
+<td>买入后自最高收盘价回撤 ≥ 阈值止损卖出</td>
+</tr>
+<tr>
+<td><code>BOLL_SQUEEZE_SCALE</code></td>
+<td style="text-align: center;">配置（默认 0.2）</td>
+<td>挤压判定比例因子（当前过滤已停用）</td>
+</tr>
+<tr>
+<td><code>BOLL_EXTRAWIDE_SCALE</code></td>
+<td style="text-align: center;">配置（默认 1.2）</td>
+<td>极端宽判定比例因子（当前过滤已停用）</td>
+</tr>
+<tr>
+<td><code>EMA60_CHECK</code></td>
+<td style="text-align: center;">配置（默认 0）</td>
+<td>1=买入要求 <code>EMA60 &lt; close</code>；0=不检查</td>
+</tr>
+<tr>
+<td><code>ADX_CHECK</code></td>
+<td style="text-align: center;">配置（默认 0）</td>
+<td>1=买入要求 <code>ADX &gt; 20</code>；0=不检查</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点：</strong> 采用"穿越轨道边沿"判定，捕捉价格回到带内的反转时刻。原布林带宽度过滤（非挤压 / 非极端宽）经实测效果不佳，已<strong>停用</strong>（代码保留、过滤行注释），当前逻辑：</p>
+<ul>
+<li>买入：下轨反弹 <strong>且</strong> <code>RSI &lt; MIN_RSI_THRESHOLD</code>（<code>EMA60_CHECK=1</code> 时另加 <code>EMA60 &lt; close</code>；<code>ADX_CHECK=1</code> 时另加 <code>ADX &gt; 20</code>）；</li>
+<li>卖出：上轨回落 <strong>或</strong> <code>RSI &gt; MAX_RSI_THRESHOLD</code>，或回撤止损；</li>
+<li><code>bbw_lookback</code> / <code>BOLL_SQUEEZE_SCALE</code> / <code>BOLL_EXTRAWIDE_SCALE</code> 当前不生效。</li>
+</ul>
+<hr>
+<h3 id="17-ma310-策略-sg1strategy">1.7 MA310 策略 (SG1Strategy)</h3>
+<p><strong>定位：</strong> 双均线交叉趋势策略（3 日均线 × 10 日均线），含最大回撤止损保护；<strong>仅输出 买/卖（±1）</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买 <code>1</code></td>
+<td>MA3 上穿 MA10（金叉）<strong>且</strong> 当日收盘价 &gt; 前一日收盘价 × 99% <strong>且</strong> <code>RSI &lt; MIN_RSI_THRESHOLD</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">卖 <code>-1</code></td>
+<td>MA3 下穿 MA10（死叉）<strong>或</strong> <code>RSI &gt; MAX_RSI_THRESHOLD</code>，或<strong>最大回撤止损</strong>：买入后自最高收盘价回撤 ≥ <code>MAX_DRAWDWON_THRESHOLD</code>（优先于死叉）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>原「当日涨幅 &lt; 9%」条件已移除，涨幅上限统一由全局买入条件（&lt; 9.9%）控制。</p>
+</blockquote>
+<p><strong>参数：</strong> <code>fast_period=3</code>、<code>slow_period=10</code>、<code>max_drawdown=配置 MAX_DRAWDWON_THRESHOLD/100</code>、<code>rsi_buy_max=配置 MIN_RSI_THRESHOLD</code>、<code>rsi_sell_min=配置 MAX_RSI_THRESHOLD</code>。</p>
+<hr>
+<h3 id="18-ma520-策略-sg2strategy">1.8 MA520 策略 (SG2Strategy)</h3>
+<p><strong>定位：</strong> 与 MA310 逻辑一致，仅均线周期不同（<strong>MA5 × MA20</strong>）；仅输出 买/卖（±1）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买 <code>1</code></td>
+<td>MA5 上穿 MA20（金叉）<strong>且</strong> 当日收盘价 &gt; 前一日收盘价 × 99% <strong>且</strong> <code>RSI &lt; MIN_RSI_THRESHOLD</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">卖 <code>-1</code></td>
+<td>MA5 下穿 MA20（死叉）<strong>或</strong> <code>RSI &gt; MAX_RSI_THRESHOLD</code>，或<strong>最大回撤止损</strong>：买入后自最高收盘价回撤 ≥ <code>MAX_DRAWDWON_THRESHOLD</code>（优先于死叉）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>原「当日涨幅 &lt; 9%」条件已移除，涨幅上限统一由全局买入条件（&lt; 9.9%）控制。</p>
+</blockquote>
+<p><strong>参数：</strong> <code>fast_period=5</code>、<code>slow_period=20</code>、<code>max_drawdown=配置 MAX_DRAWDWON_THRESHOLD/100</code>、<code>rsi_buy_max=配置 MIN_RSI_THRESHOLD</code>、<code>rsi_sell_min=配置 MAX_RSI_THRESHOLD</code>。</p>
+<hr>
+<h3 id="19-ema520-策略-sg3strategy">1.9 EMA520 策略 (SG3Strategy)</h3>
+<p><strong>定位：</strong> 与 MA520 逻辑一致，仅均线改用<strong>指数移动平均（EMA5 × EMA20）</strong>；仅输出 买/卖（±1）。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买 <code>1</code></td>
+<td>EMA5 上穿 EMA20（金叉）<strong>且</strong> 当日收盘价 &gt; 前一日收盘价 × 99% <strong>且</strong> <code>RSI &lt; MIN_RSI_THRESHOLD</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">卖 <code>-1</code></td>
+<td>EMA5 下穿 EMA20（死叉）<strong>或</strong> <code>RSI &gt; MAX_RSI_THRESHOLD</code>，或<strong>最大回撤止损</strong>：买入后自最高收盘价回撤 ≥ <code>MAX_DRAWDWON_THRESHOLD</code>（优先于死叉）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>原「当日涨幅 &lt; 9%」条件已移除，涨幅上限统一由全局买入条件（&lt; 9.9%）控制。</p>
+</blockquote>
+<p><strong>参数：</strong> <code>fast_period=5</code>、<code>slow_period=20</code>、<code>max_drawdown=配置 MAX_DRAWDWON_THRESHOLD/100</code>、<code>use_ema=True</code>、<code>rsi_buy_max=配置 MIN_RSI_THRESHOLD</code>、<code>rsi_sell_min=配置 MAX_RSI_THRESHOLD</code>。</p>
+<hr>
+<h3 id="110-sar-策略-sarstrategy">1.10 SAR 策略 (SARStrategy)</h3>
+<p><strong>定位：</strong> 抛物线转向指标（Parabolic SAR），通过 SAR 与收盘价的位置切换判断趋势反转。</p>
+<p><strong>指标计算：</strong> 标准 Parabolic SAR，加速因子初始 <code>0.02</code>、步长 <code>0.02</code>、上限 <code>0.2</code>；逐日按极点价（EP）与加速因子（AF）递推，趋势反转时 SAR 跳至上一轮极点价另一侧。</p>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td>上一日 <code>SAR &gt; close</code> 且当日 <code>SAR &lt; close</code></td>
+<td>SAR 从 K 线上方突破至下方</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td>上一日 <code>SAR &lt; close</code> 且当日 <code>SAR &gt; close</code></td>
+<td>SAR 从 K 线下方突破至上方</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>其余</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>af_step</code></td>
+<td style="text-align: center;">0.02</td>
+<td>加速因子步长</td>
+</tr>
+<tr>
+<td><code>af_max</code></td>
+<td style="text-align: center;">0.2</td>
+<td>加速因子上限</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点：</strong> 仅使用 SAR 与收盘价的穿越方向，不附加 RSI 过滤；<code>SAR_CHECK</code> 宏不作用于本策略。依赖 <code>high</code>/<code>low</code>/<code>close</code> 三列。</p>
+<hr>
+<h2 id="二多因子类策略">二、多因子类策略</h2>
+<h3 id="21-质价融合策略-qualityvaluefactorstrategy">2.1 质价融合策略 (QualityValueFactorStrategy)</h3>
+<p><strong>定位：</strong> 融合估值、质量、筹码、增减持、波动率五个维度，加权生成综合投资价值评分并转换为买卖信号。是唯一依赖基本面/另类数据的多因子策略（详见 <code>doc/factor_design.md</code>）。</p>
+<p><strong>因子选择（五个维度）</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align: center;">权重</th>
+<th>因子</th>
+<th style="text-align: center;">子权重</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>估值（价值）</td>
+<td style="text-align: center;">0.35</td>
+<td>见下方分型</td>
+<td style="text-align: center;">见下方</td>
+<td>见下方</td>
+</tr>
+<tr>
+<td>质量</td>
+<td style="text-align: center;">0.30</td>
+<td>ROE / 现金流质量 / 净利率 / 资产负债率 / 利润增长</td>
+<td style="text-align: center;">0.30/0.25/0.20/0.15/0.10</td>
+<td>+/+/+/-/+</td>
+</tr>
+<tr>
+<td>筹码（股东人数）</td>
+<td style="text-align: center;">0.15</td>
+<td>股东人数变化 / 人均持股变化</td>
+<td style="text-align: center;">0.6/0.4</td>
+<td>减少好 / 增加好</td>
+</tr>
+<tr>
+<td>增减持</td>
+<td style="text-align: center;">0.10</td>
+<td>近 12 个月累计净增持量</td>
+<td style="text-align: center;">1.0</td>
+<td>增持好</td>
+</tr>
+<tr>
+<td>波动率（低波异象）</td>
+<td style="text-align: center;">0.10</td>
+<td>HV20 / MaxDD(250) / ATR14/close</td>
+<td style="text-align: center;">0.40/0.35/0.25</td>
+<td>越低越好</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>估值因子分型</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>标的类型</th>
+<th>判别</th>
+<th>因子</th>
+<th style="text-align: center;">子权重</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>broad_index</td>
+<td>宽基指数代码 / ETF</td>
+<td>pe_ttm, pb</td>
+<td style="text-align: center;">[0.55, 0.45]</td>
+</tr>
+<tr>
+<td>growth</td>
+<td>300/301/688 开头</td>
+<td>ps, pcf</td>
+<td style="text-align: center;">[0.55, 0.45]</td>
+</tr>
+<tr>
+<td>dividend</td>
+<td>默认</td>
+<td>pe_ttm, pb, ps</td>
+<td style="text-align: center;">[0.40, 0.35, 0.25]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>打分方式：</strong> 各维度分别做分位数打分（估值逐日 / 质量按公告日 + ffill / 筹码按报告期 + ffill / 增减持按公告日 + ffill / 波动率逐日），得分均归一化到 0~1；再按有效维度权重动态归一化加权求和。</p>
+<p><strong>滚动 Z-score 标准化：</strong> 综合得分 combined 集中在小区间（如 0.4~0.7），直接阈值判断容易误判。因此先对 combined 轻度平滑（<code>rolling(3).mean()</code>），再做滚动 Z-score 标准化（窗口 20），用 Z 值阈值判定信号：</p>
+<div class="hl"><pre><span></span><code>combined_smooth = combined.rolling(3).mean()
+z_t = (combined_smooth,t - μ_window) / σ_window
+</code></pre></div>
+
+<p><strong>买卖信号生成（基于 Z 值）</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买 <code>1</code></td>
+<td><code>z &gt;= z_buy (1.0)</code></td>
+<td>综合评估显著优于常态</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖 <code>-1</code></td>
+<td><code>z &lt;= z_sell (-1.0)</code></td>
+<td>综合评估显著劣于常态</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td><code>-1.0 &lt; z &lt; 1.0</code></td>
+<td>中性</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>score_smooth_window</code></td>
+<td style="text-align: center;">3</td>
+<td>综合得分轻度平滑窗口</td>
+</tr>
+<tr>
+<td><code>score_z_window</code></td>
+<td style="text-align: center;">20</td>
+<td>滚动 Z-score 窗口</td>
+</tr>
+<tr>
+<td><code>z_buy</code></td>
+<td style="text-align: center;">1.0</td>
+<td>基础买入 Z 阈值</td>
+</tr>
+<tr>
+<td><code>z_sell</code></td>
+<td style="text-align: center;">-1.0</td>
+<td>基础卖出 Z 阈值</td>
+</tr>
+<tr>
+<td><code>value_weight</code></td>
+<td style="text-align: center;">0.35</td>
+<td>估值维度权重</td>
+</tr>
+<tr>
+<td><code>quality_weight</code></td>
+<td style="text-align: center;">0.30</td>
+<td>质量维度权重</td>
+</tr>
+<tr>
+<td><code>shareholder_weight</code></td>
+<td style="text-align: center;">0.15</td>
+<td>筹码维度权重</td>
+</tr>
+<tr>
+<td><code>insider_weight</code></td>
+<td style="text-align: center;">0.10</td>
+<td>增减持维度权重</td>
+</tr>
+<tr>
+<td><code>volatility_weight</code></td>
+<td style="text-align: center;">0.10</td>
+<td>波动率维度权重</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点：</strong> 单维度数据缺失时按剩余有效维度权重比例重新归一化，宽基指数自动跳过筹码/增减持维度；全部维度缺失时返回全 0 信号。<code>combined_score</code>、<code>z_score</code>、<code>z_buy</code>/<code>z_sell</code> 写入 <code>signals.attrs</code> 供图表展示（质价子图显示「综合得分Z」曲线与 ±阈值参考线）。</p>
+<hr>
+<h2 id="三组合类策略">三、组合类策略</h2>
+<h3 id="31-综合策略已取消注册">3.1 综合策略（已取消注册）</h3>
+<p>综合策略（<code>composite</code>）已从 CLI 注册表移除：<code>-g composite</code> 不可用，<code>ALL_STRATEGIES</code> 不再包含它，
+<code>analyze</code> 的 DB/综合构建分支一并删除。源码 <code>strategies/composite_strategy.py</code> 保留供参考与历史脚本使用，
+<code>squant.toml</code> 的 <code>[tool.stock-quant.composite]</code> 配置段不再被 CLI 读取。</p>
+<hr>
+<h3 id="32-买入并持有策略-holdstrategy">3.2 买入并持有策略 (HoldStrategy)</h3>
+<p><strong>定位：</strong> 基准对照策略，用于衡量其它策略相对"买入持有"的超额收益。</p>
+<ul>
+<li>信号：从分析期 start 起全部买入（<code>1</code>）并持有到分析期结束（<code>warmup=0</code>），无任何卖出信号</li>
+<li>回测结果（fraction 模式）：1 次买入、0 次卖出，权益曲线即纯买入持有表现</li>
+<li>参数：<code>warmup=0</code>（预热天数，信号从 start 起即可考虑）</li>
+</ul>
+<hr>
+<h3 id="33-prev-策略analyze-内部计算不参与输出">3.3 PREV 策略（analyze 内部计算，不参与输出）</h3>
+<p><strong>定位：</strong> 对 <code>-g</code> 所选策略<strong>上一交易日</strong>的信号做多数表决，作为"隔日确认"的合成信号。</p>
+<p><strong>规则：</strong> 对每个交易日 <code>t</code>，统计所选策略（排除 <code>hold</code>，也不考虑前一日 PREV 自身）在 <code>t-1</code> 日的信号：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">情形</th>
+<th style="text-align: center;">PREV 信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入信号数 &gt; 卖出信号数</td>
+<td style="text-align: center;">买 <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">买入信号数 = 卖出信号数</td>
+<td style="text-align: center;">观望 <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">买入信号数 &lt; 卖出信号数</td>
+<td style="text-align: center;">卖 <code>-1</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>首个交易日无前一交易日，记为观望 <code>0</code>。</li>
+<li>信号实现为：将各所选策略信号按日期 <code>shift(1)</code>，逐日比较 <code>&gt;0</code>（买）与 <code>&lt;0</code>（卖）的数量。</li>
+<li>显示名 <code>PREV</code>（key <code>prev</code>）；<code>analyze</code> 会对其照常做回测，但不再纳入策略对比排名、最新信号表、HTML 报告与钉钉通知。</li>
+<li>仅 <code>analyze</code> 命令自动追加；<code>scan</code>/<code>backtest</code>/<code>compare</code> 不含。</li>
+</ul>
+<hr>
+<h3 id="34-复合策略backtest-自动追加首个买入策略跟随">3.4 复合策略（backtest 自动追加，首个买入策略跟随）</h3>
+<p><strong>定位：</strong> <code>backtest</code> 命令在 <code>-g</code> 所选策略之外自动追加的"复合策略"（key <code>combo</code>，显示名 <code>复合策略</code>），
+"跟随首个买入策略"的组合效果。<strong>注意</strong>：与已移除的加权投票综合策略（<code>composite</code>）不同。</p>
+<p><strong>规则（逐日状态机）：</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">状态</th>
+<th style="text-align: center;">条件</th>
+<th style="text-align: center;">复合策略信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">空仓</td>
+<td style="text-align: center;">所选策略中<strong>任一</strong>当日出现买入(<code>&gt;0</code>)</td>
+<td style="text-align: center;">买 <code>1</code> → 转为持仓，并<strong>记住</strong>该买入策略</td>
+</tr>
+<tr>
+<td style="text-align: center;">持仓</td>
+<td style="text-align: center;"><strong>仅当被记住的那个策略</strong>当日出现卖出(<code>&lt;0</code>)</td>
+<td style="text-align: center;">卖 <code>-1</code> → 转为空仓</td>
+</tr>
+<tr>
+<td style="text-align: center;">其它</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">观望 <code>0</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>空仓时同一天多只策略买入，按所选顺序记住<strong>第一个</strong>买入的策略。</li>
+<li>持仓期间其它策略的卖出信号不影响复合策略（只等被记住策略的卖出）。</li>
+<li>不考虑 PREV 与 Hold 策略的信号（<code>hold</code> 被排除）。</li>
+<li>无有效来源策略时，复合策略不追加。</li>
+<li>仅 <code>backtest</code> 命令自动追加（单股多策略与批量回测均适用）；<code>analyze</code> 内部计算 PREV 但不输出，<code>scan</code>/<code>compare</code> 不含合成策略。</li>
+</ul>
+<hr>
+<h2 id="四指数专属策略">四、指数专属策略</h2>
+<blockquote>
+<p>通过 <code>-i/--index</code> 参数启用，适用于大盘指数分析。</p>
+</blockquote>
+<h3 id="41-动量分层策略-momentumtieredstrategy">4.1 动量分层策略 (MomentumTieredStrategy)</h3>
+<p><strong>定位：</strong> 指数动量效应显著（强者恒强），采用"动量 + 趋势"双因子共振。</p>
+<p><strong>因子（指标）选择</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: center;">周期</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>动量收益</td>
+<td style="text-align: center;">60 日</td>
+<td>过去 60 日累计收益率，正值表示向上动量</td>
+</tr>
+<tr>
+<td>MA20</td>
+<td style="text-align: center;">20</td>
+<td>快速均线（趋势确认）</td>
+</tr>
+<tr>
+<td>MA60</td>
+<td style="text-align: center;">60</td>
+<td>慢速均线（趋势确认）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td><code>momentum &gt; 0</code> 且 <code>MA20 &gt; MA60</code></td>
+<td>动量 + 趋势共振（多头排列）</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td><code>momentum &lt; 0</code></td>
+<td>动量转负（趋势衰竭，无论均线）</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>其余</td>
+<td>含"有反弹动能但趋势未转多"的抄底陷阱</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>momentum_period</code></td>
+<td style="text-align: center;">60</td>
+<td>动量回看周期</td>
+</tr>
+<tr>
+<td><code>ma_fast</code></td>
+<td style="text-align: center;">20</td>
+<td>快速均线</td>
+</tr>
+<tr>
+<td><code>ma_slow</code></td>
+<td style="text-align: center;">60</td>
+<td>慢速均线</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h3 id="42-波动率择时策略-volatilitytimingstrategy">4.2 波动率择时策略 (VolatilityTimingStrategy)</h3>
+<p><strong>定位：</strong> 利用指数波动率均值回归特性：低波动突破胜率高，高波动下跌风险大。</p>
+<p><strong>因子（指标）选择</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: center;">周期/阈值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>年化历史波动率 HV</td>
+<td style="text-align: center;">20 日</td>
+<td>低波动 &lt; 15%，高波动 &gt; 30%</td>
+</tr>
+<tr>
+<td>布林上轨</td>
+<td style="text-align: center;">20 日 / 1.5σ</td>
+<td>窄带（适配指数，窄于个股 2.0）</td>
+</tr>
+<tr>
+<td>MA20</td>
+<td style="text-align: center;">20</td>
+<td>卖出防线</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td><code>HV.shift(1) &lt; 0.15</code> 且 <code>HV &lt; 0.15</code> 且 <code>close &gt; 布林上轨</code></td>
+<td>持续低波动 + 向上突破</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td><code>HV &gt; 0.30</code> 且 <code>close &lt; MA20</code></td>
+<td>高波动 + 跌破均线</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>其余</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>vol_period</code></td>
+<td style="text-align: center;">20</td>
+<td>波动率周期</td>
+</tr>
+<tr>
+<td><code>vol_low</code></td>
+<td style="text-align: center;">0.15</td>
+<td>低波动阈值（年化）</td>
+</tr>
+<tr>
+<td><code>vol_high</code></td>
+<td style="text-align: center;">0.30</td>
+<td>高波动阈值（年化）</td>
+</tr>
+<tr>
+<td><code>bb_period</code></td>
+<td style="text-align: center;">20</td>
+<td>布林带周期</td>
+</tr>
+<tr>
+<td><code>bb_std</code></td>
+<td style="text-align: center;">1.5</td>
+<td>布林带标准差倍数</td>
+</tr>
+<tr>
+<td><code>ma_period</code></td>
+<td style="text-align: center;">20</td>
+<td>卖出均线周期</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点：</strong> 买入用 <code>HV.shift(1)</code> 与 <code>HV</code> 双期同时 &lt; 阈值，确认低波动是"持续状态"而非"刚进入"，避免单日波动率骤降的误判。</p>
+<hr>
+<h3 id="43-涨跌比确认策略-breadthconfirmationstrategy">4.3 涨跌比确认策略 (BreadthConfirmationStrategy)</h3>
+<p><strong>定位：</strong> 市场宽度（涨跌家数比）是市场健康的"体检报告"，比指数更早转向；涨跌比与价格趋势共振时出信号。</p>
+<p><strong>因子（指标）选择</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>因子</th>
+<th style="text-align: center;">阈值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主模式</td>
+<td>涨跌比（上涨家数/下跌家数）</td>
+<td style="text-align: center;">&gt;2.0 / &lt;0.5</td>
+<td>市场宽度</td>
+</tr>
+<tr>
+<td>主模式</td>
+<td>MA5</td>
+<td style="text-align: center;">—</td>
+<td>价格确认</td>
+</tr>
+<tr>
+<td>降级模式</td>
+<td>量比（当日量/5日均量）</td>
+<td style="text-align: center;">&gt;1.5 / &lt;0.6</td>
+<td>参与度代理</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>买卖信号生成</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align: center;">信号</th>
+<th>模式</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td>主</td>
+<td>涨跌比 &gt; 2.0 且 <code>close &gt; MA5</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td>主</td>
+<td>涨跌比 &lt; 0.5 且 <code>close &lt; MA5</code></td>
+</tr>
+<tr>
+<td style="text-align: center;">买入 <code>1</code></td>
+<td>降级</td>
+<td>量比 &gt; 1.5 且 <code>close &gt; MA5</code>（放量上涨）</td>
+</tr>
+<tr>
+<td style="text-align: center;">卖出 <code>-1</code></td>
+<td>降级</td>
+<td>量比 &lt; 0.6 且 <code>close &lt; MA5</code>（缩量下跌）</td>
+</tr>
+<tr>
+<td style="text-align: center;">观望 <code>0</code></td>
+<td>任一</td>
+<td>其余</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>参数</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>参数</th>
+<th style="text-align: center;">默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>breadth_high</code></td>
+<td style="text-align: center;">2.0</td>
+<td>涨跌比买入阈值</td>
+</tr>
+<tr>
+<td><code>breadth_low</code></td>
+<td style="text-align: center;">0.5</td>
+<td>涨跌比卖出阈值</td>
+</tr>
+<tr>
+<td><code>ma_period</code></td>
+<td style="text-align: center;">5</td>
+<td>价格确认均线周期</td>
+</tr>
+<tr>
+<td><code>vol_ratio_threshold</code></td>
+<td style="text-align: center;">1.5</td>
+<td>量比阈值（降级模式）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>设计要点：</strong> <code>generate_signals(df, breadth_data=None)</code> 接收可选的涨跌比序列；无涨跌比数据时自动降级为成交量比模式，保证策略始终可运行。</p>
+<hr>
+<h2 id="五信号生成方式汇总对比">五、信号生成方式汇总对比</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th style="text-align: center;">信号类型</th>
+<th>因子类别</th>
+<th>频度</th>
+<th>反转/趋势</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MA1030</td>
+<td style="text-align: center;">交叉边沿</td>
+<td>双均线 + RSI 过滤</td>
+<td>日频</td>
+<td>趋势跟踪</td>
+</tr>
+<tr>
+<td>EMA1030</td>
+<td style="text-align: center;">交叉边沿</td>
+<td>双指数均线 + RSI 过滤</td>
+<td>日频</td>
+<td>趋势跟踪</td>
+</tr>
+<tr>
+<td>MACD</td>
+<td style="text-align: center;">交叉边沿</td>
+<td>DIF/DEA + RSI 过滤</td>
+<td>日频</td>
+<td>趋势跟踪</td>
+</tr>
+<tr>
+<td>KDJ</td>
+<td style="text-align: center;">交叉边沿</td>
+<td>K/D + MA60 过滤</td>
+<td>日频</td>
+<td>均值回归</td>
+</tr>
+<tr>
+<td>SAR</td>
+<td style="text-align: center;">穿越边沿</td>
+<td>SAR 与收盘价位置切换</td>
+<td>日频</td>
+<td>趋势跟踪</td>
+</tr>
+<tr>
+<td>布林带</td>
+<td style="text-align: center;">轨道穿越边沿</td>
+<td>布林带 + RSI 过滤（带宽过滤已停用）</td>
+<td>日频</td>
+<td>均值回归</td>
+</tr>
+<tr>
+<td>MA310</td>
+<td style="text-align: center;">交叉边沿</td>
+<td>MA3/MA10（严格买入 + RSI 过滤）</td>
+<td>日频</td>
+<td>趋势跟踪</td>
+</tr>
+<tr>
+<td>MA520</td>
+<td style="text-align: center;">交叉边沿</td>
+<td>MA5/MA20（严格买入 + RSI 过滤）</td>
+<td>日频</td>
+<td>趋势跟踪</td>
+</tr>
+<tr>
+<td>EMA520</td>
+<td style="text-align: center;">交叉边沿</td>
+<td>EMA5/EMA20（严格买入 + RSI 过滤）</td>
+<td>日频</td>
+<td>趋势跟踪</td>
+</tr>
+<tr>
+<td>质价融合</td>
+<td style="text-align: center;">Z 值阈值（平滑+滚动标准化）</td>
+<td>五维基本面/另类</td>
+<td>估值/波动日频，其余低频 ffill</td>
+<td>价值回归</td>
+</tr>
+<tr>
+<td>PREV</td>
+<td style="text-align: center;">前一交易日所选策略信号多数表决</td>
+<td>合成信号</td>
+<td>日频</td>
+<td>隔日确认</td>
+</tr>
+<tr>
+<td>复合策略</td>
+<td style="text-align: center;">首个买入策略跟随（持有到该策略卖出）</td>
+<td>合成信号</td>
+<td>日频</td>
+<td>混合</td>
+</tr>
+<tr>
+<td>动量分层</td>
+<td style="text-align: center;">因子状态</td>
+<td>动量 + 双均线</td>
+<td>日频</td>
+<td>趋势跟踪</td>
+</tr>
+<tr>
+<td>波动率择时</td>
+<td style="text-align: center;">因子状态</td>
+<td>波动率 + 布林/均线</td>
+<td>日频</td>
+<td>择时</td>
+</tr>
+<tr>
+<td>涨跌比确认</td>
+<td style="text-align: center;">因子状态</td>
+<td>宽度 + 量比 + MA5</td>
+<td>日频</td>
+<td>择时</td>
+</tr>
+<tr>
+<td>买入并持有</td>
+<td style="text-align: center;">固定信号</td>
+<td>无（基准对照）</td>
+<td>一次性买入后持有</td>
+<td>趋势跟踪</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>次日信号预测（<code>--forecast</code>）：</strong></p>
+<p>当日信号为观望时，用二分法（±10% 区间、5 次递归）模拟次日收盘价，求出触发买入/卖出的<strong>涨跌百分比阈值</strong>，如 <code>卖≤1.9</code>（次日较今日收盘下跌 ≤1.9% 触发卖出）、<code>买≥6.3</code>。预测同样受全局买入条件约束（次日涨幅 ≥ 9.9% 不会触发买入）。</p>
+<p><strong>共通约定：</strong></p>
+<ol>
+<li>所有技术指标类策略用 <code>shift(1)</code> 检测"交叉/穿越边沿"，仅在触发当日出信号，其余为观望。</li>
+<li>所有策略信号序列索引与行情 <code>df.index</code> 严格对齐，值为 <code>1/-1/0</code>。</li>
+<li>除质价融合与涨跌比确认外，其余策略仅依赖 <code>close</code>（及可选 <code>volume</code>），无外部数据依赖；RSI 过滤优先取 <code>RSI14</code>，缺失时按 <code>close</code> 用 <code>calc_rsi</code> 现算。</li>
+<li><strong>全局买入附加条件</strong>：所有策略（及 PREV/复合策略等派生信号）在信号生成后统一过滤「当日涨幅 ≥ 9.9%」的买入信号（<code>_filter_buy_on_big_gain</code>），卖出/观望不受影响。<code>SAR_CHECK=1</code> 时另加「当日 SAR &lt; close」买入条件（SAR 策略本身除外）；<code>EMA60_CHECK=1</code> 时 BOLL 另加「当日 EMA60 &lt; close」买入条件；<code>ADX_CHECK=1</code> 时 BOLL 另加「当日 ADX &gt; 20」买入条件；<code>INDEX_CHECK=1</code> 时所有策略另加「上证指数收盘 &gt; 上证指数 5 日均线」买入条件；<code>INDEX_CHECK=2</code> 时改为「指数收盘 &gt; 指数 MA5 或 个股收盘 &gt; 个股 MA5」。</li>
+</ol>
+<hr>
+<h2 id="六遗留策略说明">六、遗留策略说明</h2>
+<p>以下文件为历史版本，<strong>未注册</strong>（未出现在 <code>STRATEGY_MAP</code> 等注册表中），保留仅供参考：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>strategies/value_factor.py</code></td>
+<td>早期估值因子策略（PE/PB/PS/PCF），功能并入质价融合策略的估值维度</td>
+</tr>
+<tr>
+<td><code>strategies/quality_factor.py</code></td>
+<td>早期质量因子策略（ROE/现金流/净利率等），功能并入质价融合策略的质量维度</td>
+</tr>
+<tr>
+<td><code>strategies/rsi_strategy.py</code></td>
+<td>独立 RSI 策略，已取消注册；RSI 现作为其它策略的买卖过滤条件；其超买/超卖阈值同样读取 <code>thresholds</code> 配置</td>
+</tr>
+<tr>
+<td><code>strategies/composite_strategy.py</code></td>
+<td>综合策略，已取消注册（CLI 不再读取 <code>composite</code> 配置）</td>
+</tr>
+<tr>
+<td><code>strategies/enhanced_macd.py</code></td>
+<td>已移除（不再注册）</td>
+</tr>
+<tr>
+<td><code>strategies/enhanced_rsi.py</code></td>
+<td>已移除（不再注册）</td>
+</tr>
+</tbody>
+</table></div>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/stock-quant" target="_blank" rel="noopener noreferrer">stock-quant</a>，原始文件 <code>doc/strategy_design.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/stock-quant/blob/main/doc/strategy_design.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/stock-quant-quant-knowledge/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">stock-quant · 量化交易知识</span></a>
+        <a class="pn-link pn-next" href="/docs/train-data-maker/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">train-data-maker · 训练数据制作器</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

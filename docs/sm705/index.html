@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm705 · 加密货币多周期信号模型 · 獨白文档终端</title>
+<meta name="description" content="加密货币日线截面 + 1h/5m 分时 + 1s 秒级：新训练方法阶梯与双因子动态权重，含数据审计与 200U 仓位管理回测。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm705/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm705 · 加密货币多周期信号模型">
+<meta property="og:description" content="加密货币日线截面 + 1h/5m 分时 + 1s 秒级：新训练方法阶梯与双因子动态权重，含数据审计与 200U 仓位管理回测。">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm705/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM705 · 量化模型</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">6 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">07</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#关键结论结论先行" data-toc="关键结论结论先行"><span class="toc-n mono">01</span><span class="toc-t">关键结论（结论先行）</span></a></li><li class="toc-l2"><a href="#汇总回测图表" data-toc="汇总回测图表"><span class="toc-n mono">02</span><span class="toc-t">汇总回测图表</span></a></li><li class="toc-l2"><a href="#仓库结构" data-toc="仓库结构"><span class="toc-n mono">03</span><span class="toc-t">仓库结构</span></a></li><li class="toc-l2"><a href="#快速开始" data-toc="快速开始"><span class="toc-n mono">04</span><span class="toc-t">快速开始</span></a></li><li class="toc-l2"><a href="#文档索引" data-toc="文档索引"><span class="toc-n mono">05</span><span class="toc-t">文档索引</span></a></li><li class="toc-l2"><a href="#数据来源与合规" data-toc="数据来源与合规"><span class="toc-n mono">06</span><span class="toc-t">数据来源与合规</span></a></li><li class="toc-l2"><a href="#许可与免责声明" data-toc="许可与免责声明"><span class="toc-n mono">07</span><span class="toc-t">许可与免责声明</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM705</span><span class="slash">/</span><span class="zh">MODEL · 量化模型</span>
+        </div>
+        <h1 class="doc-title">sm705 · 加密货币多周期信号模型</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-layers"></use></svg><span class="mono">SM705</span><span class="meta-zh">sm705</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">6</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">8.5</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">07</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">07</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#关键结论结论先行" data-toc="关键结论结论先行"><span class="toc-n mono">01</span><span class="toc-t">关键结论（结论先行）</span></a></li><li class="toc-l2"><a href="#汇总回测图表" data-toc="汇总回测图表"><span class="toc-n mono">02</span><span class="toc-t">汇总回测图表</span></a></li><li class="toc-l2"><a href="#仓库结构" data-toc="仓库结构"><span class="toc-n mono">03</span><span class="toc-t">仓库结构</span></a></li><li class="toc-l2"><a href="#快速开始" data-toc="快速开始"><span class="toc-n mono">04</span><span class="toc-t">快速开始</span></a></li><li class="toc-l2"><a href="#文档索引" data-toc="文档索引"><span class="toc-n mono">05</span><span class="toc-t">文档索引</span></a></li><li class="toc-l2"><a href="#数据来源与合规" data-toc="数据来源与合规"><span class="toc-n mono">06</span><span class="toc-t">数据来源与合规</span></a></li><li class="toc-l2"><a href="#许可与免责声明" data-toc="许可与免责声明"><span class="toc-n mono">07</span><span class="toc-t">许可与免责声明</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p><strong>sm 系列第 5 号：新训练方法阶梯 + 双因子动态权重的首次截面/多资产尝试。</strong>
+用同一套 PIT 数据管线，在加密货币 100 币日线截面（+ 20 币 1h/5m、BTC/ETH 1s）上，
+按「便宜 → 贵」试一串新训练方法（线性 / 深度 MLP / 序列 / 图），
+检验 <strong>(Q1) 有没有比同特征 LightGBM 更好的训练方法？(Q2) 因果动态权重能不能比静态等权更好？</strong>
+并对 200U 小资金做真实合约规格的仓位管理回测。</p>
+</blockquote>
+<p>许可证：<a href="https://github.com/Languangxun/sm705/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0</a> · 完整结论见 <a href="/docs/sm705-research-report/"><code>reports/研究报告.md</code></a> · 方法细节见 <a href="/docs/sm705-technical/"><code>docs/TECHNICAL.md</code></a></p>
+<hr>
+<h2 id="关键结论结论先行">关键结论（结论先行）</h2>
+<ol>
+<li><strong>数据可核验</strong>：日线与官方归档重叠 157,020 行价格 <strong>0 处不一致</strong>；1h 库缺 1,899 小时中 1,850 小时（97.4%）官方同样缺（交易所真实停机），仅 45 小时为抓取漏已补齐；补齐原库 80 币缺失的 1,840 行日线到 2026-11-30；新增 5m（20 币 980 万行）与 1s（BTC/ETH 1.21 亿行，零缺口），逐文件 sha256 校验。</li>
+<li><strong>方法（Q1）</strong>：<strong>没有新方法能稳定超过同特征 LightGBM / 线性滚动 IC 组合。</strong> 2026 OOS 的 IC_Rex：h=5 为 LGBM 0.076 / MLP 0.072 / 线性 0.059 / 序列 0.039 / 图 0.042；h=10 为 MLP 0.076 / 线性 0.058 / LGBM 0.055 / 图 0.034 / 序列 0.016。强正则 MLP 与 GBDT 持平，1h 序列模型与图网络显著更差。</li>
+<li><strong>图结构没有增量（决定性对照）</strong>：真实相关图与<strong>随机边</strong>几乎逐位相同（h=10 早停段 IC 0.1209 vs 0.1195，OOS 0.0342 vs 0.0341）；在 100 节点截面上边信息 ≪ 边噪声。</li>
+<li><strong>动态权重（Q2）</strong>：<strong>混合两腿有增量，"动态"没有。</strong> 19 组双因子实验中静态等权、因果动态、随机权重三者 OOS IC 几乎相同（h=5：0.0689 / 0.0692 / 0.0693）；增量来自两腿互补（如 h=5 LGBM×MLP：0.076/0.072 → 0.081），而非权重择时。</li>
+<li><strong>可交易性</strong>：2026 是残酷熊市（币池等权 −16.2%、个股中位数 −42.8%）；OOS 多头全部为负，多空仅 <code>lgbm h=10 K=10</code> 为 <strong>+8.5%/年</strong>（Sharpe 0.41，MDD −42%）。成本敏感性显示多数配置在 5bps 下仍为负。</li>
+<li><strong>200U 小资金仓位管理</strong>：主推配置 <strong>M5 REG K5 L1 R10</strong>（真实币安永续规格取整 + 逐日资金费）在 2024-01-02 ~ 2026-12-18 把 200U 做到 <strong>748.7U（+274%）</strong>，年化 56%，Sharpe 1.50，MDD −32.9%。</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>门槛</th>
+<th>判据</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 数据管线</td>
+<td>官方源核验 + PIT 审计通过</td>
+<td><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 通过</td>
+</tr>
+<tr>
+<td>B 方法增量</td>
+<td>至少一个方法 OOS IC ≥ 同特征 LGBM 且分年同号</td>
+<td><svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 不通过</td>
+</tr>
+<tr>
+<td>C 动态权重</td>
+<td>因果动态 OOS IC ≥ 静态等权 +0.005</td>
+<td><svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 不通过</td>
+</tr>
+<tr>
+<td>D 可交易</td>
+<td>OOS 多空净年化 &gt; 0 且 Sharpe ≥ 0.5</td>
+<td><svg class="bi bi-cross bi-no" aria-hidden="true"><use href="/assets/img/icons.svg#i-cross"></use></svg> 不通过</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>建议</strong>：保留 <strong>L0 LightGBM + L1 线性滚动 IC + 静态等权混合</strong> 作为基线；不投入动态权重、图网络、1h 序列模型；秒级 OFI 入场可作为执行层小优化；本轮最有价值的交付物是<strong>可核验的数据管线与审计结论</strong>。</p>
+<hr>
+<h2 id="汇总回测图表">汇总回测图表</h2>
+<blockquote>
+<p>由 <a href="https://github.com/Languangxun/sm705/blob/main/scripts/make_summary_figures.py" target="_blank" rel="noopener noreferrer"><code>scripts/make_summary_figures.py</code></a> 从 <code>outputs/backtest/equity_h10.csv</code> 生成，输出到 <a href="https://github.com/Languangxun/sm705/tree/main/docs/figures" target="_blank" rel="noopener noreferrer"><code>docs/figures/</code></a>。</p>
+</blockquote>
+<p><strong>模型阶梯样本外净值（h=10 · 多头 Top5 · 2026 OOS）</strong></p>
+<p><img alt="模型阶梯 OOS 净值" src="/assets/img/docs/sm705/docs/figures/01_model_ladder_oos_h10_long_k5.png" loading="lazy" decoding="async"></p>
+<p><strong>模型阶梯回撤水下图</strong></p>
+<p><img alt="模型阶梯回撤" src="/assets/img/docs/sm705/docs/figures/02_model_ladder_drawdown_oos.png" loading="lazy" decoding="async"></p>
+<p><strong>双因子静态等权混合 vs 单模型</strong></p>
+<p><img alt="双因子混合" src="/assets/img/docs/sm705/docs/figures/03_blend_vs_single_oos.png" loading="lazy" decoding="async"></p>
+<p><strong>全验证段分年收益</strong></p>
+<p><img alt="分年收益热力图" src="/assets/img/docs/sm705/docs/figures/04_yearly_returns_heatmap.png" loading="lazy" decoding="async"></p>
+<p><strong>多头 vs 多空（2026 OOS）</strong></p>
+<p><img alt="多头 vs 多空" src="/assets/img/docs/sm705/docs/figures/05_long_vs_longshort_oos.png" loading="lazy" decoding="async"></p>
+<p><strong>200U 小资金仓位管理（主推 M5 REG K5 L1 R10）</strong></p>
+<p><img alt="200U 净值" src="/assets/img/docs/sm705/figures/90_200u_equity.png" loading="lazy" decoding="async"></p>
+<p><img alt="200U 回撤" src="/assets/img/docs/sm705/figures/91_200u_drawdown.png" loading="lazy" decoding="async"></p>
+<p><img alt="200U 月度热力图" src="/assets/img/docs/sm705/figures/96_200u_monthly_heatmap.png" loading="lazy" decoding="async"></p>
+<p>其余 90+ 张分析图（数据审计、IC 对比、权重轨迹、成本敏感性、单币时序、秒级执行等）见 <a href="https://github.com/Languangxun/sm705/tree/main/figures" target="_blank" rel="noopener noreferrer"><code>figures/</code></a>，完整清单见 <a href="/docs/sm705-research-report/"><code>reports/研究报告.md</code></a> §11.3。</p>
+<hr>
+<h2 id="仓库结构">仓库结构</h2>
+<div class="hl"><pre><span></span><code>sm705/
+├── README.md                  # 本文件（概览 + 图表）
+├── docs/TECHNICAL.md          # 技术文档（数据 / 特征 / 方法 / 因果协议 / 回测口径）
+├── docs/figures/              # README 汇总图表（make_summary_figures.py 产物）
+├── 方案.md                    # 设计文档 v0.2（保留为方案记录）
+├── AGENTS.md                  # 工程约定（PIT / 切分 / 口径 / 已知坑）
+├── CHANGELOG.md               # 版本变更记录
+├── src/sm705/                 # 核心库：panel / features / dataset / models / blend / ls / posmgr / plots
+├── scripts/                   # 训练、回测、混合、审计、报告、图表脚本
+├── configs/                   # 预注册配置（preregistered_ls.json）
+├── reports/                   # 研究报告、仓位管理、多空杠杆、前瞻检验、对账
+├── figures/                   # 全部分析图表（90+ 张）
+├── outputs/                   # 小型冻结结果（backtest/audit/models/exec 等）；大文件已 gitignore
+├── deploy_quant/              # quant 模拟盘部署与 200U 每日仓位管理
+├── data/                      # 原始归档与面板（体积大，不入库，按脚本重建）
+└── tests/                     # （如无则忽略）
+</code></pre></div>
+
+<blockquote>
+<p><code>data/</code>（11 GB）与 <code>outputs/preds/</code>、<code>outputs/results/</code> 不入 git；<code>outputs/backtest/equity_h*.csv</code>、
+<code>outputs/audit/</code>、<code>outputs/models/</code> 等小型冻结结果已随仓库提供，可直接复现图表与报告数字。</p>
+</blockquote>
+<hr>
+<h2 id="快速开始">快速开始</h2>
+<div class="hl"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+
+<span class="c1"># 环境变量（面板路径）</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SM705_PANEL</span><span class="o">=</span>data/panel/daily_panel_v2.parquet
+<span class="nb">export</span><span class="w"> </span><span class="nv">SM705_GROUPS</span><span class="o">=</span>data/panel/feature_groups_v2.json
+
+<span class="c1"># 一键复现（详见 reports/研究报告.md §11）</span>
+python<span class="w"> </span>scripts/audit_data.py<span class="w">                                   </span><span class="c1"># 只读审计</span>
+bash<span class="w"> </span>scripts/run_all_cpu.sh<span class="w">                                    </span><span class="c1"># L0 LGBM + L1 线性</span>
+bash<span class="w"> </span>scripts/run_all_gpu.sh<span class="w">                                    </span><span class="c1"># L2 MLP / L3 序列 / L4 图</span>
+python<span class="w"> </span>scripts/run_all_post.py<span class="w"> </span>--since<span class="w"> </span><span class="s2">"2026-12-19 06:30"</span><span class="w">      </span><span class="c1"># 混合/回测/单币/图表</span>
+python<span class="w"> </span>scripts/make_summary_figures.py<span class="w">                         </span><span class="c1"># 本 README 汇总图表</span>
+</code></pre></div>
+
+<blockquote>
+<p>行情库（<code>../sm701/stock_cache.db</code>、<code>crypto_hourly.db</code>、<code>crypto_btc_eth.db</code>）一律以只读方式打开，
+原始源数据需先落到 <code>data/raw/</code> 并逐文件校验官方 sha256。</p>
+</blockquote>
+<hr>
+<h2 id="文档索引">文档索引</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文档</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/docs/sm705-technical/"><code>docs/TECHNICAL.md</code></a></td>
+<td>技术文档：数据管线、特征、模型阶梯、双因子因果协议、回测口径、200U 仓位管理</td>
+</tr>
+<tr>
+<td><a href="/docs/sm705-research-report/"><code>reports/研究报告.md</code></a></td>
+<td>完整研究报告（含全部结果表、Go/No-Go、复现清单、图表清单）</td>
+</tr>
+<tr>
+<td><a href="/docs/sm705-position-200u/"><code>reports/仓位管理_200U.md</code></a></td>
+<td>200U 小资金仓位管理专章（合约规格、网格、成本）</td>
+</tr>
+<tr>
+<td><a href="/docs/sm705-long-short-leverage/"><code>reports/多空杠杆研究.md</code></a></td>
+<td>多空与杠杆研究</td>
+</tr>
+<tr>
+<td><a href="/docs/sm705-forward-regime-202612/"><code>reports/前瞻检验与regime_202612.md</code></a></td>
+<td>预注册前瞻检验与 regime 条件化</td>
+</tr>
+<tr>
+<td><a href="/docs/sm705-reconcile-two-factor/"><code>reports/对账_平台双向vs双因子.md</code></a></td>
+<td>平台双向口径对账</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Languangxun/sm705/blob/main/%E6%96%B9%E6%A1%88.md" target="_blank" rel="noopener noreferrer"><code>方案.md</code></a></td>
+<td>设计文档（保留为方案记录；A 股部分未执行）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Languangxun/sm705/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer"><code>AGENTS.md</code></a></td>
+<td>工程约定（PIT、切分、口径统一、已知坑）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Languangxun/sm705/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><code>CHANGELOG.md</code></a></td>
+<td>版本历史</td>
+</tr>
+</tbody>
+</table></div>
+<hr>
+<h2 id="数据来源与合规">数据来源与合规</h2>
+<ul>
+<li>行情来自公开交易所归档（Binance Vision 官方日线 / 1h / 5m / 1s / 资金费率），逐文件 sha256 校验；</li>
+<li>仓库<strong>不包含</strong>任何原始行情数据库、私有 API Key 或账户信息；</li>
+<li>报告中的收益均为历史回测口径（含手续费与资金费率），不代表未来表现。</li>
+</ul>
+<h2 id="许可与免责声明">许可与免责声明</h2>
+<p>本项目代码与文档以 <strong><a href="https://github.com/Languangxun/sm705/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU AGPL v3.0</a></strong> 发布。
+本项目仅用于量化研究与技术交流，<strong>不构成任何投资建议</strong>。加密货币合约交易具有高杠杆与高波动风险，
+历史回测不代表未来收益；任何依据本仓库内容进行的交易决策，风险由使用者自行承担。</p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm705" target="_blank" rel="noopener noreferrer">sm705</a>，原始文件 <code>README.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm705/blob/main/README.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm704-status/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm704 · 恢复与预算封存状态</span></a>
+        <a class="pn-link pn-next" href="/docs/sm705-technical/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm705 · 技术文档</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

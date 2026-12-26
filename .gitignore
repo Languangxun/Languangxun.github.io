@@ -1,5 +1,7 @@
-_site/
-.sass-cache/
+_cache/
+scripts/__pycache__/
+*.pyc
 .jekyll-cache/
-.jekyll-metadata
-Gemfile.lock
+_site/
+.DS_Store
+Thumbs.db

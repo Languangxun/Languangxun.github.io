@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm703 · 多市场 5 日信号模型 · 獨白文档终端</title>
+<meta name="description" content="基于 DeepSeek-R1-Distill-Qwen-1.5B 的五市场 5 日信号模型，含 LoRA 训练、Ollama 部署与公开权重说明。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm703/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm703 · 多市场 5 日信号模型">
+<meta property="og:description" content="基于 DeepSeek-R1-Distill-Qwen-1.5B 的五市场 5 日信号模型，含 LoRA 训练、Ollama 部署与公开权重说明。">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm703/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM703 · 量化模型</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">9 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">13</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-可视化结果总览" data-toc="0-可视化结果总览"><span class="toc-n mono">01</span><span class="toc-t">0. 可视化结果总览</span></a></li><li class="toc-l2"><a href="#1-当前状态" data-toc="1-当前状态"><span class="toc-n mono">02</span><span class="toc-t">1. 当前状态</span></a></li><li class="toc-l2"><a href="#2-数据" data-toc="2-数据"><span class="toc-n mono">03</span><span class="toc-t">2. 数据</span></a></li><li class="toc-l2"><a href="#3-快速开始" data-toc="3-快速开始"><span class="toc-n mono">04</span><span class="toc-t">3. 快速开始</span></a></li><li class="toc-l2"><a href="#4-成本2026-11-实测估算" data-toc="4-成本2026-11-实测估算"><span class="toc-n mono">05</span><span class="toc-t">4. 成本（2026-11 实测/估算）</span></a></li><li class="toc-l2"><a href="#5-输出-json" data-toc="5-输出-json"><span class="toc-n mono">06</span><span class="toc-t">5. 输出 JSON</span></a></li><li class="toc-l2"><a href="#6-训练数据构造" data-toc="6-训练数据构造"><span class="toc-n mono">07</span><span class="toc-t">6. 训练数据构造</span></a></li><li class="toc-l2"><a href="#7-评估口径" data-toc="7-评估口径"><span class="toc-n mono">08</span><span class="toc-t">7. 评估口径</span></a></li><li class="toc-l2"><a href="#8-同特征-lightgbm-基线先跑通再训-llm" data-toc="8-同特征-lightgbm-基线先跑通再训-llm"><span class="toc-n mono">09</span><span class="toc-t">8. 同特征 LightGBM 基线（先跑通再训 LLM）</span></a></li><li class="toc-l2"><a href="#9-目录" data-toc="9-目录"><span class="toc-n mono">10</span><span class="toc-t">9. 目录</span></a></li><li class="toc-l2"><a href="#10-已知局限" data-toc="10-已知局限"><span class="toc-n mono">11</span><span class="toc-t">10. 已知局限</span></a></li><li class="toc-l2"><a href="#11-许可与合规" data-toc="11-许可与合规"><span class="toc-n mono">12</span><span class="toc-t">11. 许可与合规</span></a></li><li class="toc-l2"><a href="#12-项目归档声明" data-toc="12-项目归档声明"><span class="toc-n mono">13</span><span class="toc-t">12. 项目归档声明</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM703</span><span class="slash">/</span><span class="zh">MODEL · 量化模型</span>
+        </div>
+        <h1 class="doc-title">sm703 · 多市场 5 日信号模型</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-network"></use></svg><span class="mono">SM703</span><span class="meta-zh">sm703</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">9</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">12.6</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">13</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">13</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#0-可视化结果总览" data-toc="0-可视化结果总览"><span class="toc-n mono">01</span><span class="toc-t">0. 可视化结果总览</span></a></li><li class="toc-l2"><a href="#1-当前状态" data-toc="1-当前状态"><span class="toc-n mono">02</span><span class="toc-t">1. 当前状态</span></a></li><li class="toc-l2"><a href="#2-数据" data-toc="2-数据"><span class="toc-n mono">03</span><span class="toc-t">2. 数据</span></a></li><li class="toc-l2"><a href="#3-快速开始" data-toc="3-快速开始"><span class="toc-n mono">04</span><span class="toc-t">3. 快速开始</span></a></li><li class="toc-l2"><a href="#4-成本2026-11-实测估算" data-toc="4-成本2026-11-实测估算"><span class="toc-n mono">05</span><span class="toc-t">4. 成本（2026-11 实测/估算）</span></a></li><li class="toc-l2"><a href="#5-输出-json" data-toc="5-输出-json"><span class="toc-n mono">06</span><span class="toc-t">5. 输出 JSON</span></a></li><li class="toc-l2"><a href="#6-训练数据构造" data-toc="6-训练数据构造"><span class="toc-n mono">07</span><span class="toc-t">6. 训练数据构造</span></a></li><li class="toc-l2"><a href="#7-评估口径" data-toc="7-评估口径"><span class="toc-n mono">08</span><span class="toc-t">7. 评估口径</span></a></li><li class="toc-l2"><a href="#8-同特征-lightgbm-基线先跑通再训-llm" data-toc="8-同特征-lightgbm-基线先跑通再训-llm"><span class="toc-n mono">09</span><span class="toc-t">8. 同特征 LightGBM 基线（先跑通再训 LLM）</span></a></li><li class="toc-l2"><a href="#9-目录" data-toc="9-目录"><span class="toc-n mono">10</span><span class="toc-t">9. 目录</span></a></li><li class="toc-l2"><a href="#10-已知局限" data-toc="10-已知局限"><span class="toc-n mono">11</span><span class="toc-t">10. 已知局限</span></a></li><li class="toc-l2"><a href="#11-许可与合规" data-toc="11-许可与合规"><span class="toc-n mono">12</span><span class="toc-t">11. 许可与合规</span></a></li><li class="toc-l2"><a href="#12-项目归档声明" data-toc="12-项目归档声明"><span class="toc-n mono">13</span><span class="toc-t">12. 项目归档声明</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <blockquote>
+<p><svg class="bi bi-stop" aria-hidden="true"><use href="/assets/img/icons.svg#i-stop"></use></svg> <strong>项目已归档，停止研发（2026-12-12）</strong>：公开权重、论文与历史回测见 <code>release/</code> 与 <code>paper/</code>；
+后续转向多模态项目 <strong>sm704</strong>（K 线图像分析 + 画线工具调用 VLM 微调，<code>../sm704</code>）。
+结论先行：全量测试集方向 35.9%、RankIC +0.0021，与同特征 LightGBM 基线一致，
+5 日纯技术面截面 alpha 不成立（详见论文 §7）。本仓库只读保留，不再迭代。见文末 §12。</p>
+<p>目标：把 DeepSeek R1 1.5B 蒸馏成<strong>本地可跑的量化分析师</strong>。输入一只标的截至
+当日收盘的技术面快照，输出严格 JSON（方向 / 上涨概率 / 5 日超额收益 / 仓位 /
+买点 / 止损 / 目标价）+ 3 条理由 + 风险提示；同时用同一套输出做 RankIC 与
+Top-K 回测，和 LightGBM 基线对比。</p>
+</blockquote>
+<p>覆盖 <strong>A股、港股、美股、期货、加密货币</strong> 五个市场，主周期 <strong>5 个交易日</strong>
+（t 日收盘出信号，t+1 开盘执行，t+5 收盘离场）。</p>
+<hr>
+<h2 id="0-可视化结果总览">0. 可视化结果总览</h2>
+<blockquote>
+<p>由 <a href="https://github.com/Languangxun/sm703/blob/master/scripts/make_figures.py" target="_blank" rel="noopener noreferrer"><code>scripts/make_figures.py</code></a> 解析 <a href="https://github.com/Languangxun/sm703/blob/master/reports/eval_test.md" target="_blank" rel="noopener noreferrer"><code>reports/eval_test.md</code></a>
+与 <a href="https://github.com/Languangxun/sm703/blob/master/reports/lgbm_test.md" target="_blank" rel="noopener noreferrer"><code>reports/lgbm_test.md</code></a> 生成，输出到 <a href="https://github.com/Languangxun/sm703/tree/master/docs/figures" target="_blank" rel="noopener noreferrer"><code>docs/figures/</code></a>。</p>
+</blockquote>
+<p><strong>五市场 RankIC：sm703 vs 同特征 LightGBM 基线</strong></p>
+<p><img alt="RankIC 对比" src="/assets/img/docs/sm703/docs/figures/01_rankic_vs_lgbm.png" loading="lazy" decoding="async"></p>
+<p><strong>五市场方向准确率对比</strong></p>
+<p><img alt="方向准确率" src="/assets/img/docs/sm703/docs/figures/02_direction_accuracy_vs_lgbm.png" loading="lazy" decoding="async"></p>
+<p><strong>五市场回测：sm703 策略 vs 市场基准（年化收益）</strong></p>
+<p><img alt="回测年化" src="/assets/img/docs/sm703/docs/figures/03_backtest_annual_vs_bench.png" loading="lazy" decoding="async"></p>
+<p><strong>五市场最大回撤：sm703 多头 vs 市场基准</strong></p>
+<p><img alt="回测回撤" src="/assets/img/docs/sm703/docs/figures/04_backtest_drawdown_vs_bench.png" loading="lazy" decoding="async"></p>
+<hr>
+<h2 id="1-当前状态">1. 当前状态</h2>
+<ul>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 五市场统一数据层（只读 <code>data/market.db</code>，由 sm701 库复制并合并 stock_predict 最新增量）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> PIT 股票池（按每个信号日 20 日成交额选流动性前 N，不用当前成分回看）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 5 日标签、截面超额、三分类、RankIC 所需字段</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 训练快照 prompt / 教师理由 prompt / 目标 JSON 构造</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 教师蒸馏（OpenCode Go · DeepSeek V4.1 Flash，关闭思考链）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> LightGBM 同特征基线（结果见 §8）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> QLoRA 训练脚本（Unsloth，云 GPU）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> vLLM / Ollama 批量推理、评估、回测</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> stock_gui OpenAI 兼容适配器</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 全量教师数据生成（17,688 条，0 失败，约 $3.8）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> <code>train.jsonl</code> + 云训练包（34MB，不含行情库）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 云 GPU 训练（3090，2 epoch，约 2.56 小时）+ 全量测试集评估（9,820 条，见 §8）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 公开归档：<code>release/</code>（GGUF / merged_16bit / adapter + 回测报告 + SHA256SUMS）+ 论文 <code>paper/sm703_paper.md</code>（含 PDF）</li>
+<li><svg class="bi bi-check bi-ok" aria-hidden="true"><use href="/assets/img/icons.svg#i-check"></use></svg> 本地 Ollama 部署与 stock_gui 适配器冒烟验证</li>
+<li><svg class="bi bi-square" aria-hidden="true"><use href="/assets/img/icons.svg#i-square"></use></svg> GUI 实盘试用与迭代（<strong>随项目归档终止，不再计划</strong>）</li>
+</ul>
+<h2 id="2-数据">2. 数据</h2>
+<p><code>data/market.db</code>（约 4.8GB，只读）包含：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>表</th>
+<th>代码</th>
+<th>覆盖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A股</td>
+<td><code>daily_bars</code></td>
+<td><code>sh60/68</code>、<code>sz00/30</code></td>
+<td>1990–2026-11-20，约 2700 万行（含港股/美股/期货/加密的统一表，使用时会过滤；v1 剔除北交所 <code>bj</code>）</td>
+</tr>
+<tr>
+<td>港股</td>
+<td><code>hk_daily</code></td>
+<td><code>00001</code></td>
+<td>2010–2026-11-20，2800+ 只</td>
+</tr>
+<tr>
+<td>美股</td>
+<td><code>us_daily_qfq</code></td>
+<td><code>AAPL</code></td>
+<td>2010–2026-11-19，503 只</td>
+</tr>
+<tr>
+<td>期货</td>
+<td><code>fut_daily</code></td>
+<td><code>A0</code></td>
+<td>2010–2026-11-20，82 个主力连续</td>
+</tr>
+<tr>
+<td>加密</td>
+<td><code>crypto_daily</code></td>
+<td><code>BTCUSDT</code></td>
+<td>2017–2026-11-20，100 个 USDT 合约</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>A股价格为后复权；展示/点位用 <code>adjust.k</code> 转回实际价。港股/期货/加密为原始价，美股用前复权。</li>
+<li>不使用 PE/PB/市值等基本面：库里只有当前快照，回填历史会引入未来函数。</li>
+<li>数据更新：<code>python3 scripts/merge_latest.py</code>（从 <code>../stock_predict/stock_cache.db</code> 追加最新几天）。</li>
+</ul>
+<h2 id="3-快速开始">3. 快速开始</h2>
+<div class="hl"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>sm703
+
+<span class="c1"># 1) 构建快照（建议按市场分进程，避免 14GB 内存压力）</span>
+python3<span class="w"> </span>scripts/build_dataset.py<span class="w"> </span>--markets<span class="w"> </span>a<span class="w">   </span>--out<span class="w"> </span>outputs/snapshots_a.csv
+python3<span class="w"> </span>scripts/build_dataset.py<span class="w"> </span>--markets<span class="w"> </span>hk<span class="w">  </span>--out<span class="w"> </span>outputs/snapshots_hk.csv
+python3<span class="w"> </span>scripts/build_dataset.py<span class="w"> </span>--markets<span class="w"> </span>us<span class="w">  </span>--out<span class="w"> </span>outputs/snapshots_us.csv
+python3<span class="w"> </span>scripts/build_dataset.py<span class="w"> </span>--markets<span class="w"> </span>fut<span class="w"> </span>--out<span class="w"> </span>outputs/snapshots_fut.csv
+python3<span class="w"> </span>scripts/build_dataset.py<span class="w"> </span>--markets<span class="w"> </span>cr<span class="w">  </span>--out<span class="w"> </span>outputs/snapshots_cr.csv
+python3<span class="w"> </span>scripts/combine_snapshots.py
+
+<span class="c1"># 2) 估算教师成本（不花钱）</span>
+python3<span class="w"> </span>scripts/generate_teacher.py<span class="w"> </span>estimate
+
+<span class="c1"># 3) 教师蒸馏（约 2 万条，6 并发约 2–3 小时，预算上限 $7）</span>
+python3<span class="w"> </span>scripts/generate_teacher.py<span class="w"> </span>run<span class="w"> </span>--workers<span class="w"> </span><span class="m">6</span><span class="w"> </span>--budget<span class="w"> </span><span class="m">7</span>
+
+<span class="c1"># 4) 生成训练 JSONL（只保留有教师理由的样本）</span>
+python3<span class="w"> </span>scripts/generate_teacher.py<span class="w"> </span>jsonl<span class="w"> </span>--require-teacher
+
+<span class="c1"># 5) 同特征 LightGBM 基线（本机可跑）</span>
+python3<span class="w"> </span>eval/baseline_lgbm.py
+python3<span class="w"> </span>eval/evaluate.py<span class="w"> </span>--pred<span class="w"> </span>outputs/lgbm_pred_test.jsonl<span class="w"> </span>--out<span class="w"> </span>reports/lgbm_test.md
+
+<span class="c1"># 6) 云 GPU 训练（见 train/README.md）</span>
+bash<span class="w"> </span>scripts/package_cloud.sh
+</code></pre></div>
+
+<p>训练完成后：</p>
+<div class="hl"><pre><span></span><code><span class="c1"># 云端 vLLM 推理测试集</span>
+python<span class="w"> </span>eval/infer_vllm.py<span class="w"> </span>--snapshots<span class="w"> </span>outputs/snapshots_test.csv<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--model<span class="w"> </span>outputs/qlora/merged_16bit<span class="w"> </span>--out<span class="w"> </span>outputs/pred_test.jsonl
+python<span class="w"> </span>eval/evaluate.py<span class="w"> </span>--pred<span class="w"> </span>outputs/pred_test.jsonl<span class="w"> </span>--out<span class="w"> </span>reports/eval_test.md
+
+<span class="c1"># 本机 Ollama（2GB MX350 可跑 q4_k_m）</span>
+ollama<span class="w"> </span>create<span class="w"> </span>sm703<span class="w"> </span>-f<span class="w"> </span>deploy/Modelfile
+python<span class="w"> </span>serve/serve_openai.py<span class="w"> </span>--backend<span class="w"> </span>http://127.0.0.1:11434/v1<span class="w"> </span>--model<span class="w"> </span>sm703
+</code></pre></div>
+
+<h2 id="4-成本2026-11-实测估算">4. 成本（2026-11 实测/估算）</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>单价</th>
+<th style="text-align: right;">用量</th>
+<th style="text-align: right;">费用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>教师 DeepSeek V4.1 Flash</td>
+<td>$0.15/M 入、$0.60/M 出</td>
+<td style="text-align: right;">约 2.1 万条，单条约 $0.00023</td>
+<td style="text-align: right;"><strong>约 $5</strong></td>
+</tr>
+<tr>
+<td>NexGPU RTX 3090</td>
+<td>$0.193/小时</td>
+<td style="text-align: right;">1.5–3 小时</td>
+<td style="text-align: right;"><strong>$0.29–0.58</strong></td>
+</tr>
+<tr>
+<td>实例存储 50GB</td>
+<td>约 $0.69/天</td>
+<td style="text-align: right;">1 天</td>
+<td style="text-align: right;">约 $0.69</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>约 $6–6.5</strong>（预算 $8 内）</td>
+</tr>
+</tbody>
+</table></div>
+<p>选 3090 而不是更便宜的 3060：3060 单小时 $0.100，但 1.5B QLoRA 慢 2–3 倍，
+总价接近且 24GB 更稳。详见 <code>train/README.md</code>。</p>
+<h2 id="5-输出-json">5. 输出 JSON</h2>
+<div class="hl"><pre><span></span><code><span class="p">{</span><span class="nt">"asof"</span><span class="p">:</span><span class="s2">"2026-11-20"</span><span class="p">,</span><span class="nt">"market"</span><span class="p">:</span><span class="s2">"A股"</span><span class="p">,</span><span class="nt">"symbol"</span><span class="p">:</span><span class="s2">"sz000725"</span><span class="p">,</span><span class="nt">"horizon_days"</span><span class="p">:</span><span class="mi">5</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"action"</span><span class="p">:</span><span class="s2">"buy"</span><span class="p">,</span><span class="nt">"side"</span><span class="p">:</span><span class="s2">"long"</span><span class="p">,</span><span class="nt">"direction"</span><span class="p">:</span><span class="s2">"up"</span><span class="p">,</span><span class="nt">"prob_up"</span><span class="p">:</span><span class="mf">0.72</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"expected_excess_pct"</span><span class="p">:</span><span class="mf">2.1</span><span class="p">,</span><span class="nt">"confidence"</span><span class="p">:</span><span class="mf">0.68</span><span class="p">,</span><span class="nt">"position_pct"</span><span class="p">:</span><span class="mi">55</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"entry_low"</span><span class="p">:</span><span class="mf">23.5</span><span class="p">,</span><span class="nt">"entry_high"</span><span class="p">:</span><span class="mf">24.1</span><span class="p">,</span><span class="nt">"stop_loss"</span><span class="p">:</span><span class="mf">22.8</span><span class="p">,</span><span class="nt">"take_profit"</span><span class="p">:</span><span class="mf">26.5</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"reasons"</span><span class="p">:[</span><span class="s2">"20日动量位于市场前40%"</span><span class="p">,</span><span class="s2">"收盘价站上20日均线"</span><span class="p">,</span><span class="s2">"量能较20日均值放大"</span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"risk"</span><span class="p">:</span><span class="s2">"若跌破止损位或市场系统性走弱，应减仓离场。"</span><span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li><code>prob_up</code>：未来 5 日跑赢当日市场截面的概率。</li>
+<li><code>expected_excess_pct</code>：未来 5 日相对市场截面的超额收益（%）。</li>
+<li><code>side=flat</code> 时仓位 0、价位 <code>null</code>；A股/港股/美股不可做空，看空只能空仓/卖出。</li>
+<li>价格尺度与 prompt 中 <code>[价格]</code> 一致（A股为实际价，美股为前复权）。</li>
+</ul>
+<h2 id="6-训练数据构造">6. 训练数据构造</h2>
+<ol>
+<li><strong>PIT 选池</strong>：每个信号日按 20 日成交额取前 60（训练）/100（验证测试）只；
+   A股过滤 ST、退市、ETF、指数、<code>sz688xxx</code> 重复代码。</li>
+<li><strong>信号日</strong>：训练/验证每月最后一个交易日；测试每 5 个交易日（周频）。</li>
+<li><strong>特征</strong>：收益 1/5/20/60/120 日、波动、ATR、MA 乖离、MACD、KDJ、RSI、
+   BOLL、ADX、60 日位置、252 日回撤、量比、成交额、OI、资金费率、截面分位、
+   市场收益/宽度/离散度；全部只用到 asof 收盘。</li>
+<li><strong>标签</strong>：<code>close(t+5)/open(t+1)-1</code>，减去同日同市场截面中位数得到超额；
+   按截面 33%/67% 分位分下跌/震荡/上涨三组。</li>
+<li><strong>教师</strong>：只让教师写 3 条理由 + 1 条风险，且给它“事后属于哪组”的校准信息；
+   数值目标（方向/概率/超额/仓位/点位）由程序按标签和 ATR 生成。
+   <strong>学生 prompt 不包含任何标签或校准信息</strong>，因此不是把答案喂给模型。</li>
+<li><strong>切分</strong>：2018–2023 训练，2024 验证，2025–2026-10 测试；按日期切分，不随机打乱。</li>
+</ol>
+<blockquote>
+<p>教师看到“事后组别”是 privileged information distillation：教师负责把
+技术依据组织成当时可观察的理由，学生只能从快照特征推断组别。评估只看
+测试期，故不存在把未来收益泄漏到推理输入的问题。</p>
+</blockquote>
+<h2 id="7-评估口径">7. 评估口径</h2>
+<ul>
+<li>方向三分类准确率、上涨类精确率/召回/F1。</li>
+<li><code>prob_up</code> 的 Brier / LogLoss / 5 分箱校准。</li>
+<li><code>expected_excess_pct</code> 的 MAE / RMSE / Spearman。</li>
+<li>每个市场每个信号日的 RankIC（预测超额 vs 实际超额），均值、标准差、ICIR、正比例。</li>
+<li>Top-K 等权回测：测试期每周调仓，t+1 开盘进、t+5 收盘出，双边成本
+  （A股 10bp、港股 15bp、美股 5bp、期货 2bp、加密 10bp）；期货/加密另做多空。</li>
+<li>基线：同特征 LightGBM 回归 + 三分类；随机/动量仅作参考。</li>
+</ul>
+<h2 id="8-同特征-lightgbm-基线先跑通再训-llm">8. 同特征 LightGBM 基线（先跑通再训 LLM）</h2>
+<p>测试集 2025-01 ~ 2026-10，Top10 等权、5 日调仓：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th style="text-align: right;">RankIC</th>
+<th style="text-align: right;">方向准确率</th>
+<th style="text-align: right;">多头收益</th>
+<th style="text-align: right;">基准</th>
+<th style="text-align: right;">夏普</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A股</td>
+<td style="text-align: right;">+0.0100</td>
+<td style="text-align: right;">39.2%</td>
+<td style="text-align: right;">-26.3%</td>
+<td style="text-align: right;">-63.2%</td>
+<td style="text-align: right;">-0.15</td>
+</tr>
+<tr>
+<td>港股</td>
+<td style="text-align: right;">+0.0019</td>
+<td style="text-align: right;">39.1%</td>
+<td style="text-align: right;">-31.4%</td>
+<td style="text-align: right;">-29.7%</td>
+<td style="text-align: right;">-0.37</td>
+</tr>
+<tr>
+<td>美股</td>
+<td style="text-align: right;">+0.0205</td>
+<td style="text-align: right;">39.6%</td>
+<td style="text-align: right;">+129.4%</td>
+<td style="text-align: right;">+21.4%</td>
+<td style="text-align: right;">1.40</td>
+</tr>
+<tr>
+<td>期货</td>
+<td style="text-align: right;">+0.0068</td>
+<td style="text-align: right;">39.6%</td>
+<td style="text-align: right;">+10.3%</td>
+<td style="text-align: right;">-5.8%</td>
+<td style="text-align: right;">0.36</td>
+</tr>
+<tr>
+<td>加密</td>
+<td style="text-align: right;">-0.0406</td>
+<td style="text-align: right;">37.1%</td>
+<td style="text-align: right;">-74.7%</td>
+<td style="text-align: right;">-83.7%</td>
+<td style="text-align: right;">-0.45</td>
+</tr>
+</tbody>
+</table></div>
+<p>解读：纯技术面 5 日截面 alpha 很弱；A股只是相对基准好，美股强势很大程度是牛市+动量，
+加密最差。<strong>1.5B LLM 的量化预测不保证超过 LightGBM</strong>，它的核心价值是格式稳定、
+中文理由、本地部署。若要求 LLM 自己跑出正收益，需要 v2：加 LightGBM 分数作为
+prompt 特征（hybrid）、拉长周期、或加入新闻/资金流/基本面。详见
+<code>reports/EXPERIMENT_LOG.md</code> 与 <code>reports/PROJECT_STATUS.md</code>。</p>
+<h2 id="9-目录">9. 目录</h2>
+<div class="hl"><pre><span></span><code>sm703/
+  data/market.db            # 五市场行情（只读，gitignore）
+  src/sm703/
+    config.py               # 市场、切分、成本
+    db.py                   # SQLite 读取、日历、元数据
+    indicators.py           # 技术指标
+    universe.py             # PIT 选池 + 市场环境
+    dataset.py              # 快照/标签/截面
+    prompt.py               # 学生/教师 prompt、目标 JSON、校验
+    teacher.py              # API 蒸馏、缓存、成本
+  scripts/                  # build_dataset / combine / merge / teacher / package
+  train/                    # Unsloth QLoRA + 云 GPU 说明
+  eval/                     # LightGBM 基线、vLLM/Ollama 推理、评估回测
+  serve/                    # stock_gui OpenAI 兼容适配器
+  deploy/Modelfile          # Ollama 本地部署
+  paper/sm703_paper.md      # 归档论文（含 PDF；方法 + 全量回测 + 停止研发声明）
+  release/                  # 公开包：权重 + 论文 + 回测（权重 gitignore，按 HF 结构）
+  outputs/                  # 数据/模型/报告（gitignore）
+</code></pre></div>
+
+<h2 id="10-已知局限">10. 已知局限</h2>
+<ul>
+<li>1.5B 的量化预测能力大概率<strong>不如</strong>同特征 LightGBM；它的价值在格式稳定、
+  中文理由、本地隐私和零 API 成本。不要用单一指标判断项目成败。</li>
+<li>纯技术面，没有新闻、公告、财报、资金流、龙虎榜；这些是后续迭代方向。</li>
+<li>A股未建模涨跌停/停牌/ST 切换；回测是理想化等权，未计冲击成本。</li>
+<li>期货主力连续有换月跳空；加密 24/7、资金费率仅作特征。</li>
+<li>教师是 DeepSeek V4.1 Flash，不是 R1；学生是 R1-Distill-Qwen-1.5B。</li>
+<li>模型输出不构成投资建议。</li>
+</ul>
+<h2 id="11-许可与合规">11. 许可与合规</h2>
+<p>本项目代码与文档以 <strong><a href="https://github.com/Languangxun/sm703/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></strong> 发布。
+仅用于研究与教育。行情数据版权归原数据源；不得将模型输出直接用于对外荐股
+或承诺收益。本项目不构成任何投资建议，历史回测不代表未来收益。</p>
+<h2 id="12-项目归档声明">12. 项目归档声明</h2>
+<blockquote>
+<p><strong>本项目（sm703）自本版起停止研发。</strong> 模型权重（GGUF Q4_K_M / merged_16bit /
+LoRA adapter）、配套论文（<code>paper/sm703_paper.md</code>，含 PDF）与历史回测
+（<code>release/backtest/</code>：LLM 全量评估 + LightGBM 基线 + 逐条预测）已公开打包到
+<code>release/</code>（按 Hugging Face 仓库结构组织，校验见 <code>release/SHA256SUMS</code>；
+本机无 HF token，未代为上传，见 <code>release/README.md</code> 上传命令）。</p>
+<p>后续工作转向<strong>多模态（sm704）</strong>：K 线图像分析 + 画线工具调用的 VLM 微调——
+以程序化几何标注提供可验证奖励，让视觉语言模型读图、判趋势、标支撑/压力并
+调用画线工具。sm704 现状见 <code>../sm704/README.md</code> 与 <code>../sm704/reports/STATUS.md</code>。</p>
+<p>归档原因：5 日纯技术面短周期 alpha 在同口径对照（LLM vs 同特征 LightGBM）下
+不成立（论文 §7–8），继续在文本模态堆规模的期望收益已低于转向多模态。</p>
+</blockquote>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm703" target="_blank" rel="noopener noreferrer">sm703</a>，原始文件 <code>README.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm703/blob/master/README.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm702-us-adapt-report/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm702 · 美股止损模型适配报告</span></a>
+        <a class="pn-link pn-next" href="/docs/sm703-paper/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm703 · 五市场 5 日信号论文</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>

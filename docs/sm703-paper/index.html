@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sm703 · 五市场 5 日信号论文 · 獨白文档终端</title>
+<meta name="description" content="1.5B 本地量化分析师模型的训练方法、评估结果与五市场信号实验。">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/131530195?v=4">
+<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="canonical" href="https://languangxun.github.io/docs/sm703-paper/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="sm703 · 五市场 5 日信号论文">
+<meta property="og:description" content="1.5B 本地量化分析师模型的训练方法、评估结果与五市场信号实验。">
+<meta property="og:url" content="https://languangxun.github.io/docs/sm703-paper/">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/131530195?v=4">
+<meta name="twitter:card" content="summary">
+
+</head>
+<body class="doc-page">
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<header class="site-head">
+  <div class="cmdbar cmdbar-static">
+    <a class="cmdbar-link" href="/#/docs" aria-label="&gt; DOC &lt;GO&gt; GO 返回文档库">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <span class="cmd-text mono">DOC</span>
+      <span class="block-cursor" aria-hidden="true"></span>
+      <span class="cmd-spacer"></span>
+      <span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span>
+      <span class="keycap keycap-go">GO</span>
+    </a>
+  </div>
+  <div class="titlebar">
+    <div class="tb-left">
+      <span class="tb-code mono">DOC</span>
+      <span class="tb-sep">/</span>
+      <span class="tb-name">SM703 · 研究报告</span>
+    </div>
+    <div class="tb-right"><span class="mono">2026-12-20</span> · <span class="mono">12 MIN</span></div>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span id="readProgress"></span></div>
+</header>
+
+<main class="doc-wrap" id="main-content">
+
+    <aside class="doc-side" aria-label="文档导航">
+      <a class="back-link" href="/#/docs"><span class="keycap keycap-cancel">CANCEL</span><span>返回文档库</span></a>
+      <div class="side-block">
+        <div class="side-sec-head"><span class="mono">TOC</span><span class="zh">目录</span><span class="side-count mono">18</span></div>
+        <ol class="toc-list"><li class="toc-l2"><a href="#特权信息蒸馏严格-pit-数据构造与一次诚实的负面回测结论" data-toc="特权信息蒸馏严格-pit-数据构造与一次诚实的负面回测结论"><span class="toc-n mono">01</span><span class="toc-t">特权信息蒸馏、严格 PIT 数据构造与一次诚实的负面回测结论</span></a></li><li class="toc-l2"><a href="#摘要" data-toc="摘要"><span class="toc-n mono">02</span><span class="toc-t">摘要</span></a></li><li class="toc-l2"><a href="#1-引言" data-toc="1-引言"><span class="toc-n mono">03</span><span class="toc-t">1. 引言</span></a></li><li class="toc-l2"><a href="#2-数据与-pit-选池" data-toc="2-数据与-pit-选池"><span class="toc-n mono">04</span><span class="toc-t">2. 数据与 PIT 选池</span></a></li><li class="toc-l2"><a href="#3-特征与标签无未来函数" data-toc="3-特征与标签无未来函数"><span class="toc-n mono">05</span><span class="toc-t">3. 特征与标签：无未来函数</span></a></li><li class="toc-l2"><a href="#4-特权信息蒸馏" data-toc="4-特权信息蒸馏"><span class="toc-n mono">06</span><span class="toc-t">4. 特权信息蒸馏</span></a></li><li class="toc-l2"><a href="#5-训练" data-toc="5-训练"><span class="toc-n mono">07</span><span class="toc-t">5. 训练</span></a></li><li class="toc-l2"><a href="#6-评估协议" data-toc="6-评估协议"><span class="toc-n mono">08</span><span class="toc-t">6. 评估协议</span></a></li><li class="toc-l2"><a href="#7-结果" data-toc="7-结果"><span class="toc-n mono">09</span><span class="toc-t">7. 结果</span></a></li><li class="toc-l3"><a href="#71-llm-全量测试集回测9820-条2025-01-2026-10" data-toc="71-llm-全量测试集回测9820-条2025-01-2026-10"><span class="toc-n mono">·</span><span class="toc-t">7.1 LLM 全量测试集回测（9,820 条，2025-01 ~ 2026-10）</span></a></li><li class="toc-l3"><a href="#72-同特征-lightgbm-基线对照" data-toc="72-同特征-lightgbm-基线对照"><span class="toc-n mono">·</span><span class="toc-t">7.2 同特征 LightGBM 基线对照</span></a></li><li class="toc-l3"><a href="#73-结论" data-toc="73-结论"><span class="toc-n mono">·</span><span class="toc-t">7.3 结论</span></a></li><li class="toc-l2"><a href="#8-局限与后续设想" data-toc="8-局限与后续设想"><span class="toc-n mono">10</span><span class="toc-t">8. 局限与后续设想</span></a></li><li class="toc-l2"><a href="#9-可复现性与公开产物" data-toc="9-可复现性与公开产物"><span class="toc-n mono">11</span><span class="toc-t">9. 可复现性与公开产物</span></a></li><li class="toc-l2"><a href="#参考文献背景" data-toc="参考文献背景"><span class="toc-n mono">12</span><span class="toc-t">参考文献（背景）</span></a></li><li class="toc-l2"><a href="#附录-a输出-json-字段" data-toc="附录-a输出-json-字段"><span class="toc-n mono">13</span><span class="toc-t">附录 A：输出 JSON 字段</span></a></li><li class="toc-l2"><a href="#附录-b公开权重-sha-256" data-toc="附录-b公开权重-sha-256"><span class="toc-n mono">14</span><span class="toc-t">附录 B：公开权重 SHA-256</span></a></li><li class="toc-l2"><a href="#项目归档声明" data-toc="项目归档声明"><span class="toc-n mono">15</span><span class="toc-t">项目归档声明</span></a></li></ol>
+      </div>
+      <div class="side-block side-help">
+        <div class="side-sec-head"><span class="mono">KEYS</span><span class="zh">键位</span></div>
+        <div class="side-keys">
+          <span class="side-key"><span class="keycap keycap-go">GO</span> 打开原文</span>
+          <span class="side-key"><span class="keycap keycap-cancel">CANCEL</span> 返回文档库</span>
+        </div>
+      </div>
+    </aside>
+
+  <article class="doc-article">
+
+      <header class="doc-head">
+        <div class="doc-kicker">
+          <span class="mono">DOC</span><span class="slash">/</span><span class="mono">SM703</span><span class="slash">/</span><span class="zh">RESEARCH · 研究报告</span>
+        </div>
+        <h1 class="doc-title">sm703 · 五市场 5 日信号论文</h1>
+        <div class="doc-meta">
+          <span class="meta-item"><svg class="ico" aria-hidden="true"><use href="/assets/img/icons.svg#i-network"></use></svg><span class="mono">SM703</span><span class="meta-zh">sm703</span></span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">2026-12-20</span> 仓库更新</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item">约 <span class="mono">12</span> 分钟</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">15.2</span> KB</span>
+          <span class="meta-sep">/</span>
+          <span class="meta-item"><span class="mono">15</span> 节</span>
+        </div>
+      </header>
+      <details class="toc-collapse">
+        <summary><span class="mono">TOC</span> 目录 <span class="toc-count">· <span class="mono">18</span> 节</span></summary>
+        <ol class="toc-list"><li class="toc-l2"><a href="#特权信息蒸馏严格-pit-数据构造与一次诚实的负面回测结论" data-toc="特权信息蒸馏严格-pit-数据构造与一次诚实的负面回测结论"><span class="toc-n mono">01</span><span class="toc-t">特权信息蒸馏、严格 PIT 数据构造与一次诚实的负面回测结论</span></a></li><li class="toc-l2"><a href="#摘要" data-toc="摘要"><span class="toc-n mono">02</span><span class="toc-t">摘要</span></a></li><li class="toc-l2"><a href="#1-引言" data-toc="1-引言"><span class="toc-n mono">03</span><span class="toc-t">1. 引言</span></a></li><li class="toc-l2"><a href="#2-数据与-pit-选池" data-toc="2-数据与-pit-选池"><span class="toc-n mono">04</span><span class="toc-t">2. 数据与 PIT 选池</span></a></li><li class="toc-l2"><a href="#3-特征与标签无未来函数" data-toc="3-特征与标签无未来函数"><span class="toc-n mono">05</span><span class="toc-t">3. 特征与标签：无未来函数</span></a></li><li class="toc-l2"><a href="#4-特权信息蒸馏" data-toc="4-特权信息蒸馏"><span class="toc-n mono">06</span><span class="toc-t">4. 特权信息蒸馏</span></a></li><li class="toc-l2"><a href="#5-训练" data-toc="5-训练"><span class="toc-n mono">07</span><span class="toc-t">5. 训练</span></a></li><li class="toc-l2"><a href="#6-评估协议" data-toc="6-评估协议"><span class="toc-n mono">08</span><span class="toc-t">6. 评估协议</span></a></li><li class="toc-l2"><a href="#7-结果" data-toc="7-结果"><span class="toc-n mono">09</span><span class="toc-t">7. 结果</span></a></li><li class="toc-l3"><a href="#71-llm-全量测试集回测9820-条2025-01-2026-10" data-toc="71-llm-全量测试集回测9820-条2025-01-2026-10"><span class="toc-n mono">·</span><span class="toc-t">7.1 LLM 全量测试集回测（9,820 条，2025-01 ~ 2026-10）</span></a></li><li class="toc-l3"><a href="#72-同特征-lightgbm-基线对照" data-toc="72-同特征-lightgbm-基线对照"><span class="toc-n mono">·</span><span class="toc-t">7.2 同特征 LightGBM 基线对照</span></a></li><li class="toc-l3"><a href="#73-结论" data-toc="73-结论"><span class="toc-n mono">·</span><span class="toc-t">7.3 结论</span></a></li><li class="toc-l2"><a href="#8-局限与后续设想" data-toc="8-局限与后续设想"><span class="toc-n mono">10</span><span class="toc-t">8. 局限与后续设想</span></a></li><li class="toc-l2"><a href="#9-可复现性与公开产物" data-toc="9-可复现性与公开产物"><span class="toc-n mono">11</span><span class="toc-t">9. 可复现性与公开产物</span></a></li><li class="toc-l2"><a href="#参考文献背景" data-toc="参考文献背景"><span class="toc-n mono">12</span><span class="toc-t">参考文献（背景）</span></a></li><li class="toc-l2"><a href="#附录-a输出-json-字段" data-toc="附录-a输出-json-字段"><span class="toc-n mono">13</span><span class="toc-t">附录 A：输出 JSON 字段</span></a></li><li class="toc-l2"><a href="#附录-b公开权重-sha-256" data-toc="附录-b公开权重-sha-256"><span class="toc-n mono">14</span><span class="toc-t">附录 B：公开权重 SHA-256</span></a></li><li class="toc-l2"><a href="#项目归档声明" data-toc="项目归档声明"><span class="toc-n mono">15</span><span class="toc-t">项目归档声明</span></a></li></ol>
+      </details>
+
+    <div class="prose" id="doc-content">
+      <h2 id="特权信息蒸馏严格-pit-数据构造与一次诚实的负面回测结论">特权信息蒸馏、严格 PIT 数据构造与一次诚实的负面回测结论</h2>
+<p><strong>项目</strong>：sm703（DeepSeek-R1-Distill-Qwen-1.5B 多市场 5 日信号模型）
+<strong>版本</strong>：v0.1.4 归档版，2026-12-12
+<strong>状态</strong>：公开权重 + 本论文 + 历史回测一并归档；项目停止研发（见文末声明）</p>
+<hr>
+<h2 id="摘要">摘要</h2>
+<p>我们将一个 15 亿参数的推理蒸馏模型微调为本地可运行的量化分析师：输入一只标的截至信号日（asof）收盘的技术面快照，输出严格 JSON——方向（涨/震荡/跌）、上涨概率、5 日截面超额收益、建议仓位、买入区间、止损、目标价，外加 3 条中文理由与 1 条风险提示。覆盖 A 股、港股、美股、期货、加密货币五个市场，主周期 5 个交易日（t 日收盘出信号，t+1 开盘执行，t+5 收盘离场）。</p>
+<p>方法上采用两点设计：其一，<strong>point-in-time（PIT）数据构造</strong>——选池、特征、标签均只使用信号日可得信息，杜绝未来函数；其二，<strong>特权信息蒸馏（privileged-information distillation）</strong>——教师模型只负责把技术依据组织成当时可观察的理由，数值目标由程序按标签与 ATR 生成，学生推理输入不包含任何标签或事后信息。</p>
+<p>在 2025-01 ~ 2026-10 的全量测试集（9,820 条）上，模型 JSON 合法率达 <strong>99.8%</strong>，但方向准确率仅 <strong>35.9%</strong>（三分类随机水平 33.3%），全市场 RankIC 为 <strong>+0.0021</strong>；同特征 LightGBM 基线给出了几乎相同的结论。<strong>结论是负面的：纯技术面、5 日周期下，截面 alpha 在统计上不可用。</strong> 本项目的实际价值在于格式稳定、中文理由可读、本地零 API 成本部署。完整回测结果随本论文一并公开（<code>release/backtest/</code>）。</p>
+<p><strong>关键词</strong>：大语言模型微调；特权信息蒸馏；量化选股；RankIC；回测；未来函数；点时（PIT）数据</p>
+<hr>
+<h2 id="1-引言">1. 引言</h2>
+<p>把大语言模型（LLM）用在交易信号上，常见失败模式有三类：输出格式不受控（下游程序无法解析）、数值预测能力未经同口径对照验证、以及回测时无意中引入未来信息（用今日成分股名单回看历史、用当日收盘价成交、用未来复权因子等）。</p>
+<p>sm703 的问题设定刻意收窄：不让模型做自由文本荐股，而让它做一个<strong>格式严格、数值可评估、理由可审计</strong>的本地信号模块。其输入是程序生成的标准化技术快照，其输出字段全部可量化评估（方向准确率、概率校准、RankIC、Top-K 回测）。这样，模型的成败可以被同一套评估口径证伪——事实证明它被证伪了，而这正是它必须先跑通同特征 LightGBM 基线的原因。</p>
+<p>本文记录：数据构造（§2–3）、蒸馏方法（§4）、训练（§5）、评估协议（§6）、全量回测结果（§7）、讨论与局限（§8）以及可复现性说明（§9）。</p>
+<h2 id="2-数据与-pit-选池">2. 数据与 PIT 选池</h2>
+<p>行情只读库 <code>data/market.db</code>（约 4.8GB，由 sm701 库复制并与增量合并，不随公开包分发，版权归原数据源）：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th>代码示例</th>
+<th>覆盖</th>
+<th>量级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 股</td>
+<td><code>sh60/68</code>、<code>sz00/30</code>（v1 剔除北交所）</td>
+<td>1990–2026-11-20</td>
+<td>约 2,700 万行统一表（使用时按市场过滤）</td>
+</tr>
+<tr>
+<td>港股</td>
+<td><code>00001</code></td>
+<td>2010–2026-11-20</td>
+<td>2,800+ 只</td>
+</tr>
+<tr>
+<td>美股</td>
+<td><code>AAPL</code></td>
+<td>2010–2026-11-19</td>
+<td>503 只</td>
+</tr>
+<tr>
+<td>期货</td>
+<td><code>A0</code>（主力连续）</td>
+<td>2010–2026-11-20</td>
+<td>82 个品种</td>
+</tr>
+<tr>
+<td>加密</td>
+<td><code>BTCUSDT</code></td>
+<td>2017–2026-11-20</td>
+<td>100 个 USDT 合约</td>
+</tr>
+</tbody>
+</table></div>
+<p>价格口径：A 股为后复权、展示用 <code>adjust.k</code> 转回实际价；美股为前复权；港股/期货/加密为原始价。不使用 PE/PB/市值等基本面字段——库内只有当前快照，回填历史值会引入未来函数。</p>
+<p><strong>PIT 选池</strong>：每个信号日按该标的<strong>当日</strong> 20 日成交额取流动性前 N（训练 60、验证/测试 100），A 股过滤 ST、退市、ETF、指数与重复代码。任何「当前成分/当前市值」信息都不参与历史选池。</p>
+<p>信号日：训练/验证取每月最后一个交易日，测试取每 5 个交易日（周频）。时间切分（按日期，不随机打乱）：训练 2018–2023，验证 2024，测试 2025-01 ~ 2026-10。</p>
+<h2 id="3-特征与标签无未来函数">3. 特征与标签：无未来函数</h2>
+<p><strong>特征</strong>（全部只用到 asof 收盘）：1/5/20/60/120 日收益、波动率、ATR、均线乖离、MACD、KDJ、RSI、BOLL、ADX、60 日价格位置、252 日回撤、量比、成交额、持仓量（期货）、资金费率（加密）、截面分位，以及市场环境（市场收益、上涨宽度、离散度）。</p>
+<p><strong>标签</strong>：<code>close(t+5) / open(t+1) − 1</code>，减去同日同市场截面中位数得超额收益；按截面 33%/67% 分位分下跌/震荡/上涨三组。信号在 t 日收盘产生，t+1 开盘执行——任何在 t 日收盘后才可得的信息都不进特征。</p>
+<p>最终数据集 60,620 行，其中训练快照 17,688 行（A 股 4,258、港股 4,319、美股 4,320、期货 3,666、加密 1,125）。数据质量过滤剔除了拆合股/长期停牌造成的假收益（如港股 10:1 合股造成的 +865% 伪收益）与北交所测试段（其 5 日收益中位数 −4% 且占 A 股测试段 35%，会系统性带偏截面）。</p>
+<h2 id="4-特权信息蒸馏">4. 特权信息蒸馏</h2>
+<p>学生为 <code>DeepSeek-R1-Distill-Qwen-1.5B</code>，教师为 DeepSeek V4.1 Flash（关闭思考链，输出快）。分工是刻意的：</p>
+<ul>
+<li><strong>教师只写理由与风险</strong>：输出 3 条理由 + 1 条风险。教师可见「事后属于哪组」的校准信息（privileged information），任务是把技术依据组织成<strong>当时可观察的</strong>表述；</li>
+<li><strong>数值字段由程序生成</strong>：方向、<code>prob_up</code>、<code>expected_excess_pct</code>、仓位、买点/止损/目标价按标签与 ATR 规则计算，不由教师自由发挥；</li>
+<li><strong>学生 prompt 不含任何标签或校准信息</strong>，推理时只看技术快照。</li>
+</ul>
+<p>因此这不是「把答案喂给模型」：学生必须从快照特征推断组别；教师提供的是理由的组织方式与校准方向。评估只在测试期进行，推理输入不存在未来收益泄漏。</p>
+<p>教师生成采用批量请求（4 条/请求）+ 会话轮换（12 个）+ 429 指数退避 + 缺项单条补跑，全量 17,688 条 0 失败、约 89 分钟、约 $3.8（单条约 $0.00023）。</p>
+<h2 id="5-训练">5. 训练</h2>
+<p>QLoRA（Unsloth）：LoRA r=16、alpha=16、4-bit、<code>max_seq_len=2048</code>（过滤 17,688 → 14,129 条）、2 epoch、1,768 步、学习率 2e-4、全局批量 16。本机 MX350 2GB 不做训练；在 NexGPU RTX 3090 24GB 上约 2.56 小时完成（约 5.2s/step，费用约 $1.0–1.2 含实例）。聊天模板为 DeepSeek 的 <code>&lt;｜User｜&gt;/&lt;｜Assistant｜&gt;</code>（非 ChatML），用错模板会导致输出格式跑偏，已在本地部署（Ollama Modelfile）中固化。</p>
+<p>训练产物三件套随公开包发布（见 §9 与附录 B 的 SHA-256）：16-bit 合并全量权重、LoRA adapter、GGUF Q4_K_M 量化版。</p>
+<h2 id="6-评估协议">6. 评估协议</h2>
+<ul>
+<li>方向三分类准确率、上涨类精确率/召回/F1；</li>
+<li><code>prob_up</code> 的 Brier、LogLoss 与分箱校准；</li>
+<li><code>expected_excess_pct</code> 的 MAE/RMSE/Spearman；</li>
+<li>每市场每日 RankIC（预测超额 vs 实际超额）及其均值、标准差、ICIR、正比例；</li>
+<li>Top-K 等权回测：测试期每周调仓（Top10），t+1 开盘进、t+5 收盘出，双边成本 A 股 10bp、港股 15bp、美股 5bp、期货 2bp、加密 10bp；期货/加密另做多空组合；</li>
+<li>对照：同特征 LightGBM 回归 + 三分类基线；LambdaRank 排序目标曾试用，无改善（全市场 RankIC −0.027），弃用。</li>
+</ul>
+<h2 id="7-结果">7. 结果</h2>
+<h3 id="71-llm-全量测试集回测9820-条2025-01-2026-10">7.1 LLM 全量测试集回测（9,820 条，2025-01 ~ 2026-10）</h3>
+<p>JSON 合法率 <strong>99.8%</strong>（9,799/9,820，港股 21 条容错修复失败）；全市场方向准确率 35.9%，RankIC <strong>+0.0021</strong>（ICIR 0.01），Brier 0.3232。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th style="text-align: right;">样本</th>
+<th style="text-align: right;">方向准确率</th>
+<th style="text-align: right;">RankIC (ICIR)</th>
+<th style="text-align: right;">Top-10 多头</th>
+<th style="text-align: right;">基准</th>
+<th style="text-align: right;">多头夏普</th>
+<th style="text-align: right;">多头最大回撤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 股</td>
+<td style="text-align: right;">1,720</td>
+<td style="text-align: right;">34.1%</td>
+<td style="text-align: right;">+0.0155 (0.06)</td>
+<td style="text-align: right;">−14.6%</td>
+<td style="text-align: right;">−57.4%</td>
+<td style="text-align: right;">−0.01</td>
+<td style="text-align: right;">−57.2%</td>
+</tr>
+<tr>
+<td>港股</td>
+<td style="text-align: right;">1,779</td>
+<td style="text-align: right;">34.0%</td>
+<td style="text-align: right;">+0.0532 (0.17)</td>
+<td style="text-align: right;">−4.6%</td>
+<td style="text-align: right;">−26.4%</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">−29.1%</td>
+</tr>
+<tr>
+<td>美股</td>
+<td style="text-align: right;">1,840</td>
+<td style="text-align: right;">34.8%</td>
+<td style="text-align: right;">+0.0195 (0.06)</td>
+<td style="text-align: right;">+5.6%</td>
+<td style="text-align: right;">+6.5%</td>
+<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">−34.9%</td>
+</tr>
+<tr>
+<td>期货</td>
+<td style="text-align: right;">1,780</td>
+<td style="text-align: right;">37.0%</td>
+<td style="text-align: right;">−0.0435 (−0.12)</td>
+<td style="text-align: right;">+6.2%</td>
+<td style="text-align: right;">−3.1%</td>
+<td style="text-align: right;">0.27</td>
+<td style="text-align: right;">−15.2%</td>
+</tr>
+<tr>
+<td>加密</td>
+<td style="text-align: right;">2,680</td>
+<td style="text-align: right;">38.5%</td>
+<td style="text-align: right;">−0.0226 (−0.07)</td>
+<td style="text-align: right;">−34.2%</td>
+<td style="text-align: right;">−71.6%</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">−62.0%</td>
+</tr>
+</tbody>
+</table></div>
+<p>多空组合：期货 long_short −14.2%（夏普 −0.35）、加密 long_short −12.1%（夏普 0.00），均劣于各自多头腿以外的基准解释，负 RankIC 的市场做多空也救不回来。上涨类 F1 在 0.37–0.50 之间；超额收益 MAE 约 3.7–7.4 个百分点（视市场波动而定），无实用意义。</p>
+<h3 id="72-同特征-lightgbm-基线对照">7.2 同特征 LightGBM 基线对照</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>市场</th>
+<th style="text-align: right;">RankIC</th>
+<th style="text-align: right;">方向准确率</th>
+<th style="text-align: right;">Top-10 多头</th>
+<th style="text-align: right;">基准</th>
+<th style="text-align: right;">夏普</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 股</td>
+<td style="text-align: right;">+0.0100</td>
+<td style="text-align: right;">39.2%</td>
+<td style="text-align: right;">−26.3%</td>
+<td style="text-align: right;">−63.2%</td>
+<td style="text-align: right;">−0.15</td>
+</tr>
+<tr>
+<td>港股</td>
+<td style="text-align: right;">+0.0019</td>
+<td style="text-align: right;">39.1%</td>
+<td style="text-align: right;">−31.4%</td>
+<td style="text-align: right;">−29.7%</td>
+<td style="text-align: right;">−0.37</td>
+</tr>
+<tr>
+<td>美股</td>
+<td style="text-align: right;">+0.0205</td>
+<td style="text-align: right;">39.6%</td>
+<td style="text-align: right;">+129.4%</td>
+<td style="text-align: right;">+21.4%</td>
+<td style="text-align: right;">1.40</td>
+</tr>
+<tr>
+<td>期货</td>
+<td style="text-align: right;">+0.0068</td>
+<td style="text-align: right;">39.6%</td>
+<td style="text-align: right;">+10.3%</td>
+<td style="text-align: right;">−5.8%</td>
+<td style="text-align: right;">0.36</td>
+</tr>
+<tr>
+<td>加密</td>
+<td style="text-align: right;">−0.0406</td>
+<td style="text-align: right;">37.1%</td>
+<td style="text-align: right;">−74.7%</td>
+<td style="text-align: right;">−83.7%</td>
+<td style="text-align: right;">−0.45</td>
+</tr>
+</tbody>
+</table></div>
+<p>全市场 LightGBM RankIC −0.0039。两点解读：</p>
+<ol>
+<li><strong>LLM 没有超过同特征基线</strong>——这与预期一致：1.5B 模型 + 约 1.7 万条 SFT 数据，本就不应跑赢为表格特征而生的梯度提升树。LLM 在港股 RankIC 更高（+0.053 vs +0.002）但绝对收益仍为负，正 IC 弱到不足以覆盖成本与基准beta。</li>
+<li><strong>基线本身也基本无 alpha</strong>。A 股「跑赢基准」只是相对抗跌（−26% vs −63%），绝对收益仍负；美股 LightGBM 的强势很大程度是 2025–2026 美股牛市叠加动量；加密最差（测试期山寨币整体深跌）。不含北交所的初版基线更差（A 股 RankIC +0.0004、多头 −64.7%），说明数据口径对结论的影响远大于模型选择。</li>
+</ol>
+<h3 id="73-结论">7.3 结论</h3>
+<p><strong>5 日、纯技术面、截面选股这个设定本身没有可用的 alpha。</strong> 无论是 1.5B LLM 还是同特征 LightGBM，都给不出统计上可信、扣成本后为正的信号。模型的实际交付价值是：JSON 格式稳定（99.8%）、中文理由引用快照指标可审计、本地 Ollama 零 API 成本运行、五市场统一接口。任何要求「LLM 自己跑出正收益」的验收标准，都需要改变问题设定（见 §8），而不是换更大的模型。</p>
+<h2 id="8-局限与后续设想">8. 局限与后续设想</h2>
+<ul>
+<li>纯技术面：无新闻、公告、财报、资金流、龙虎榜信息。5 日短周期上，信息面缺失可能是 alpha 缺失的主因之一；</li>
+<li>A 股未建模涨跌停/停牌/ST 状态切换；回测为理想化等权，未计冲击成本；</li>
+<li>期货主力连续存在换月跳空；加密 24/7 交易、资金费率仅作特征；</li>
+<li>教师为 DeepSeek V4.1 Flash（非 R1），理由质量上限受教师约束；</li>
+<li>若继续该路线，合理 v2 方向是：LightGBM/因子分数作为 prompt 特征的 hybrid、周期拉长到 10/20 日、加入新闻/资金流/A 股异动信息、A/港改相对强弱或市场中性而非裸多。</li>
+</ul>
+<p>这些方向最终没有在 sm703 内展开——原因见文末声明。</p>
+<h2 id="9-可复现性与公开产物">9. 可复现性与公开产物</h2>
+<p>公开包（<code>release/</code>，可直接上传 Hugging Face Hub 的目录结构；本机无 HF token 未代为上传）：</p>
+<div class="hl"><pre><span></span><code>release/
+  README.md                 # HF Model Card（含使用方法与合规声明）
+  paper/sm703_paper.md      # 本文（含 PDF 版 sm703_paper.pdf）
+  weights/
+    gguf/sm703-q4_k_m.gguf          # 本地 Ollama / llama.cpp（推荐）
+    merged_16bit/                   # 完整 16-bit 微调模型（HF transformers）
+    adapter/                        # LoRA adapter（需基座模型）
+    Modelfile.ollama                # Ollama 部署模板（DeepSeek 模板）
+    train_meta.json                 # 训练配置与耗时
+  backtest/
+    eval_test.md                    # LLM 全量测试集评估（§7.1 原始报告）
+    lgbm_test.md / lgbm_rank_test.md# LightGBM 基线报告（§7.2）
+    lgbm_pred_test.jsonl            # LightGBM 测试集逐条预测（可复算回测）
+    MODEL_CARD.md / EXPERIMENT_LOG.md / PROJECT_STATUS.md
+  SHA256SUMS
+</code></pre></div>
+
+<p>基座权重 <code>DeepSeek-R1-Distill-Qwen-1.5B</code> 需从 DeepSeek/Hugging Face 获取；公开权重为其微调衍生物，许可见仓库 <code>LICENSE</code>（MIT），基座条款一并适用。以 Ollama 本地部署为例：</p>
+<div class="hl"><pre><span></span><code>ollama<span class="w"> </span>create<span class="w"> </span>sm703<span class="w"> </span>-f<span class="w"> </span>release/weights/Modelfile.ollama<span class="w">   </span><span class="c1"># 需将 GGUF 置于同目录/按 Modelfile 中 FROM 路径</span>
+python<span class="w"> </span>serve/serve_openai.py<span class="w"> </span>--backend<span class="w"> </span>http://127.0.0.1:11434/v1<span class="w"> </span>--model<span class="w"> </span>sm703
+</code></pre></div>
+
+<p>复算评估：<code>python eval/evaluate.py --pred &lt;pred.jsonl&gt; --out reports/eval_test.md</code>。数据构建须按市场分进程（<code>scripts/build_dataset.py --markets a/hk/us/fut/cr</code>）后合并，14GB 内存下五市场连跑会被 OOM 杀掉。</p>
+<h2 id="参考文献背景">参考文献（背景）</h2>
+<ol>
+<li>Gu, S., Kelly, B., Xiu, D. (2020). Empirical Asset Pricing via Machine Learning. <em>Review of Financial Studies</em>. —— 表格机器学习在截面收益预测中的基准工作量级，本文 LightGBM 基线定位于此谱系的低端 sanity check。</li>
+<li>项目内归档文档：<code>reports/PROJECT_STATUS.md</code>（可行性与成本）、<code>reports/EXPERIMENT_LOG.md</code>（基线迭代记录）、<code>reports/MODEL_CARD.md</code>（能力边界）、<code>CHANGELOG.md</code>（版本史）。</li>
+</ol>
+<hr>
+<h2 id="附录-a输出-json-字段">附录 A：输出 JSON 字段</h2>
+<div class="hl"><pre><span></span><code><span class="p">{</span><span class="nt">"asof"</span><span class="p">:</span><span class="s2">"2026-11-20"</span><span class="p">,</span><span class="nt">"market"</span><span class="p">:</span><span class="s2">"A股"</span><span class="p">,</span><span class="nt">"symbol"</span><span class="p">:</span><span class="s2">"sz000725"</span><span class="p">,</span><span class="nt">"horizon_days"</span><span class="p">:</span><span class="mi">5</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"action"</span><span class="p">:</span><span class="s2">"buy"</span><span class="p">,</span><span class="nt">"side"</span><span class="p">:</span><span class="s2">"long"</span><span class="p">,</span><span class="nt">"direction"</span><span class="p">:</span><span class="s2">"up"</span><span class="p">,</span><span class="nt">"prob_up"</span><span class="p">:</span><span class="mf">0.72</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"expected_excess_pct"</span><span class="p">:</span><span class="mf">2.1</span><span class="p">,</span><span class="nt">"confidence"</span><span class="p">:</span><span class="mf">0.68</span><span class="p">,</span><span class="nt">"position_pct"</span><span class="p">:</span><span class="mi">55</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"entry_low"</span><span class="p">:</span><span class="mf">23.5</span><span class="p">,</span><span class="nt">"entry_high"</span><span class="p">:</span><span class="mf">24.1</span><span class="p">,</span><span class="nt">"stop_loss"</span><span class="p">:</span><span class="mf">22.8</span><span class="p">,</span><span class="nt">"take_profit"</span><span class="p">:</span><span class="mf">26.5</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"reasons"</span><span class="p">:[</span><span class="s2">"20日动量位于市场前40%"</span><span class="p">,</span><span class="s2">"收盘价站上20日均线"</span><span class="p">,</span><span class="s2">"量能较20日均值放大"</span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"risk"</span><span class="p">:</span><span class="s2">"若跌破止损位或市场系统性走弱，应减仓离场。"</span><span class="p">}</span>
+</code></pre></div>
+
+<p><code>prob_up</code> 为未来 5 日跑赢当日市场截面的概率；<code>side=flat</code> 时仓位 0、价位 <code>null</code>；A 股/港股/美股不可做空，看空只能空仓或卖出。</p>
+<h2 id="附录-b公开权重-sha-256">附录 B：公开权重 SHA-256</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件</th>
+<th style="text-align: right;">大小（字节）</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weights/gguf/sm703-q4_k_m.gguf</code></td>
+<td style="text-align: right;">1,117,320,672</td>
+<td><code>e05a27c5aba003c7df8aca55a7b3fb56038392f327bac2e7764000a1ae1bd9f0</code></td>
+</tr>
+<tr>
+<td><code>weights/merged_16bit/model.safetensors</code></td>
+<td style="text-align: right;">3,554,214,621</td>
+<td><code>8987f8d41fb296805c4dc10459c558210cf86871981d97c7fc438cbff3aa5f12</code></td>
+</tr>
+<tr>
+<td><code>weights/adapter/adapter_model.safetensors</code></td>
+<td style="text-align: right;">73,911,112</td>
+<td><code>80102a0f56d5dcfaa78269133f30a46f9d6d9a7e84929c52bde5b27986eec0b5</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>校验：<code>sha256sum -c release/SHA256SUMS</code>（在仓库根目录执行）。</p>
+<hr>
+<h2 id="项目归档声明">项目归档声明</h2>
+<blockquote>
+<p><strong>本项目（sm703）自本版起停止研发。</strong> 权重、论文与历史回测已一并公开归档，不再迭代、不再响应功能性更新；仓库以只读研究档案形式保留。</p>
+<p>后续工作转向<strong>多模态方向（sm704）</strong>：K 线图像分析 + 画线工具调用的 VLM 微调——以程序化几何标注提供可验证奖励，让视觉语言模型读图、判趋势、标支撑压力并调用画线工具。该方向的现状见 <code>../sm704</code>（<code>sm704/README.md</code>、<code>sm704/reports/STATUS.md</code>）。</p>
+<p>归档原因见正文 §7–8：5 日纯技术面短周期 alpha 在同口径对照下不成立，继续在文本模态上堆模型规模的期望收益已低于转向多模态的期望收益。</p>
+</blockquote>
+<p>模型输出仅用于研究与教育，不构成投资建议，不得用于对外荐股或承诺收益。</p>
+    </div>
+    <footer class="doc-foot">
+
+      <div class="source-bar">
+        <div class="source-info">
+          <div class="source-label"><span class="mono">SOURCE</span> 来源</div>
+          <div class="source-text">同步自 GitHub 公开仓库 <a href="https://github.com/Languangxun/sm703" target="_blank" rel="noopener noreferrer">sm703</a>，原始文件 <code>paper/sm703_paper.md</code>。</div>
+        </div>
+        <a class="source-go" href="https://github.com/Languangxun/sm703/blob/master/paper/sm703_paper.md" target="_blank" rel="noopener noreferrer"><span>查看原文</span><span class="cmd-go-hint mono" aria-hidden="true">&lt;GO&gt;</span><span class="keycap keycap-go">GO</span></a>
+      </div>
+      <p class="doc-disclaimer">文档内容来自公开仓库，仅供量化研究与技术交流参考，不构成任何投资建议。市场有风险，决策需独立判断。</p>
+      <nav class="pn-grid" aria-label="上下篇导航">
+        <a class="pn-link pn-prev" href="/docs/sm703/"><span class="pn-kicker"><span class="mono">PREV</span> 上一篇</span><span class="pn-title">sm703 · 多市场 5 日信号模型</span></a>
+        <a class="pn-link pn-next" href="/docs/sm703-us-fundamental-paper/"><span class="pn-kicker"><span class="mono">NEXT</span> 下一篇</span><span class="pn-title">sm703 · 纯基本面与美股 5 日截面</span></a>
+      </nav>
+
+    </footer>
+  </article>
+</main>
+<nav class="fnbar" aria-label="功能键导航"><div class="fnbar-inner"><a class="fn-item" href="/#/top"><span class="fn-top"><span class="fn-num mono">1</span><span class="fn-code mono">TOP</span></span><span class="fn-zh">首页</span></a><a class="fn-item is-active" href="/#/docs" aria-current="page"><span class="fn-top"><span class="fn-num mono">2</span><span class="fn-code mono">DOC</span></span><span class="fn-zh">文档</span></a><a class="fn-item" href="/#/ask"><span class="fn-top"><span class="fn-num mono">3</span><span class="fn-code mono">ASK</span></span><span class="fn-zh">检索</span></a><a class="fn-item" href="/#/me"><span class="fn-top"><span class="fn-num mono">4</span><span class="fn-code mono">ME</span></span><span class="fn-zh">档案</span></a></div></nav>
+
+<script src="/assets/js/doc.js" defer></script>
+</body>
+</html>
