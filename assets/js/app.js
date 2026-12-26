@@ -118,7 +118,6 @@
     $('#tbName').textContent = meta.name;
     $('#tbNote').innerHTML = titleNote(name);
     document.title = titleFor(name);
-    $('#tapeWindow').hidden = name !== 'top';
 
     syncCmdInput();
     if (document.activeElement === $('#cmdInput')) $('#cmdInput').blur();
@@ -214,30 +213,6 @@
     input.focus();
     var value = input.value || '';
     try { input.setSelectionRange(value.length, value.length); } catch (err) { /* noop */ }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Ticker tape                                                         */
-  /* ------------------------------------------------------------------ */
-
-  function renderTape() {
-    var track = $('#tapeTrack');
-    if (!track) return;
-    var items = state.data.tape.map(function (item) {
-      return '<span class="tape-item">' +
-        '<span class="tape-k">' + esc(item.k) + '</span>' +
-        '<span class="tape-v">' + esc(item.v) + '</span>' +
-        '<span class="tape-tri" aria-hidden="true">▲</span>' +
-        '</span>';
-    }).join('');
-    track.innerHTML = '<div class="tape-group">' + items + '</div><div class="tape-group" aria-hidden="true">' + items + '</div>';
-    requestAnimationFrame(function () {
-      var group = track.querySelector('.tape-group');
-      if (!group) return;
-      var width = group.getBoundingClientRect().width || 1200;
-      var duration = Math.max(18, width / 36);
-      track.style.setProperty('--tape-dur', duration.toFixed(1) + 's');
-    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -1050,7 +1025,6 @@
       })
       .then(function (data) {
         state.data = data;
-        renderTape();
         handleRouteChange();
         // Warm the local search index once the terminal is idle.
         var warm = function () { loadSearchIndex().catch(function () { /* handled on ASK */ }); };

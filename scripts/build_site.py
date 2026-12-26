@@ -767,6 +767,16 @@ def fnbar(active: str) -> str:
     )
 
 
+def market_tape() -> str:
+    return (
+        '<div class="tape-window market-tape" id="tapeWindow" aria-label="全球市场行情">\n'
+        '  <div class="tape-track" id="tapeTrack">\n'
+        '    <div class="tape-group"><span class="tape-item tape-loading"><span class="mono">MARKET DATA</span> · 行情载入中…</span></div>\n'
+        '  </div>\n'
+        '</div>'
+    )
+
+
 def render_toc_list(toc: list[dict]) -> str:
     if not toc:
         return '<p class="toc-empty">本文没有二级标题。</p>'
@@ -964,8 +974,8 @@ def render_doc_page(doc: dict, prev_doc: dict | None, next_doc: dict | None) -> 
 {fnbar("docs")}
 """
 
-    body = header + main
-    scripts = '<script src="/assets/js/doc.js" defer></script>'
+    body = header + market_tape() + "\n" + main
+    scripts = '<script src="/assets/js/market.js" defer></script>\n<script src="/assets/js/doc.js" defer></script>'
     return html_page(
         title=title,
         description=description,
@@ -1019,6 +1029,7 @@ def render_404_page() -> str:
     <div class="tb-right"><span class="mono">404</span> · NOT FOUND</div>
   </div>
 </header>
+{market_tape()}
 <main class="lost-wrap" id="main-content">
   <div class="lost-kicker"><span class="mono">ERR 404</span> · 页面不存在</div>
   <h1 class="lost-title">SIGNAL LOST<span class="block-cursor" aria-hidden="true"></span></h1>
@@ -1036,6 +1047,7 @@ def render_404_page() -> str:
         description="页面不存在 · 返回獨白文档终端。",
         body=body,
         body_class="lost-page",
+        scripts='<script src="/assets/js/market.js" defer></script>',
     )
 
 
@@ -1268,13 +1280,6 @@ def build(sources: Path) -> None:
         "words": sum(d["words"] for d in built_docs),
     }
 
-    tape = []
-    for project in sorted(project_payload, key=lambda p: p["order"]):
-        tape.append({"k": project["code"], "v": f"{project['docs']:02d} DOCS", "up": True})
-    for c in cat_payload:
-        tape.append({"k": c["en"], "v": f"{c['count']:02d}", "up": True})
-    tape.append({"k": "INDEX", "v": f"{stats['docs']:02d} DOCS", "up": True})
-
     site_payload = {
         "generated": TODAY,
         "siteUrl": SITE_URL,
@@ -1283,7 +1288,6 @@ def build(sources: Path) -> None:
         "projects": project_payload,
         "docs": built_docs,
         "stats": stats,
-        "tape": tape,
         "quick": catalog.QUICK_QUERIES,
         "excluded": list(catalog.EXCLUDED_REPOS),
         "version": catalog.PROFILE["version"],

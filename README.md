@@ -23,6 +23,28 @@
 - 键盘：`1`–`4` 切页，`/` 聚焦检索，`Esc` 清除/返回，`Enter` 执行
 - 文档阅读页：`/docs/<slug>/`，包含静态目录、阅读进度条、代码复制、图片灯箱入口、上下篇导航
 - `/docs/` 会跳转到 `/#/docs`；404 页面为 `404.html`
+- 顶部行情带在 TOP / DOC / ASK / ME、全部文档页与 404 页面显示
+
+## 顶部全球市场行情带
+
+标题栏下方是固定 28px 高、匀速左滚的全球行情带，包含 **21 个品种 / 5 个市场**：
+
+| 市场 | 品种 |
+|---|---|
+| A 股 | 上证指数、深证成指、创业板指、沪深300、科创50 |
+| 港股 | 恒生指数、恒生科技、国企指数 |
+| 美股 | 道琼斯、纳斯达克、标普500 |
+| 中国期货 | 沪深300主连、中证500主连、螺纹钢主连、沪金主连、原油主连、沪铜主连 |
+| 加密 | BTC/USDT、ETH/USDT、SOL/USDT、BNB/USDT |
+
+- **展示方式**：`市场标签 · 名称 · 最新价 · 涨跌幅 ▲/▼`；绿涨红跌，价格与涨跌幅使用等宽数字；悬停暂停滚动，`prefers-reduced-motion` 下停止动画并可横向滑动
+- **数据来源（浏览器端公开行情转发）**：
+  - A 股 / 港股 / 美股指数：腾讯行情 `qt.gtimg.cn`（CORS）
+  - 中国期货主连：新浪期货 `stock2.finance.sina.com.cn` 分时 JSONP（以首行昨收价计算涨跌幅，休市时保持最近交易时段数据）
+  - 加密货币：Gate.io 现货 API（主源，CORS），失败时并行回退 Binance / OKX / CoinGecko
+- **刷新与兜底**：`assets/js/market.js` 每 45 秒刷新一次（页面不可见时暂停）；先用 `assets/data/market.json` 快照立即渲染，实时源不可用时继续展示最近快照，并用行情带开头的 `GLOBAL LIVE / SNAPSHOT / OFFLINE` 状态灯区分
+- **更新快照**：`python scripts/fetch_market.py` 重新抓取公开行情并写入 `assets/data/market.json`
+- 行情仅作展示参考，公开接口可能延迟或休市，不构成投资建议
 
 ## 收录范围
 
@@ -72,14 +94,17 @@
 ├── assets/
 │   ├── css/style.css           # 终端设计系统与响应式样式
 │   ├── js/app.js               # 单页路由、渲染、检索
+│   ├── js/market.js            # 全球行情带：快照渲染、实时抓取、回退与刷新
 │   ├── js/doc.js               # 阅读进度、目录高亮、代码复制、图片包装
 │   ├── img/icons.svg           # 原创线性图标 sprite
 │   ├── img/docs/<repo>/...     # 从公开仓库镜像的文档配图（仅被引用图片）
 │   └── data/
 │       ├── site.json           # 站点元数据、项目、文档清单
+│       ├── market.json         # 全球行情快照（兜底数据）
 │       └── search-index.json   # 本地全文检索索引
 ├── scripts/
 │   ├── catalog.py              # 文档选目、项目元数据、排除规则
+│   ├── fetch_market.py         # 抓取并生成行情快照 market.json
 │   └── build_site.py           # 同步/渲染/生成静态站
 ├── requirements.txt
 └── sitemap.xml / robots.txt
@@ -114,6 +139,6 @@ python scripts/build_site.py --sources /path/to/extracted/repos
 4. 将文档内 Emoji/勾选符号替换为 `assets/img/icons.svg` 中的自绘线性图标
 5. 渲染全部 `/docs/<slug>/index.html`，生成 `site.json`、`search-index.json`、`sitemap.xml`、`404.html`
 
-同步更新文档：修改 `scripts/catalog.py` 中的 `DOCS` / `KNOWLEDGE_NOTES`（或刷新 `--fetch` 后的源文件），重新运行构建并提交生成结果即可。
+同步更新文档：修改 `scripts/catalog.py` 中的 `DOCS` / `KNOWLEDGE_NOTES`（或刷新 `--fetch` 后的源文件），重新运行构建并提交生成结果即可。同步更新行情兜底快照：`python scripts/fetch_market.py`。
 
 > 本项目是文档聚合站，仅收录公开仓库中已公开的内容；请勿提交 API Key、密码、内网地址等敏感信息。文档仅供研究参考，不构成投资建议。

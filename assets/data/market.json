@@ -1,0 +1,171 @@
+{
+  "updated": "2026-12-26T06:34:21Z",
+  "source": "snapshot",
+  "note": "公开行情源快照，可能延迟，仅供参考，不构成投资建议。",
+  "quotes": [
+    {
+      "id": "sh000001",
+      "value": 3557.74,
+      "change": -25.98,
+      "changePct": -0.72,
+      "asof": "2026-12-25 16:14:27",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "hkHSI",
+      "value": 22697.41,
+      "change": 103.92,
+      "changePct": 0.46,
+      "asof": "2026-12-24 18:30:49",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "usDJI",
+      "value": 50539.15,
+      "change": 432.69,
+      "changePct": 0.86,
+      "asof": "2026-12-24 13:50:51",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "nf_IF0",
+      "value": 3837.0,
+      "change": -18.6,
+      "changePct": -0.482,
+      "asof": "2026-12-25 14:59",
+      "source": "新浪期货"
+    },
+    {
+      "id": "BTCUSDT",
+      "value": 48980.5,
+      "changePct": -1.61,
+      "asof": "2026-12-26 14:34:21",
+      "source": "Gate.io"
+    },
+    {
+      "id": "sz399001",
+      "value": 10310.05,
+      "change": -168.01,
+      "changePct": -1.6,
+      "asof": "2026-12-25 16:14:36",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "sz399006",
+      "value": 2189.33,
+      "change": -48.71,
+      "changePct": -2.18,
+      "asof": "2026-12-25 16:14:51",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "sh000300",
+      "value": 3902.84,
+      "change": -26.66,
+      "changePct": -0.68,
+      "asof": "2026-12-25 16:14:09",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "sh000688",
+      "value": 1234.62,
+      "change": -28.44,
+      "changePct": -2.25,
+      "asof": "2026-12-25 16:14:09",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "hkHSTECH",
+      "value": 3621.78,
+      "change": 29.2,
+      "changePct": 0.81,
+      "asof": "2026-12-24 11:59:59",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "hkHSCEI",
+      "value": 7748.94,
+      "change": 42.67,
+      "changePct": 0.55,
+      "asof": "2026-12-24 11:59:59",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "usIXIC",
+      "value": 25187.15,
+      "change": 158.19,
+      "changePct": 0.63,
+      "asof": "2026-12-24 14:15:59",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "usINX",
+      "value": 7430.93,
+      "change": 52.49,
+      "changePct": 0.71,
+      "asof": "2026-12-24 13:41:06",
+      "source": "腾讯行情"
+    },
+    {
+      "id": "nf_IC0",
+      "value": 6181.6,
+      "change": -78.2,
+      "changePct": -1.249,
+      "asof": "2026-12-25 15:00",
+      "source": "新浪期货"
+    },
+    {
+      "id": "nf_RB0",
+      "value": 2978.0,
+      "change": 5.0,
+      "changePct": 0.168,
+      "asof": "2026-12-28 23:00",
+      "source": "新浪期货"
+    },
+    {
+      "id": "nf_AU0",
+      "value": 787.5,
+      "change": 5.78,
+      "changePct": 0.739,
+      "asof": "2026-12-28 02:30",
+      "source": "新浪期货"
+    },
+    {
+      "id": "nf_SC0",
+      "value": 573.1,
+      "change": 5.1,
+      "changePct": 0.898,
+      "asof": "2026-12-28 02:30",
+      "source": "新浪期货"
+    },
+    {
+      "id": "nf_CU0",
+      "value": 93590.0,
+      "change": 760.0,
+      "changePct": 0.819,
+      "asof": "2026-12-28 01:00",
+      "source": "新浪期货"
+    },
+    {
+      "id": "ETHUSDT",
+      "value": 1558.75,
+      "changePct": -1.04,
+      "asof": "2026-12-26 14:34:21",
+      "source": "Gate.io"
+    },
+    {
+      "id": "SOLUSDT",
+      "value": 59.93,
+      "changePct": -3.08,
+      "asof": "2026-12-26 14:34:21",
+      "source": "Gate.io"
+    },
+    {
+      "id": "BNBUSDT",
+      "value": 462.7,
+      "changePct": -1.21,
+      "asof": "2026-12-26 14:34:21",
+      "source": "Gate.io"
+    }
+  ]
+}
